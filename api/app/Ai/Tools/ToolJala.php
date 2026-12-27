@@ -71,14 +71,19 @@ abstract class ToolJala implements Tool
         return $this->hasil(['ditolak_server' => $alasan, 'saran' => $saran]);
     }
 
-    /** Jawaban di run sebelumnya ikut dihitung jika run ini lanjutan percakapan yang sama. */
-    protected function sudahDitanya(string $topik): bool
+    /** Run ini dan run sebelumnya jika ini lanjutan percakapan yang sama. @return Collection<int, AgentRun> */
+    protected function percakapan(): Collection
     {
         $percakapan = $this->run->conversation_id;
 
         return AgentRun::whereKey($this->run->id)
             ->when($percakapan, fn ($q) => $q->orWhere(fn ($q) => $q->where('conversation_id', $percakapan)->where('user_id', $this->run->user_id)))
-            ->get(['id', 'riwayat'])
+            ->get(['id', 'masukan', 'riwayat']);
+    }
+
+    protected function sudahDitanya(string $topik): bool
+    {
+        return $this->percakapan()
             ->flatMap(fn (AgentRun $run) => $run->riwayat ?? [])
             ->contains(fn (array $r) => in_array($topik, $r['topik'] ?? [], true));
     }

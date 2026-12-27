@@ -19,6 +19,9 @@ import '../fitur/belanja/keranjang.dart';
 import '../fitur/belanja/penjual.dart';
 import '../fitur/penjual/detail_penawaran.dart';
 import '../fitur/penjual/kirim_resi.dart';
+import '../fitur/penjual/listing/buat_listing.dart';
+import '../fitur/penjual/listing/draf_listing.dart';
+import '../fitur/penjual/listing/klarifikasi.dart';
 import '../fitur/penjual/penawaran.dart';
 import '../fitur/penjual/pesanan_masuk.dart';
 import '../fitur/penjual/produk_saya.dart';
@@ -104,6 +107,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       _tab('/toko', (_) => const LayarToko()),
       _tab('/toko/produk', (_) => const LayarProdukSaya()),
+      GoRoute(
+        path: '/toko/listing',
+        pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: const LayarBuatListing()),
+        // Layar di bawahnya, jadi tombol kembali selalu menuju foto dan cerita.
+        routes: [
+          GoRoute(path: 'lengkapi', builder: (_, _) => const LayarKlarifikasi()),
+          GoRoute(path: 'draf', builder: (_, _) => const LayarDrafListing()),
+        ],
+      ),
       _tab('/toko/pesanan', (_) => const LayarPesananMasuk()),
       _tab('/toko/penawaran', (_) => const LayarPenawaran()),
       GoRoute(

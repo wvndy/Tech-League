@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Ai\Tools\UsulkanJawaban;
+use App\Ai\Tools\UsulkanListing;
 use App\Ai\Tools\UsulkanPesanan;
 use App\Enums\Kurir;
 use App\Enums\StatusApproval;
@@ -13,6 +14,7 @@ use App\Support\RencanaPesanan;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /** @mixin AgentRun */
@@ -30,6 +32,10 @@ class AgentRunResource extends JsonResource
         'usulkan_pesanan' => 'Menyusun draf',
         'baca_penawaran' => 'Membaca penawaran',
         'usulkan_jawaban' => 'Menyusun rekomendasi',
+        'baca_foto' => 'Mengenali foto',
+        'transkrip_suara' => 'Menulis ulang suara',
+        'cari_komoditas' => 'Mencocokkan harga acuan',
+        'usulkan_listing' => 'Menyusun draf',
     ];
 
     public function toArray(Request $request): array
@@ -58,6 +64,7 @@ class AgentRunResource extends JsonResource
             'produk_id' => $this->produk_id,
             'draf' => $draf?->aksi === UsulkanPesanan::AKSI ? $this->draf($draf) : null,
             'jawaban' => $draf?->aksi === UsulkanJawaban::AKSI ? ['id' => $draf->id, ...$draf->payload] : null,
+            'listing' => $draf?->aksi === UsulkanListing::AKSI ? ['id' => $draf->id, ...Arr::except($draf->payload, ['isi', 'panen_pada'])] : null,
         ];
     }
 

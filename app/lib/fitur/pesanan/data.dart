@@ -28,12 +28,23 @@ final pesananProvider = FutureProvider.autoDispose.family<Pesanan, int>((ref, id
 });
 
 /// Kamera untuk foto bukti. Dikecilkan supaya cepat terkirim. Kosong jika dibatalkan.
-final kameraProvider = Provider<Future<Uint8List?> Function()>(
-  (_) => () async {
-    final foto = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
-    return foto?.readAsBytes();
-  },
+final kameraProvider = Provider<AmbilFoto>(
+  (_) =>
+      () => _foto(ImageSource.camera),
 );
+
+/// Hanya untuk foto listing. Foto bukti penerimaan harus dari kamera.
+final galeriProvider = Provider<AmbilFoto>(
+  (_) =>
+      () => _foto(ImageSource.gallery),
+);
+
+typedef AmbilFoto = Future<Uint8List?> Function();
+
+Future<Uint8List?> _foto(ImageSource sumber) async {
+  final foto = await ImagePicker().pickImage(source: sumber, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
+  return foto?.readAsBytes();
+}
 
 final aksiPesananProvider = Provider(AksiPesanan.new);
 

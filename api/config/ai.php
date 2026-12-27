@@ -16,6 +16,8 @@ return [
 
     'model' => [
         'agen' => env('AI_MODEL_AGEN'),
+        'gambar' => env('AI_MODEL_GAMBAR'),
+        'suara' => env('AI_MODEL_SUARA'),
         'cadangan' => env('AI_MODEL_CADANGAN'),
     ],
 

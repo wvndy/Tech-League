@@ -24,7 +24,17 @@ abstract class AgenJala implements Agent, Conversational, HasMiddleware, HasTool
 
     public static function untuk(AgentRun $run): self
     {
-        return $run->jenis === JenisRun::Penawaran ? new AgenPenawaran($run) : new AgenBelanja($run);
+        return match ($run->jenis) {
+            JenisRun::Penawaran => new AgenPenawaran($run),
+            JenisRun::Listing => new AgenListing($run),
+            default => new AgenBelanja($run),
+        };
+    }
+
+    /** Pesan pertama untuk model. */
+    public function perintah(): string
+    {
+        return self::samarkan($this->run->masukan);
     }
 
     public function tools(): iterable

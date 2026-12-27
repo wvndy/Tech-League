@@ -30,6 +30,7 @@ List<TabJala> tabUntuk(Peran peran) => [
   if (peran.penjual) ...const [
     (ikon: 'home', label: 'Beranda', rute: '/toko'),
     (ikon: 'leaf', label: 'Produk', rute: '/toko/produk'),
+    (ikon: 'spark', label: 'AI', rute: '/toko/listing'),
     (ikon: 'box', label: 'Pesanan', rute: '/toko/pesanan'),
   ],
   const (ikon: 'user', label: 'Profil', rute: '/profil'),

@@ -158,7 +158,8 @@ void main() {
     expect(find.text('Warung Bu Sari'), findsOneWidget);
     await gulirKe(t, find.text('Rp1.840.000'));
     expect(find.textContaining('Rp486.000 lagi masih ditahan'), findsOneWidget);
-    expect(find.text('AI'), findsNothing);
+    await ketuk(t, 'Buat listing');
+    expect(find.text('Foto hasil panen'), findsOneWidget);
   });
 
   testWidgets('beranda kosong dan gagal dimuat', (t) async {

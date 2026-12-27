@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jala/inti/api.dart';
+import 'package:jala/fitur/penjual/listing/bahan.dart';
 import 'package:jala/fitur/pesanan/data.dart';
 import 'package:jala/inti/penyimpanan.dart';
 import 'package:jala/main.dart';
@@ -70,7 +71,7 @@ Map<String, dynamic> akun([String peran = 'pembeli']) => {
 
 const otp = {'verifikasi_id': 'id-otp', 'simulasi': true, 'kode_demo': '123456', 'no_hp': '0812 •••• 0009'};
 
-Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpan, {Uint8List? foto}) async {
+Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpan, {Uint8List? foto, Perekam? perekam}) async {
   t.view.physicalSize = const Size(393 * 3, 852 * 3);
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
@@ -82,6 +83,8 @@ Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpa
         dataAwalProvider.overrideWithValue({...simpan.isi}),
         penyimpananProvider.overrideWithValue(simpan),
         kameraProvider.overrideWithValue(() async => foto),
+        galeriProvider.overrideWithValue(() async => foto),
+        if (perekam != null) perekamProvider.overrideWithValue(perekam),
         apiProvider.overrideWithValue(Api(Dio(BaseOptions(baseUrl: 'http://uji/api'))..httpClientAdapter = server)),
       ],
       child: const AplikasiJala(),

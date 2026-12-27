@@ -36,6 +36,10 @@ class RunAgen {
         final Map<String, dynamic> d => Rekomendasi.dariJson(d),
         _ => null,
       },
+      listing = switch (j['listing']) {
+        final Map<String, dynamic> d => DrafListing.dariJson(d),
+        _ => null,
+      },
       draf = switch (j['draf']) {
         final Map<String, dynamic> d => Draf.dariJson(d),
         _ => null,
@@ -52,6 +56,31 @@ class RunAgen {
   /// Hanya untuk agen penawaran: produk yang dinilai dan rekomendasi jawabannya.
   final int? produkId;
   final Rekomendasi? jawaban;
+
+  /// Hanya untuk agen listing.
+  final DrafListing? listing;
+}
+
+/// Draf listing. Produk baru tersimpan setelah penjual menerbitkannya.
+class DrafListing {
+  DrafListing.dariJson(Map<String, dynamic> j)
+    : id = j['id'] as String,
+      nama = j['komoditas'] as String,
+      asalUsul = j['asal_usul'] as String,
+      penyimpanan = j['penyimpanan'] as String,
+      stok = (j['stok'] as num).toDouble(),
+      hariLayak = j['hari_layak'] as int,
+      harga = j['harga'] as int,
+      saran = j['harga_saran'] as int,
+      min = j['harga_min'] as int,
+      maks = j['harga_maks'] as int,
+      hasil = j['hasil'] as int,
+      acuan = bacaAcuan(j['acuan'] as Map<String, dynamic>);
+
+  final String id, nama, asalUsul, penyimpanan;
+  final double stok;
+  final int hariLayak, harga, saran, min, maks, hasil;
+  final Acuan acuan;
 }
 
 typedef JawabanTawar = ({String keputusan, int? hargaBalik, String? alasan});

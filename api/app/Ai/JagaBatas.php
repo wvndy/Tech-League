@@ -49,7 +49,7 @@ class JagaBatas
             return $this->panggil($langkah, $lanjut);
         } catch (Throwable $e) {
             $cadangan = config('ai.model.cadangan');
-            if (! $this->bolehPindah($e) || blank($cadangan) || $cadangan === $this->model) {
+            if (! self::bolehPindah($e) || blank($cadangan) || $cadangan === $this->model) {
                 throw $e;
             }
             $this->model = $cadangan;
@@ -70,25 +70,26 @@ class JagaBatas
         if ($this->run->panggilan_model >= $maks) {
             throw new AgenGagal('Agen sudah mencapai batas langkah sebelum draf selesai. Coba tulis kebutuhanmu lebih lengkap.');
         }
-        $this->pakaiKuota();
+        self::pakaiKuota($this->model);
 
         $this->run->update(['panggilan_model' => $this->run->panggilan_model + 1, 'model' => $this->model]);
         $sisa = $maks - $this->run->panggilan_model;
 
         $langkah = $langkah->withModel($this->model)->withMessages($this->pesan($langkah->messages));
         if ($sisa <= 1) {
-            $langkah = $langkah->withInstructions($langkah->instructions."\n\nSisa panggilan model setelah ini: {$sisa}. Selesaikan sekarang dengan usulkan_pesanan atau tanya_pengguna.");
+            $langkah = $langkah->withInstructions($langkah->instructions."\n\nSisa panggilan model setelah ini: {$sisa}. Selesaikan sekarang dengan tool usulkan atau tanya_pengguna.");
         }
 
         return $lanjut(new PendingStep(...[...get_object_vars($langkah), 'timeout' => $sisaDetik]));
     }
 
-    private function pakaiKuota(): void
+    /** Dihitung juga untuk panggilan membaca foto dan suara. */
+    public static function pakaiKuota(string $model): void
     {
         $batas = [
             // Kuota harian Gemini kembali penuh pada tengah malam waktu Pasifik.
-            ["gemini:{$this->model}:".now('America/Los_Angeles')->toDateString(), config('ai.batas.model_per_hari'), 86400],
-            ["gemini:{$this->model}:menit", config('ai.batas.model_per_menit'), 60],
+            ["gemini:{$model}:".now('America/Los_Angeles')->toDateString(), config('ai.batas.model_per_hari'), 86400],
+            ["gemini:{$model}:menit", config('ai.batas.model_per_menit'), 60],
         ];
         foreach ($batas as [$kunci, $maks]) {
             if (RateLimiter::tooManyAttempts($kunci, $maks)) {
@@ -101,7 +102,7 @@ class JagaBatas
     }
 
     /** Hanya gangguan di sisi Gemini: kuota habis, 429, 5xx, atau tidak terhubung. */
-    private function bolehPindah(Throwable $e): bool
+    public static function bolehPindah(Throwable $e): bool
     {
         return $e instanceof FailoverableException
             || $e instanceof KuotaHabis

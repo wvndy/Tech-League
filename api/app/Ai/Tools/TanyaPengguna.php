@@ -16,7 +16,7 @@ class TanyaPengguna extends ToolJala implements Approvable
 {
     use InteractsWithApprovals;
 
-    public const TOPIK = ['pecah_penjual', 'prioritas', 'waktu', 'jumlah', 'lainnya'];
+    public const TOPIK = ['pecah_penjual', 'prioritas', 'waktu', 'jumlah', 'satuan', 'penyimpanan', 'lainnya'];
 
     public function description(): string
     {
@@ -29,15 +29,15 @@ class TanyaPengguna extends ToolJala implements Approvable
             'teks' => $schema->string()->description('Satu kalimat tanya yang pendek.')->required(),
             'topik' => $schema->string()->enum(self::TOPIK)->required(),
             'pilihan' => $schema->array()->items($schema->string())->description('2 sampai 4 jawaban pendek yang bisa langsung dipilih.')->required(),
-        ]))->description('1 sampai 3 pertanyaan.')->required()];
+        ]))->description('1 sampai 4 pertanyaan.')->required()];
     }
 
     /** Hanya berjalan setelah pengguna menjawab. */
     public function handle(Request $request): string
     {
-        $jawaban = collect($this->run->riwayat)->last()['jawaban'] ?? '';
+        $terakhir = collect($this->run->riwayat)->last();
         $this->ringkasan = 'Dijawab pengguna';
 
-        return $this->hasil(['jawaban_pengguna' => AgenJala::samarkan($jawaban)]);
+        return $this->hasil(['pertanyaan' => $terakhir['teks'] ?? '', 'jawaban_pengguna' => AgenJala::samarkan($terakhir['jawaban'] ?? '')]);
     }
 }

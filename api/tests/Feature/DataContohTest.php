@@ -21,7 +21,7 @@ class DataContohTest extends TestCase
         $awal = $hitung();
         $this->seed();
 
-        $this->assertSame([9, 4, 9, 9, 6, 3, 2], $awal);
+        $this->assertSame([9, 4, 9, 11, 6, 3, 2], $awal);
         $this->assertSame($awal, $hitung());
     }
 
@@ -71,6 +71,6 @@ class DataContohTest extends TestCase
         $this->assertSame(12.0, $contoh->fresh()->stok);
         $this->assertSame(1.0, $milikPengguna->fresh()->stok);
         $this->assertSame(1, Produk::tersedia()->where('nama', 'Ikan Kembung')->count());
-        $this->assertSame(18, HargaAcuan::count());
+        $this->assertSame(22, HargaAcuan::count());
     }
 }

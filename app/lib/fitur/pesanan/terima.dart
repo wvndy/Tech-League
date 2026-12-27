@@ -5,11 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../inti/api.dart';
 import '../../inti/format.dart';
-import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
-import '../../komponen/ikon.dart';
 import '../../komponen/keadaan.dart';
+import '../../komponen/kotak_foto.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
@@ -92,7 +91,7 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
               onTap: () => context.go('/pesanan/${p.id}'),
             )
           else ...[
-            _KotakFoto(_foto, onTap: _mengirim ? null : _ambilFoto),
+            KotakFoto(_foto, judul: 'Foto barang yang diterima', onTap: _mengirim ? null : _ambilFoto),
             Grup(
               anak: [
                 BarisSakelar(
@@ -123,48 +122,6 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _KotakFoto extends StatelessWidget {
-  const _KotakFoto(this.foto, {required this.onTap});
-
-  final Uint8List? foto;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final w = context.w;
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Tekan(
-        label: foto == null ? null : 'Foto barang. Ketuk untuk foto ulang',
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: foto != null
-              ? Image.memory(foto!, height: 210, width: double.infinity, fit: BoxFit.cover, excludeFromSemantics: true, gaplessPlayback: true)
-              : Container(
-                  constraints: const BoxConstraints(minHeight: 170),
-                  color: w.isian,
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 8,
-                    children: [
-                      const Ikon('cam'),
-                      const Text('Foto barang yang diterima', style: Teks.hl, textAlign: TextAlign.center),
-                      Text(
-                        'Tekan untuk mengambil foto',
-                        style: Teks.sub.copyWith(color: w.tinta2),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-        ),
       ),
     );
   }

@@ -58,6 +58,8 @@ class LayarToko extends ConsumerWidget {
                   ),
               ],
             ),
+          const SizedBox(height: 12),
+          Tombol('Buat listing', gaya: GayaTombol.kedua, onTap: () => context.go('/toko/listing')),
           const JudulBagian('Uangmu'),
           Text(rupiah(t.cair), style: Teks.besar),
           Text(

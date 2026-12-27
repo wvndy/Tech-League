@@ -69,6 +69,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/penawaran/nilai', [AgentRunController::class, 'nilai']);
         Route::post('/penawaran/{penawaran}/jawab', [PenawaranPenjualController::class, 'jawab']);
         Route::put('/approvals/{approval}/jawaban', [ApprovalController::class, 'ubahJawaban']);
+
+        Route::post('/listing/nilai', [AgentRunController::class, 'listing']);
+        Route::put('/approvals/{approval}/listing', [ApprovalController::class, 'ubahListing']);
     });
 
     // Pemilik run dan draf diperiksa Policy, apa pun perannya.

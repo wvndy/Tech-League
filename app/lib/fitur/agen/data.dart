@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +13,9 @@ import 'model.dart';
 typedef KeadaanAgen = ({RunAgen? run, bool mengirim, String? galat});
 
 final agenProvider = NotifierProvider<PengaturAgen, KeadaanAgen>(PengaturAgen.new);
+
+/// Agen listing punya percakapan sendiri, supaya tidak menimpa rekomendasi penawaran.
+final listingProvider = NotifierProvider<PengaturAgen, KeadaanAgen>(PengaturAgen.new);
 
 class PengaturAgen extends Notifier<KeadaanAgen> {
   static const _kosong = (run: null, mengirim: false, galat: null);
@@ -49,6 +53,22 @@ class PengaturAgen extends Notifier<KeadaanAgen> {
     return berhasil;
   }
 
+  /// Agen listing membaca foto, lalu [suara] atau [teks].
+  Future<bool> bacaListing(Uint8List foto, {Uint8List? suara, String? teks}) =>
+      _jalankan((api) => api.unggah('/penjual/listing/nilai', {if (suara == null) 'teks': teks!}, foto, suara: suara));
+
+  Future<bool> susunUlangListing(String perubahan) => _kirim('/penjual/listing/nilai', {'teks': perubahan, 'lanjutkan': state.run!.id});
+
+  Future<bool> ubahHarga(DrafListing l, int harga) => _kirim('/penjual/approvals/${l.id}/listing', {'harga': harga}, true);
+
+  Future<bool> terbitkan(DrafListing l) async {
+    final berhasil = await _kirim('/approvals/${l.id}/setujui', {'total': l.hasil});
+    ref
+      ..invalidate(produkSayaProvider)
+      ..invalidate(tokoProvider);
+    return berhasil;
+  }
+
   /// Total yang sedang dilihat ikut dikirim, supaya server menolak jika drafnya sudah berubah.
   Future<bool> setujui(Draf draf) async {
     final berhasil = await _kirim('/approvals/${draf.id}/setujui', {'total': draf.total});
@@ -64,14 +84,16 @@ class PengaturAgen extends Notifier<KeadaanAgen> {
 
   Future<bool> tolak(String id) => _kirim('/approvals/$id/tolak');
 
-  Future<bool> _kirim(String jalur, [Map<String, dynamic>? isi, bool ubah = false]) async {
+  Future<bool> _kirim(String jalur, [Map<String, dynamic>? isi, bool ubah = false]) =>
+      _jalankan((api) => ubah ? api.taruh(jalur, isi!) : api.kirim(jalur, isi));
+
+  Future<bool> _jalankan(Future<Map<String, dynamic>> Function(Api) minta) async {
     if (state.mengirim) return false;
     _jeda?.cancel();
     final sesi = ref.read(sesiProvider);
     state = (run: state.run, mengirim: true, galat: null);
     try {
-      final api = ref.read(apiProvider);
-      final jawab = await (ubah ? api.taruh(jalur, isi!) : api.kirim(jalur, isi));
+      final jawab = await minta(ref.read(apiProvider));
       if (!ref.mounted || ref.read(sesiProvider) != sesi) return false;
       _terima(jawab);
       return true;

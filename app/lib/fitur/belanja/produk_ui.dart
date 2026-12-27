@@ -243,13 +243,15 @@ class RakProduk extends StatelessWidget {
 
 /// Sumber dan tanggal harga acuan. Wajib ada di layar yang menampilkan garis acuan.
 class SumberAcuan extends StatelessWidget {
-  const SumberAcuan(this.produk, {super.key});
+  SumberAcuan(Iterable<Produk> produk, {super.key}) : acuan = produk.map((p) => p.acuan).nonNulls.firstOrNull;
 
-  final Iterable<Produk> produk;
+  const SumberAcuan.dari(this.acuan, {super.key});
+
+  final Acuan? acuan;
 
   @override
   Widget build(BuildContext context) {
-    final acuan = produk.map((p) => p.acuan).nonNulls.firstOrNull;
+    final acuan = this.acuan;
     if (acuan == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 14),

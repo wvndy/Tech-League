@@ -1,6 +1,9 @@
 typedef Acuan = ({int harga, String sumber, String tanggal, bool contoh});
 typedef PenjualRingkas = ({int id, String nama, String peran, String lokasi});
 
+Acuan bacaAcuan(Map<String, dynamic> j) =>
+    (harga: j['harga'] as int, sumber: j['sumber'] as String, tanggal: j['tanggal'] as String, contoh: j['is_contoh'] as bool);
+
 String _peran(Object? nilai) => switch (nilai) {
   'nelayan' => 'Nelayan',
   'koperasi' => 'Koperasi',
@@ -24,12 +27,7 @@ class Produk {
       rating = (j['rating'] as num?)?.toDouble(),
       jumlahUlasan = j['jumlah_ulasan'] as int,
       acuan = switch (j['acuan']) {
-        final Map<String, dynamic> a => (
-          harga: a['harga'] as int,
-          sumber: a['sumber'] as String,
-          tanggal: a['tanggal'] as String,
-          contoh: a['is_contoh'] as bool,
-        ),
+        final Map<String, dynamic> a => bacaAcuan(a),
         _ => null,
       },
       penjual = _penjual(j['penjual'] as Map<String, dynamic>);

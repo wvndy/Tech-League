@@ -3,13 +3,26 @@ import 'package:flutter/material.dart';
 import '../inti/tema.dart';
 
 class Kolom extends StatefulWidget {
-  const Kolom({super.key, required this.label, required this.isi, this.galat, this.contoh, this.jenis, this.sandi = false, this.isiOtomatis, this.onSelesai});
+  const Kolom({
+    super.key,
+    required this.label,
+    required this.isi,
+    this.galat,
+    this.contoh,
+    this.jenis,
+    this.sandi = false,
+    this.banyakBaris = false,
+    this.maks,
+    this.isiOtomatis,
+    this.onSelesai,
+  });
 
   final String label;
   final TextEditingController isi;
   final String? galat, contoh, isiOtomatis;
   final TextInputType? jenis;
-  final bool sandi;
+  final bool sandi, banyakBaris;
+  final int? maks;
   final VoidCallback? onSelesai;
 
   @override
@@ -52,18 +65,26 @@ class _KolomState extends State<Kolom> {
               child: TextField(
                 controller: k.isi,
                 focusNode: _fokus,
-                keyboardType: k.jenis,
+                keyboardType: k.banyakBaris ? TextInputType.multiline : k.jenis,
+                maxLength: k.maks,
+                minLines: k.banyakBaris ? 2 : null,
+                maxLines: k.banyakBaris ? 5 : 1,
                 obscureText: k.sandi,
                 autocorrect: false,
                 enableSuggestions: !k.sandi,
                 autofillHints: k.isiOtomatis == null ? null : [k.isiOtomatis!],
-                textInputAction: k.onSelesai == null ? TextInputAction.next : TextInputAction.done,
+                textInputAction: k.banyakBaris
+                    ? TextInputAction.newline
+                    : k.onSelesai == null
+                    ? TextInputAction.next
+                    : TextInputAction.done,
                 onSubmitted: k.onSelesai == null ? null : (_) => k.onSelesai!(),
                 style: Teks.isi.copyWith(color: w.tinta),
                 decoration: InputDecoration(
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 4),
                   border: InputBorder.none,
+                  counterText: '',
                   hintText: k.contoh,
                   hintStyle: Teks.isi.copyWith(color: w.tinta2),
                 ),

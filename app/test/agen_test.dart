@@ -261,9 +261,11 @@ void main() {
     expect(find.text('Draf siap diperiksa'), findsOneWidget);
   });
 
-  testWidgets('tab AI hanya untuk pembeli', (t) async {
+  testWidgets('tab AI penjual membuka listing, bukan percakapan belanja', (t) async {
     server.rute['/saya'] = (_) => (200, {'user': akun('petani')['user']});
     await bukaAplikasi(t, server, PenyimpananUji({'token': 'x', 'peran': 'petani'}));
-    expect(find.text('AI'), findsNothing);
+    await ketuk(t, 'AI');
+    expect(find.text('Listing baru'), findsOneWidget);
+    expect(find.text('JALA AI'), findsNothing);
   });
 }

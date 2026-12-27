@@ -47,6 +47,8 @@ class DataContoh
         ['Kakap Merah', 85000, 'kg'],
         ['Paket Sayur', 39000, 'paket'],
         ['Bawang Merah', 38000, 'kg'],
+        ['Cabai Merah Keriting', 49000, 'kg'],
+        ['Selar Kuning', 36000, 'kg'],
     ];
 
     /**

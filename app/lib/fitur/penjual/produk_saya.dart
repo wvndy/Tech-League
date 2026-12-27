@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../inti/format.dart';
 import '../../inti/tema.dart';
@@ -24,12 +25,21 @@ class LayarProdukSaya extends ConsumerWidget {
     judul: 'Produk',
     akar: true,
     tab: '/toko/produk',
+    aksi: TombolBulat('plus', label: 'Buat listing', onTap: () => context.go('/toko/listing')),
     onSegarkan: () => ref.refresh(produkSayaProvider.future).then((_) {}, onError: (_) {}),
     isi: tampilkan(
       ref.watch(produkSayaProvider),
       onCobaLagi: () => ref.invalidate(produkSayaProvider),
       isi: (daftar) => daftar.isEmpty
-          ? const [Keadaan(ikon: 'leaf', judul: 'Belum ada produk', keterangan: 'Produk tokomu muncul di sini.')]
+          ? [
+              Keadaan(
+                ikon: 'leaf',
+                judul: 'Belum ada produk',
+                keterangan: 'Foto dan ceritakan barangmu. Agen yang menyusun listingnya.',
+                tombol: 'Buat listing',
+                onTap: () => context.go('/toko/listing'),
+              ),
+            ]
           : [
               Grup(
                 anak: [

@@ -13,16 +13,22 @@ use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\Produk;
 use App\Models\User;
+use App\Support\Foto;
 use App\Support\JawabanPenawaran;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AgentRunController extends Controller
 {
     /** Run tanpa kabar selama ini dianggap macet, misalnya karena pekerja antrean mati. */
     private const MACET_DETIK = 120;
+
+    /** Dua pengguna yang memulai bersamaan bisa saling mengunci di MySQL, jadi transaksinya diulang. */
+    private const ULANG = 5;
 
     /** Memulai run baru. Dengan "lanjutkan", draf lama ditolak dan percakapannya diteruskan. */
     public function store(Request $request): JsonResponse
@@ -44,7 +50,7 @@ class AgentRunController extends Controller
                 'conversation_id' => $lama?->conversation_id,
                 'model' => $lama?->model,
             ]);
-        });
+        }, self::ULANG);
         JalankanAgen::dispatch($run);
 
         return $this->tampil($run)->response()->setStatusCode(201);
@@ -69,7 +75,52 @@ class AgentRunController extends Controller
                 'masukan' => 'Nilai semua penawaran yang menunggu untuk produk ini.',
                 'status' => StatusRun::Berjalan,
             ]);
-        });
+        }, self::ULANG);
+        JalankanAgen::dispatch($run);
+
+        return $this->tampil($run)->response()->setStatusCode(201);
+    }
+
+    /** Penjual mengirim foto dan cerita. Dengan "lanjutkan", draf lama ditolak dan fotonya dipakai lagi. */
+    public function listing(Request $request): JsonResponse
+    {
+        Gate::authorize('create', Produk::class);
+        $data = $request->validate([
+            'foto' => ['required_without:lanjutkan', 'prohibits:lanjutkan', ...Foto::ATURAN],
+            // Perekam di HP berhenti di 60 detik, sekitar 0,5 MB. HP sering menulis m4a sebagai video/mp4 tanpa gambar.
+            'suara' => ['nullable', 'file', 'mimetypes:audio/mp4,audio/x-m4a,audio/m4a,video/mp4', 'max:1024', 'prohibits:lanjutkan'],
+            'teks' => ['required_without:suara', 'prohibits:suara', 'string', 'min:3', 'max:500'],
+            'lanjutkan' => ['nullable', 'uuid'],
+        ], [
+            'foto.required_without' => 'Ambil foto barangnya dulu.',
+            'foto.dimensions' => 'Foto terlalu besar. Paling besar 4000 x 4000 piksel.',
+            'teks.required_without' => 'Rekam suara atau tulis ceritanya dulu.',
+            'suara.mimetypes' => 'Rekaman suara tidak dikenali. Rekam ulang atau ketik saja.',
+            'suara.max' => 'Rekaman terlalu panjang. Paling lama 60 detik.',
+        ]);
+        $user = $request->user();
+        $foto = isset($data['foto']) ? Foto::bersihkan($data['foto']) : null;
+        $map = 'listing/'.Str::uuid();
+
+        $run = DB::transaction(function () use ($user, $data, $foto, $map) {
+            $this->jagaBatas($user);
+            $lama = isset($data['lanjutkan']) ? $this->tutupDraf($user, $data['lanjutkan']) : null;
+            abort_if($lama && ! $lama->foto, 409, 'Listing ini tidak bisa dilanjutkan. Mulai dari foto baru.');
+
+            if ($foto) {
+                Storage::disk('local')->put("{$map}.jpg", $foto);
+            }
+
+            return $user->agentRuns()->create([
+                'jenis' => JenisRun::Listing,
+                'masukan' => $data['teks'] ?? '',
+                'status' => StatusRun::Berjalan,
+                'foto' => $lama?->foto ?? "{$map}.jpg",
+                'suara' => isset($data['suara']) ? Storage::disk('local')->putFileAs('listing', $data['suara'], basename($map).'.m4a') : null,
+                'conversation_id' => $lama?->conversation_id,
+                'model' => $lama?->model,
+            ]);
+        }, self::ULANG);
         JalankanAgen::dispatch($run);
 
         return $this->tampil($run)->response()->setStatusCode(201);
@@ -106,7 +157,7 @@ class AgentRunController extends Controller
                     'setelah' => (int) $run->langkah()->max('id'),
                 ]],
             ]);
-        });
+        }, self::ULANG);
         JalankanAgen::dispatch($run->refresh());
 
         return $this->tampil($run);

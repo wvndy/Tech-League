@@ -35,8 +35,15 @@ class Api {
   Future<Map<String, dynamic>> kirim(String jalur, [Map<String, dynamic>? isi]) => _minta('POST', jalur, isi);
   Future<Map<String, dynamic>> taruh(String jalur, Map<String, dynamic> isi) => _minta('PUT', jalur, isi);
 
-  Future<Map<String, dynamic>> unggah(String jalur, Map<String, String> isi, List<int> foto) =>
-      _minta('POST', jalur, FormData.fromMap({...isi, 'foto': MultipartFile.fromBytes(foto, filename: 'foto.jpg')}));
+  Future<Map<String, dynamic>> unggah(String jalur, Map<String, String> isi, List<int> foto, {List<int>? suara}) => _minta(
+    'POST',
+    jalur,
+    FormData.fromMap({
+      ...isi,
+      'foto': MultipartFile.fromBytes(foto, filename: 'foto.jpg'),
+      if (suara != null) 'suara': MultipartFile.fromBytes(suara, filename: 'suara.m4a'),
+    }),
+  );
 
   Future<Map<String, dynamic>> _minta(String cara, String jalur, [Object? isi, Map<String, String>? saring]) async {
     final tokenDipakai = token;
