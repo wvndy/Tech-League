@@ -136,7 +136,8 @@ class AkunController extends Controller
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
 
-        Password::sendResetLink($data);
+        // Dikirim setelah jawaban keluar, supaya lama jawabannya tidak membocorkan email yang terdaftar.
+        defer(fn () => Password::sendResetLink($data));
 
         // Jawaban selalu sama, supaya orang lain tidak bisa menebak email yang terdaftar.
         return response()->json(['message' => 'Jika email itu terdaftar, tautan sudah dikirim. Berlaku 30 menit.']);
