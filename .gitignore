@@ -5,51 +5,51 @@
 *.pem
 *.key
 
-# Laravel / PHP (backend)
-/backend/vendor/
-/backend/node_modules/
-/backend/public/build/
-/backend/public/hot/
-/backend/storage/*.key
-/backend/storage/framework/cache/data/*
-/backend/storage/framework/sessions/*
-/backend/storage/framework/views/*
-/backend/storage/logs/*
-/backend/bootstrap/cache/*
-!/backend/storage/framework/cache/.gitignore
-!/backend/storage/framework/sessions/.gitignore
-!/backend/storage/framework/views/.gitignore
-!/backend/storage/logs/.gitignore
-!/backend/bootstrap/cache/.gitignore
+# Laravel / PHP (api)
+/api/vendor/
+/api/node_modules/
+/api/public/build/
+/api/public/hot/
+/api/storage/*.key
+/api/storage/framework/cache/data/*
+/api/storage/framework/sessions/*
+/api/storage/framework/views/*
+/api/storage/logs/*
+/api/bootstrap/cache/*
+!/api/storage/framework/cache/.gitignore
+!/api/storage/framework/sessions/.gitignore
+!/api/storage/framework/views/.gitignore
+!/api/storage/logs/.gitignore
+!/api/bootstrap/cache/.gitignore
 .phpunit.result.cache
 .phpunit.cache/
-/backend/.phpunit.cache/
+/api/.phpunit.cache/
 
-# Flutter / Dart (mobile)
-/mobile/.dart_tool/
-/mobile/.flutter-plugins
-/mobile/.flutter-plugins-dependencies
-/mobile/.packages
-/mobile/.pub-cache/
-/mobile/build/
-/mobile/.build/
-/mobile/coverage/
-/mobile/android/.gradle/
-/mobile/android/local.properties
-/mobile/android/app/debug/
-/mobile/android/app/profile/
-/mobile/android/app/release/
-/mobile/android/key.properties
-/mobile/ios/Pods/
-/mobile/ios/.symlinks/
-/mobile/ios/Flutter/ephemeral/
-/mobile/ios/Flutter/Flutter.framework
-/mobile/ios/Flutter/Flutter.podspec
-/mobile/macos/Pods/
-/mobile/macos/Flutter/ephemeral/
-/mobile/linux/flutter/ephemeral/
-/mobile/windows/flutter/ephemeral/
-/mobile/web/.dart_tool/
+# Flutter / Dart (app)
+/app/.dart_tool/
+/app/.flutter-plugins
+/app/.flutter-plugins-dependencies
+/app/.packages
+/app/.pub-cache/
+/app/build/
+/app/.build/
+/app/coverage/
+/app/android/.gradle/
+/app/android/local.properties
+/app/android/app/debug/
+/app/android/app/profile/
+/app/android/app/release/
+/app/android/key.properties
+/app/ios/Pods/
+/app/ios/.symlinks/
+/app/ios/Flutter/ephemeral/
+/app/ios/Flutter/Flutter.framework
+/app/ios/Flutter/Flutter.podspec
+/app/macos/Pods/
+/app/macos/Flutter/ephemeral/
+/app/linux/flutter/ephemeral/
+/app/windows/flutter/ephemeral/
+/app/web/.dart_tool/
 
 # IDE / OS
 .idea/
