@@ -9,7 +9,7 @@ import 'ikon.dart';
 import 'kaca.dart';
 import 'tombol.dart';
 
-/// Tab bar kaca. Isinya tergantung peran yang sedang masuk.
+/// Tab bar kaca. Isinya tergantung peran yang sedang masuk. [lokasi] adalah rute tab yang aktif.
 class BilahTab extends ConsumerWidget {
   const BilahTab({super.key, required this.lokasi});
 
@@ -40,16 +40,16 @@ class BilahTab extends ConsumerWidget {
                       Expanded(
                         child: Tekan(
                           onTap: () => context.go(t.rute),
-                          terpilih: lokasi.startsWith(t.rute),
+                          terpilih: lokasi == t.rute,
                           child: Container(
                             height: 54,
-                            decoration: BoxDecoration(color: lokasi.startsWith(t.rute) ? w.pil : null, borderRadius: BorderRadius.circular(27)),
+                            decoration: BoxDecoration(color: lokasi == t.rute ? w.pil : null, borderRadius: BorderRadius.circular(27)),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               spacing: 1,
                               children: [
-                                Ikon(t.ikon, ukuran: 25, warna: lokasi.startsWith(t.rute) ? w.utamaTinta : w.tinta2),
-                                Text(t.label, style: Teks.tab.copyWith(color: lokasi.startsWith(t.rute) ? w.utamaTinta : w.tinta2)),
+                                Ikon(t.ikon, ukuran: 25, warna: lokasi == t.rute ? w.utamaTinta : w.tinta2),
+                                Text(t.label, style: Teks.tab.copyWith(color: lokasi == t.rute ? w.utamaTinta : w.tinta2)),
                               ],
                             ),
                           ),

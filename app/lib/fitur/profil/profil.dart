@@ -21,13 +21,6 @@ final profilProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) as
   return (await ref.read(apiProvider).ambil('/saya'))['user'] as Map<String, dynamic>;
 });
 
-/// Dua huruf untuk avatar. "H. Bahar" menjadi HB, "Koperasi Tani Makmur" menjadi TM.
-String inisial(String nama) {
-  final kata = nama.split(RegExp(r'[\s.]+')).where((k) => k.isNotEmpty).toList();
-  final dua = kata.length > 2 ? kata.sublist(kata.length - 2) : kata;
-  return dua.map((k) => k[0].toUpperCase()).join();
-}
-
 /// Layar 07. Baris untuk layar yang belum jadi ditambahkan di langkahnya.
 class LayarProfil extends ConsumerWidget {
   const LayarProfil({super.key});
@@ -38,6 +31,7 @@ class LayarProfil extends ConsumerWidget {
     return Halaman(
       judul: 'Profil',
       akar: true,
+      tab: '/profil',
       onSegarkan: () => ref.refresh(profilProvider.future).then((_) {}, onError: (_) {}),
       isi: [
         ...switch (profil) {
@@ -46,7 +40,8 @@ class LayarProfil extends ConsumerWidget {
             Grup(
               anak: [
                 Baris(ikon: 'user', judul: 'Data diri', onTap: () => _dataDiri(context, value)),
-                Baris(ikon: 'gear', judul: 'Pengaturan', onTap: () => context.go('/profil/pengaturan')),
+                if (ref.watch(sesiProvider)?.peran == Peran.pembeli) Baris(ikon: 'pin', judul: 'Alamat', onTap: () => context.push('/alamat')),
+                Baris(ikon: 'gear', judul: 'Pengaturan', onTap: () => context.push('/pengaturan')),
               ],
             ),
           ],
@@ -115,16 +110,7 @@ class _Kepala extends StatelessWidget {
       child: Row(
         spacing: 14,
         children: [
-          CircleAvatar(
-            radius: 32,
-            backgroundColor: w.navy,
-            child: ExcludeSemantics(
-              child: Text(
-                inisial(nama),
-                style: Teks.t2.copyWith(color: w.diNavy, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
+          Avatar(nama, ukuran: 64),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

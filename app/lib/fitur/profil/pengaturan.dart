@@ -16,6 +16,7 @@ class LayarPengaturan extends ConsumerWidget {
     final atur = ref.read(setelanProvider.notifier);
     return Halaman(
       judul: 'Pengaturan',
+      tab: '/profil',
       isi: [
         const SizedBox(height: 20),
         Semantics(header: true, child: const Text('Tampilan', style: Teks.t3)),

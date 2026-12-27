@@ -24,6 +24,7 @@ void main() {
       await ketuk(t, 'Lanjut sebagai ${peran.label}');
       expect(find.text('Buat akun baru'), peran == Peran.admin ? findsNothing : findsOneWidget);
       await ketuk(t, 'Masuk');
+      await ketuk(t, 'Profil');
 
       expect(find.text('${peran.label}. Akun demo'), findsOneWidget);
       expect(server.masuk.first.$2, {'login': '${peran.name}@jala.test', 'password': 'contoh1234'});
@@ -93,6 +94,7 @@ void main() {
 
     await t.enterText(find.byType(TextField), '123456');
     await ketuk(t, 'Verifikasi');
+    await ketuk(t, 'Profil');
     expect(find.text('Pembeli. Akun demo'), findsOneWidget);
   });
 

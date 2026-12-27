@@ -8,13 +8,24 @@ import '../fitur/akun/masuk.dart';
 import '../fitur/akun/otp.dart';
 import '../fitur/akun/pilih_peran.dart';
 import '../fitur/akun/splash.dart';
+import '../fitur/belanja/alamat.dart';
+import '../fitur/belanja/beranda.dart';
+import '../fitur/belanja/detail_produk.dart';
+import '../fitur/belanja/katalog.dart';
+import '../fitur/belanja/keranjang.dart';
+import '../fitur/belanja/penjual.dart';
 import '../fitur/profil/pengaturan.dart';
 import '../fitur/profil/profil.dart';
-import '../komponen/bilah_tab.dart';
 import 'peran.dart';
 import 'sesi.dart';
 
 const _umum = {'/', '/peran', '/masuk', '/daftar', '/otp', '/lupa-sandi'};
+
+/// Pindah tab tidak memakai animasi geser.
+GoRoute _tab(String rute, Widget Function(GoRouterState) buat) => GoRoute(
+  path: rute,
+  pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: buat(state)),
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
   final ubah = ValueNotifier(0);
@@ -40,20 +51,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/daftar', builder: (_, _) => const LayarDaftar()),
       GoRoute(path: '/otp', builder: (_, _) => const LayarOtp()),
       GoRoute(path: '/lupa-sandi', builder: (_, _) => const LayarLupaSandi()),
-      ShellRoute(
-        builder: (_, state, anak) => Stack(
-          children: [
-            anak,
-            BilahTab(lokasi: state.matchedLocation),
-          ],
-        ),
-        routes: [
-          GoRoute(
-            path: '/profil',
-            builder: (_, _) => const LayarProfil(),
-            routes: [GoRoute(path: 'pengaturan', builder: (_, _) => const LayarPengaturan())],
-          ),
-        ],
+      _tab('/beranda', (_) => const LayarBeranda()),
+      _tab('/katalog', (state) => LayarKatalog(kategori: state.uri.queryParameters['kategori'])),
+      _tab('/profil', (_) => const LayarProfil()),
+      GoRoute(path: '/pengaturan', builder: (_, _) => const LayarPengaturan()),
+      GoRoute(path: '/alamat', builder: (_, _) => const LayarAlamat()),
+      GoRoute(path: '/keranjang', builder: (_, _) => const LayarKeranjang()),
+      GoRoute(
+        path: r'/produk/:id(\d+)',
+        builder: (_, state) => LayarDetailProduk(id: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: r'/penjual/:id(\d+)',
+        builder: (_, state) => LayarPenjual(id: int.parse(state.pathParameters['id']!)),
       ),
     ],
   );

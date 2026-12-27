@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../inti/format.dart';
 import '../inti/tema.dart';
 import 'ikon.dart';
 import 'tombol.dart';
@@ -27,10 +28,13 @@ class Grup extends StatelessWidget {
 }
 
 class Baris extends StatelessWidget {
-  const Baris({super.key, required this.judul, this.ikon, this.keterangan, this.kanan, this.onTap});
+  const Baris({super.key, required this.judul, this.ikon, this.inisial, this.keterangan, this.kanan, this.onTap, this.panah = true});
 
   final String judul;
-  final String? ikon, keterangan;
+
+  /// [inisial] diisi nama untuk menampilkan avatar dua huruf.
+  final String? ikon, inisial, keterangan;
+  final bool panah;
   final Widget? kanan;
   final VoidCallback? onTap;
 
@@ -44,6 +48,7 @@ class Baris extends StatelessWidget {
         spacing: 12,
         children: [
           if (ikon != null) Ikon(ikon!, warna: w.utamaTinta),
+          if (inisial != null) Avatar(inisial!),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,16 +59,36 @@ class Baris extends StatelessWidget {
             ),
           ),
           if (kanan != null) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 160), child: kanan!),
-          if (onTap != null) Ikon('chev', ukuran: 15, warna: w.tinta2),
+          if (onTap != null && panah) Ikon('chev', ukuran: 15, warna: w.tinta2),
         ],
       ),
     );
     if (onTap == null) return isi;
     return Semantics(
+      container: true,
       button: true,
       child: InkWell(onTap: onTap, highlightColor: w.isian, child: isi),
     );
   }
+}
+
+class Avatar extends StatelessWidget {
+  const Avatar(this.nama, {super.key, this.ukuran = 44});
+
+  final String nama;
+  final double ukuran;
+
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+    radius: ukuran / 2,
+    backgroundColor: context.w.navy,
+    child: ExcludeSemantics(
+      child: Text(
+        inisialNama(nama),
+        style: (ukuran > 50 ? Teks.t2 : Teks.sub).copyWith(color: context.w.diNavy, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
 }
 
 class BarisSakelar extends StatelessWidget {
@@ -186,6 +211,153 @@ class KotakGalat extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(color: context.w.merahLembut, borderRadius: BorderRadius.circular(20)),
       child: Text(pesan, style: Teks.sub.copyWith(color: context.w.merah)),
+    ),
+  );
+}
+
+/// Satu pilihan besar dengan tanda bulat di kanan.
+class Pilihan extends StatelessWidget {
+  const Pilihan({super.key, required this.judul, required this.terpilih, required this.onTap, this.ikon, this.keterangan});
+
+  final String judul;
+  final String? ikon, keterangan;
+  final bool terpilih;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.w;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Tekan(
+        terpilih: terpilih,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          constraints: BoxConstraints(minHeight: keterangan == null ? 60 : 68),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: terpilih ? w.utamaLembut : w.permukaan,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: terpilih ? w.utama : w.garis, width: terpilih ? 2 : 1),
+          ),
+          child: Row(
+            spacing: 12,
+            children: [
+              if (ikon != null) Ikon(ikon!),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(judul, style: Teks.hl),
+                    if (keterangan != null) Text(keterangan!, style: Teks.sub.copyWith(color: w.tinta2)),
+                  ],
+                ),
+              ),
+              Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: terpilih ? w.utama : null,
+                  border: terpilih ? null : Border.all(color: w.isian2, width: 1.5),
+                ),
+                child: terpilih ? Ikon('check', ukuran: 15, tebal: 3, warna: w.diUtama) : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Judul bagian dengan tautan di kanan.
+class JudulBagian extends StatelessWidget {
+  const JudulBagian(this.judul, {super.key, this.tautan, this.onTap});
+
+  final String judul;
+  final String? tautan;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 30, bottom: 6),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(header: true, child: Text(judul, style: Teks.t2)),
+          ),
+          if (tautan != null) Tautan(tautan!, onTap: onTap),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Fakta dua kolom: angka besar di atas, keterangan di bawah.
+class Fakta extends StatelessWidget {
+  const Fakta(this.isi, {super.key});
+
+  final List<(String, String)> isi;
+
+  @override
+  Widget build(BuildContext context) {
+    final garis = BorderSide(color: context.w.garis);
+    return Container(
+      margin: const EdgeInsets.only(top: 18),
+      decoration: BoxDecoration(border: Border(top: garis)),
+      child: Column(
+        children: [
+          for (var i = 0; i < isi.length; i += 2)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(border: Border(bottom: garis)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  for (final (atas, bawah) in isi.skip(i).take(2))
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(atas, style: Teks.t3),
+                          Text(bawah, style: Teks.foot.copyWith(color: context.w.tinta2)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Baris rincian biaya: label di kiri, angka di kanan.
+class Rincian extends StatelessWidget {
+  const Rincian(this.label, this.nilai, {super.key, this.tebal = false, this.warna});
+
+  final String label, nilai;
+  final bool tebal;
+  final Color? warna;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    child: Row(
+      spacing: 16,
+      children: [
+        Expanded(
+          child: Text(label, style: tebal ? Teks.hl : Teks.sub.copyWith(color: context.w.tinta2)),
+        ),
+        Text(nilai, style: (tebal ? Teks.hl : Teks.sub).copyWith(color: warna)),
+      ],
     ),
   );
 }

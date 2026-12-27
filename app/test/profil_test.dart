@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jala/fitur/profil/profil.dart';
+import 'package:jala/inti/format.dart';
 import 'package:jala/inti/peran.dart';
 import 'package:jala/inti/tema.dart';
 
@@ -12,7 +12,7 @@ void main() {
 
   setUp(() {
     server = ServerUji();
-    simpan = PenyimpananUji({'token': 'token-pembeli', 'peran': 'pembeli'});
+    simpan = PenyimpananUji({'token': 'token-petani', 'peran': 'petani'});
     server.rute['/saya'] = (_) => (200, {'user': akun()['user']});
     server.rute['/keluar'] = (_) => (200, {'message': 'ok'});
   });
@@ -20,7 +20,7 @@ void main() {
   test('inisial avatar', () {
     expect(
       [
-        for (final n in ['Warung Apip', 'H. Bahar', 'Koperasi Tani Makmur', 'Apip']) inisial(n),
+        for (final n in ['Warung Apip', 'H. Bahar', 'Koperasi Tani Makmur', 'Apip']) inisialNama(n),
       ],
       ['WA', 'HB', 'TM', 'A'],
     );

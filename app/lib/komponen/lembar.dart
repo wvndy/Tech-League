@@ -18,7 +18,7 @@ Future<T?> bukaLembar<T>(BuildContext context, {required String judul, required 
   builder: (context) {
     final w = context.w;
     return Padding(
-      padding: EdgeInsets.fromLTRB(8, 0, 8, 8 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(8, 0, 8, 8 + MediaQuery.paddingOf(context).bottom + MediaQuery.viewInsetsOf(context).bottom),
       child: KacaJala(
         radius: 43,
         warna: w.lembar,

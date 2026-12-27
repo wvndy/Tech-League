@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AkunController;
+use App\Http\Controllers\Api\AlamatController;
+use App\Http\Controllers\Api\KatalogController;
+use App\Http\Controllers\Api\KeranjangController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/masuk', [AkunController::class, 'masuk'])->middleware('throttle:60,1');
@@ -15,4 +18,17 @@ Route::middleware('throttle:akun')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/saya', [AkunController::class, 'saya']);
     Route::post('/keluar', [AkunController::class, 'keluar']);
+
+    Route::middleware('peran:pembeli')->group(function () {
+        Route::get('/produk', [KatalogController::class, 'index']);
+        Route::get('/produk/{produk}', [KatalogController::class, 'show']);
+        Route::get('/penjual/{penjual}', [KatalogController::class, 'penjual']);
+
+        Route::get('/keranjang', [KeranjangController::class, 'index']);
+        Route::put('/keranjang/{produk}', [KeranjangController::class, 'atur']);
+
+        Route::get('/alamat', [AlamatController::class, 'index']);
+        Route::post('/alamat', [AlamatController::class, 'store']);
+        Route::post('/alamat/{alamat}/utama', [AlamatController::class, 'jadikanUtama']);
+    });
 });

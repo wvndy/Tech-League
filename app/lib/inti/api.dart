@@ -31,15 +31,17 @@ class Api {
   String? token;
   VoidCallback? saatSesiBerakhir;
 
-  Future<Map<String, dynamic>> ambil(String jalur) => _minta('GET', jalur);
+  Future<Map<String, dynamic>> ambil(String jalur, [Map<String, String>? saring]) => _minta('GET', jalur, null, saring);
   Future<Map<String, dynamic>> kirim(String jalur, [Map<String, dynamic>? isi]) => _minta('POST', jalur, isi);
+  Future<Map<String, dynamic>> taruh(String jalur, Map<String, dynamic> isi) => _minta('PUT', jalur, isi);
 
-  Future<Map<String, dynamic>> _minta(String cara, String jalur, [Map<String, dynamic>? isi]) async {
+  Future<Map<String, dynamic>> _minta(String cara, String jalur, [Map<String, dynamic>? isi, Map<String, String>? saring]) async {
     final tokenDipakai = token;
     try {
       final jawab = await _dio.request<Object?>(
         jalur,
         data: isi,
+        queryParameters: saring,
         options: Options(method: cara, headers: {'Accept': 'application/json', if (tokenDipakai != null) 'Authorization': 'Bearer $tokenDipakai'}),
       );
       final data = jawab.data;

@@ -25,13 +25,18 @@ typedef Jawab = (int, Map<String, dynamic>);
 
 /// Server tiruan. Hanya ada di folder tes.
 class ServerUji implements HttpClientAdapter {
-  final Map<String, Jawab Function(Map<String, dynamic>)> rute = {};
+  /// Bawaan: etalase dan keranjang kosong, karena pembeli selalu mendarat di Beranda.
+  final Map<String, Jawab Function(Map<String, dynamic>)> rute = {
+    '/produk': (_) => (200, {'data': []}),
+    '/keranjang': (_) => (200, {'item': [], 'subtotal': 0, 'hemat': 0}),
+    '/alamat': (_) => (200, {'alamat': []}),
+  };
   final List<(String, Map<String, dynamic>, String?)> masuk = [];
   bool mati = false;
 
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? _, Future<void>? _) async {
-    final isi = (o.data as Map?)?.cast<String, dynamic>() ?? {};
+    final isi = {...o.queryParameters, ...?(o.data as Map?)?.cast<String, dynamic>()};
     masuk.add((o.path, isi, o.headers['Authorization'] as String?));
     if (mati) throw DioException.connectionError(requestOptions: o, reason: 'mati');
     final (kode, data) = rute[o.path]?.call(isi) ?? (404, {'message': 'Tidak ada ${o.path}'});
@@ -73,6 +78,33 @@ Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpa
   );
   await t.pumpAndSettle();
 }
+
+Map<String, dynamic> produkUji(
+  int id,
+  String nama, {
+  int harga = 38000,
+  int? acuan = 42000,
+  double stok = 46,
+  String kategori = 'ikan',
+  String penjual = 'H. Bahar',
+  bool tersedia = true,
+}) => {
+  'id': id,
+  'nama': nama,
+  'kategori': kategori,
+  'satuan': 'kg',
+  'harga': harga,
+  'stok': stok,
+  'tersedia': tersedia,
+  'panen': 'Mendarat 05.40',
+  'layak_sampai': 'Jumat 1 Jan',
+  'foto': null,
+  'catatan': 'Catatan penjual',
+  'rating': 4.9,
+  'jumlah_ulasan': 312,
+  'acuan': acuan == null ? null : {'harga': acuan, 'sumber': 'Data contoh', 'tanggal': '27 Des 2026', 'is_contoh': true},
+  'penjual': {'id': penjual.length, 'nama': penjual, 'peran': 'nelayan', 'lokasi': 'Barelang, Batam'},
+};
 
 Future<void> ketuk(WidgetTester t, String teks) async {
   await t.tap(find.text(teks).last);

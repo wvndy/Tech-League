@@ -31,12 +31,16 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
     required this.tirai,
     required this.kenop,
     required this.logo,
+    required this.hijau,
+    required this.kuning,
+    required this.diKuning,
   });
 
   final Color latar, permukaan, isian, isian2, tinta, tinta2, garis;
   final Color utama, diUtama, utamaTinta, utamaLembut, navy, diNavy;
   final Color kuningLembut, kuningTinta, merah, merahLembut;
   final Color kaca, kacaTepi, kacaUtama, lembar, pil, bayangan, tirai, kenop, logo;
+  final Color hijau, kuning, diKuning;
 
   static const terang = WarnaJala(
     latar: Color(0xFFF5F8FA),
@@ -65,6 +69,9 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
     tirai: Color(0x5705141E),
     kenop: Color(0xFFFFFFFF),
     logo: Color(0xFF20B2AA),
+    hijau: Color(0xFF0D6647),
+    kuning: Color(0xFFF4A340),
+    diKuning: Color(0xFF2B1700),
   );
 
   static const gelap = WarnaJala(
@@ -94,6 +101,9 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
     tirai: Color(0x5705141E),
     kenop: Color(0xFFFFFFFF),
     logo: Color(0xFF20B2AA),
+    hijau: Color(0xFF6FD6AC),
+    kuning: Color(0xFFF4A340),
+    diKuning: Color(0xFF2B1700),
   );
 
   @override
@@ -106,14 +116,15 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
 /// Ukuran teks mengikuti kelas .lt .t1 .t2 .t3 .hl .sub .foot di style.css.
 abstract final class Teks {
   static const _inter = 'Inter';
+  static const besar = TextStyle(fontFamily: _inter, fontSize: 40, height: 44 / 40, fontWeight: FontWeight.w700, letterSpacing: -1.2);
   static const lt = TextStyle(fontFamily: _inter, fontSize: 34, height: 39 / 34, fontWeight: FontWeight.w700, letterSpacing: -.75);
   static const t1 = TextStyle(fontFamily: _inter, fontSize: 28, height: 33 / 28, fontWeight: FontWeight.w700, letterSpacing: -.56);
   static const t2 = TextStyle(fontFamily: _inter, fontSize: 22, height: 27 / 22, fontWeight: FontWeight.w700, letterSpacing: -.33);
   static const t3 = TextStyle(fontFamily: _inter, fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w600, letterSpacing: -.2);
-  static const isi = TextStyle(fontFamily: _inter, fontSize: 17, height: 22 / 17, letterSpacing: 0);
+  static const isi = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 17, height: 22 / 17, letterSpacing: 0);
   static const hl = TextStyle(fontFamily: _inter, fontSize: 17, height: 22 / 17, fontWeight: FontWeight.w600, letterSpacing: 0);
-  static const sub = TextStyle(fontFamily: _inter, fontSize: 15, height: 20 / 15, letterSpacing: 0);
-  static const foot = TextStyle(fontFamily: _inter, fontSize: 13, height: 18 / 13, letterSpacing: 0);
+  static const sub = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 15, height: 20 / 15, letterSpacing: 0);
+  static const foot = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 13, height: 18 / 13, letterSpacing: 0);
   static const tab = TextStyle(fontFamily: _inter, fontSize: 11, height: 13 / 11, fontWeight: FontWeight.w600, letterSpacing: 0);
 }
 
