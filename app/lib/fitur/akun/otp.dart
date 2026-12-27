@@ -45,6 +45,15 @@ class _LayarOtpState extends KeadaanFormulir<LayarOtp> {
     });
   }
 
+  void _isiKode() {
+    setState(() => galat = {});
+    final kode = ref.read(otpProvider)!.kodeDemo;
+    _kode.value = TextEditingValue(
+      text: kode,
+      selection: TextSelection.collapsed(offset: kode.length),
+    );
+  }
+
   Future<void> _kirimUlang() => kirim(() async {
     final jawab = await ref.read(apiProvider).kirim('/otp/kirim-ulang', {'verifikasi_id': ref.read(otpProvider)!.id});
     ref.read(otpProvider.notifier).terima(jawab);
@@ -61,8 +70,26 @@ class _LayarOtpState extends KeadaanFormulir<LayarOtp> {
     final salah = galat['kode'] ?? galatUmum;
     return Halaman(
       judul: 'Masukkan kode',
-      keterangan: 'Simulasi: kode untuk ${otp.hp} tidak dikirim ke WhatsApp. Untuk demo, isi ${otp.kodeDemo}.',
+      keterangan: 'Untuk nomor ${otp.hp}.',
       isi: [
+        Container(
+          margin: const EdgeInsets.only(top: 16),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          decoration: BoxDecoration(color: w.kuningLembut, borderRadius: BorderRadius.circular(22)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Simulasi, tidak dikirim ke WhatsApp. Ini kodemu:',
+                style: Teks.sub.copyWith(color: w.kuningTinta, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              Text(otp.kodeDemo, style: Teks.besar.copyWith(letterSpacing: 6)),
+              const SizedBox(height: 12),
+              Tombol('Isi kode', gaya: GayaTombol.kedua, onTap: memuat ? null : _isiKode),
+            ],
+          ),
+        ),
         const SizedBox(height: 20),
         SizedBox(
           height: 60,

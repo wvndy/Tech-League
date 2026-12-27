@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\JenisKasus;
 use App\Enums\Kurir;
 use App\Enums\MetodeBayar;
+use App\Enums\StatusKasus;
 use App\Enums\StatusPengiriman;
 use App\Enums\StatusPesanan;
 use App\Exceptions\RencanaDitolak;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PesananResource;
 use App\Models\AuditLog;
+use App\Models\Kasus;
 use App\Models\KeranjangItem;
 use App\Models\Pesanan;
 use App\Models\User;
+use App\Support\Foto;
 use App\Support\RencanaPesanan;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -166,10 +170,48 @@ class PesananController extends Controller
                 return;
             }
             abort_unless($pesanan->status === StatusPesanan::Tiba, 409, 'Barang belum tiba, jadi belum bisa dikonfirmasi.');
+            abort_if($pesanan->laporan()->exists(), 409, 'Laporanmu sedang ditinjau admin. Dana tetap ditahan.');
 
             $foto = Storage::disk('local')->putFile("bukti/{$pesanan->id}", $request->file('foto'));
             $pesanan->update(['status' => StatusPesanan::Selesai, 'selesai_pada' => now(), 'foto_terima' => $foto]);
             AuditLog::catat($request->user(), 'pesanan.selesai', "Barang {$pesanan->kode} diterima, dana simulasi cair ke penjual", $pesanan, ['total' => $pesanan->total]);
+        });
+    }
+
+    /** Pembeli melaporkan masalah. Dana tetap ditahan sampai admin memutuskan. */
+    public function lapor(Request $request, Pesanan $pesanan): PesananResource
+    {
+        Gate::authorize('update', $pesanan);
+        $data = $request->validate([
+            'alasan' => ['required', Rule::in(Kasus::ALASAN_LAPOR)],
+            'keterangan' => ['required', 'string', 'min:10', 'max:500'],
+            'foto' => ['required', ...Foto::ATURAN],
+        ], [
+            'keterangan.*' => 'Jelaskan masalahnya, 10 sampai 500 huruf.',
+            'foto.required' => 'Ambil foto buktinya dulu.',
+            'foto.dimensions' => 'Foto terlalu besar. Paling besar 4000 x 4000 piksel.',
+        ]);
+        $foto = Foto::bersihkan($data['foto']);
+
+        return $this->ubah($pesanan, function (Pesanan $pesanan) use ($request, $data, $foto) {
+            if ($pesanan->laporan()->exists()) {
+                return; // Ketukan kedua tidak membuat dua laporan.
+            }
+            abort_unless($pesanan->status === StatusPesanan::Tiba, 409, 'Masalah bisa dilaporkan setelah barang tiba.');
+
+            $letak = "bukti/{$pesanan->id}/".Str::uuid().'.jpg';
+            Storage::disk('local')->put($letak, $foto);
+            $kasus = $pesanan->laporan()->create([
+                'jenis' => JenisKasus::Sengketa,
+                'judul' => 'Laporan pembeli: '.mb_strtolower($data['alasan']),
+                'ringkasan' => Str::limit("{$pesanan->kode}, ".$pesanan->item->pluck('nama')->unique()->implode(', '), 200),
+                'tingkat' => 'tinggi',
+                'status' => StatusKasus::Baru,
+                'pelapor_id' => $request->user()->id,
+                'keluhan' => $data['keterangan'],
+                'foto' => $letak,
+            ]);
+            AuditLog::catat($request->user(), 'kasus.dilaporkan', "Masalah dilaporkan untuk {$pesanan->kode}", $kasus);
         });
     }
 

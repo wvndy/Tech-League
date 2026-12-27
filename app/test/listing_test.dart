@@ -86,6 +86,7 @@ void main() {
           'penawaran': null,
           'kirim': <Object>[],
           'produk': <Object>[],
+          'pemberitahuan': <Object>[],
           'uang': {'cair': 0, 'ditahan': 0},
         },
       ),

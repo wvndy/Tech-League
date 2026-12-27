@@ -25,6 +25,10 @@ return [
         // Per pengguna.
         'run_aktif' => (int) env('AI_MAKS_RUN_AKTIF', 1),
         'run_harian' => (int) env('AI_MAKS_RUN_HARIAN', 20),
+        'demo' => [
+            'run_aktif' => (int) env('AI_MAKS_RUN_AKTIF_DEMO', 3),
+            'run_harian' => (int) env('AI_MAKS_RUN_HARIAN_DEMO', 200),
+        ],
         // Per run.
         'panggilan' => (int) env('AI_MAKS_PANGGILAN', 6),
         'detik' => (int) env('AI_MAKS_DETIK', 60),

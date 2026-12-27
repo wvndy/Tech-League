@@ -22,6 +22,8 @@ class BelanjaTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // Pesanan contoh untuk admin tidak dihitung di sini.
+        Pesanan::query()->delete();
         $this->pembeli = User::where('email', 'pembeli@jala.test')->firstOrFail();
         $this->actingAs($this->pembeli, 'sanctum');
     }
@@ -44,7 +46,7 @@ class BelanjaTest extends TestCase
 
     public function test_katalog_urut_paling_hemat_dan_membawa_acuan(): void
     {
-        $data = $this->getJson('/api/produk')->assertOk()->assertJsonCount(9, 'data')->json('data');
+        $data = $this->getJson('/api/produk')->assertOk()->assertJsonCount(10, 'data')->json('data');
 
         $rasio = array_map(fn ($p) => $p['harga'] / $p['acuan']['harga'], $data);
         $urut = $rasio;
@@ -93,7 +95,7 @@ class BelanjaTest extends TestCase
         $this->produk('Ikan Tongkol')->update(['layak_sampai' => today()->subDay()]);
         $this->produk('Paket Sayur Dapur')->update(['aktif' => false]);
 
-        $this->getJson('/api/produk')->assertJsonCount(6, 'data');
+        $this->getJson('/api/produk')->assertJsonCount(7, 'data');
         $this->getJson('/api/produk/'.$this->produk('Cabai Rawit')->id)->assertOk()->assertJsonPath('data.tersedia', false);
     }
 

@@ -33,5 +33,6 @@ List<TabJala> tabUntuk(Peran peran) => [
     (ikon: 'spark', label: 'AI', rute: '/toko/listing'),
     (ikon: 'box', label: 'Pesanan', rute: '/toko/pesanan'),
   ],
+  if (peran == Peran.admin) const (ikon: 'alert', label: 'Kasus', rute: '/admin'),
   const (ikon: 'user', label: 'Profil', rute: '/profil'),
 ];

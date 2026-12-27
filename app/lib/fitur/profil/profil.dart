@@ -41,6 +41,10 @@ class LayarProfil extends ConsumerWidget {
               anak: [
                 Baris(ikon: 'user', judul: 'Data diri', onTap: () => _dataDiri(context, value)),
                 if (ref.watch(sesiProvider)?.peran == Peran.pembeli) Baris(ikon: 'pin', judul: 'Alamat', onTap: () => context.push('/alamat')),
+                if (ref.watch(sesiProvider)?.peran == Peran.admin) ...[
+                  Baris(ikon: 'check', judul: 'Daftar tindakan', onTap: () => context.push('/admin/tindakan')),
+                  Baris(ikon: 'doc', judul: 'Audit log', onTap: () => context.push('/admin/audit')),
+                ],
                 Baris(ikon: 'gear', judul: 'Pengaturan', onTap: () => context.push('/pengaturan')),
               ],
             ),

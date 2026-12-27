@@ -36,6 +36,10 @@ class AgentRunResource extends JsonResource
         'transkrip_suara' => 'Menulis ulang suara',
         'cari_komoditas' => 'Mencocokkan harga acuan',
         'usulkan_listing' => 'Menyusun draf',
+        'baca_kasus' => 'Membaca kasus',
+        'cek_pengiriman' => 'Memeriksa pengiriman',
+        'baca_foto_bukti' => 'Melihat foto bukti',
+        'usulkan_tindakan' => 'Menyusun usulan',
     ];
 
     public function toArray(Request $request): array

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\StatusPengiriman;
+use App\Enums\StatusPesanan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,12 @@ class Pengiriman extends Model
     public function scopeUntukToko(Builder $query, User $user): void
     {
         $query->whereRelation('penjual', 'user_id', $user->id)->whereHas('pesanan', fn ($q) => $q->whereNotNull('dibayar_pada'));
+    }
+
+    /** Dibayar tetapi belum dikirim. Pesanan yang dananya sudah dikembalikan tidak ikut. */
+    public function scopePerluDikirim(Builder $query): void
+    {
+        $query->where('status', StatusPengiriman::Menunggu)->whereHas('pesanan', fn ($q) => $q->whereIn('status', [StatusPesanan::Dibayar, StatusPesanan::Diproses]));
     }
 
     public function pesanan(): BelongsTo

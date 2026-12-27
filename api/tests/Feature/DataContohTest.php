@@ -21,7 +21,7 @@ class DataContohTest extends TestCase
         $awal = $hitung();
         $this->seed();
 
-        $this->assertSame([9, 4, 9, 11, 6, 3, 2], $awal);
+        $this->assertSame([10, 5, 10, 11, 6, 3, 2], $awal);
         $this->assertSame($awal, $hitung());
     }
 
@@ -47,7 +47,8 @@ class DataContohTest extends TestCase
     {
         $this->seed();
 
-        foreach (Produk::all() as $produk) {
+        // Cabai Merah sengaja kemahalan, untuk kasus harga admin.
+        foreach (Produk::where('nama', '!=', 'Cabai Merah')->get() as $produk) {
             $this->assertIsInt($produk->harga);
             $this->assertIsInt($produk->hargaAcuan());
             $this->assertLessThan($produk->hargaAcuan(), $produk->harga);

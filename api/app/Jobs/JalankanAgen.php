@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Ai\AgenJala;
 use App\Ai\Tools\TanyaPengguna;
+use App\Enums\JenisRun;
 use App\Enums\StatusRun;
 use App\Exceptions\AgenGagal;
 use App\Models\AgentRun;
@@ -81,6 +82,8 @@ class JalankanAgen implements ShouldQueue
 
         return ['conversation_id' => $jawab->conversationId ?? $this->run->conversation_id] + match (true) {
             $this->run->punyaDraf() => ['status' => StatusRun::MenungguPersetujuan, 'pertanyaan' => null],
+            // Admin tidak ditanya balik: tanpa usulan berarti pemeriksaannya belum berhasil.
+            $this->run->jenis === JenisRun::Kasus => throw new AgenGagal('Agen belum bisa menyimpulkan kasus ini. Coba periksa lagi.'),
             $jawab->hasPendingApprovals() => [
                 'status' => StatusRun::ButuhJawaban,
                 'pertanyaan' => ['lewat_tool' => true, 'daftar' => $tanya ?: [['teks' => 'Bisa jelaskan kebutuhanmu lebih rinci?', 'topik' => 'lainnya', 'pilihan' => []]]],

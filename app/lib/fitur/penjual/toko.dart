@@ -37,6 +37,10 @@ class LayarToko extends ConsumerWidget {
         data,
         onCobaLagi: () => ref.invalidate(tokoProvider),
         isi: (t) => [
+          if (t.pesan.isNotEmpty)
+            Grup(
+              anak: [for (final (judul, isi) in t.pesan) Baris(ikon: 'bell', judul: judul, keterangan: 'Dari admin. $isi')],
+            ),
           if (t.penawaran case final p?) _KartuTawaran(p) else const Petunjuk('check', 'Semua penawaran sudah dijawab.'),
           JudulBagian('Perlu dikirim', tautan: 'Semua', onTap: () => context.go('/toko/pesanan')),
           if (t.kirim.isEmpty)

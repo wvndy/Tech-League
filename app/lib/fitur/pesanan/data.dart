@@ -70,6 +70,9 @@ class AksiPesanan {
 
   Future<Pesanan> terima(Pesanan p, Uint8List foto) => _kerjakan(() => _api.unggah('/pesanan/${p.id}/terima', {'dingin': '1', 'berat': '1'}, foto));
 
+  Future<Pesanan> lapor(Pesanan p, String alasan, String keterangan, Uint8List foto) =>
+      _kerjakan(() => _api.unggah('/pesanan/${p.id}/lapor', {'alasan': alasan, 'keterangan': keterangan}, foto));
+
   /// Benar jika semua barang masuk keranjang.
   Future<bool> beliLagi(Pesanan p) async {
     final jawab = await _api.kirim('/pesanan/${p.id}/beli-lagi');

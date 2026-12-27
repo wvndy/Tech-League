@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Kurir;
+use App\Enums\MetodeBayar;
 use App\Enums\Peran;
-use App\Enums\StatusKasus;
 use App\Enums\StatusPenawaran;
-use App\Models\Kasus;
+use App\Enums\StatusPengiriman;
 use App\Models\Penawaran;
 use App\Models\Penjual;
+use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\User;
 use App\Support\DataContoh;
@@ -63,13 +65,29 @@ class DatabaseSeeder extends Seeder
                 );
             }
 
-            foreach (DataContoh::KASUS as $kasus) {
-                Kasus::firstOrCreate(['judul' => $kasus['judul'], 'is_contoh' => true], [...$kasus, 'status' => StatusKasus::Baru]);
-            }
+            $this->buatPesananTertahan();
         });
 
         // Mengisi harga acuan hari ini.
         Artisan::call('jala:segarkan-contoh');
+        Artisan::call('jala:periksa-kasus');
+    }
+
+    private function buatPesananTertahan(): void
+    {
+        $kakap = Produk::where('nama', 'Kakap Merah')->whereRelation('penjual', 'nama', 'Pak Samsul')->firstOrFail();
+        $pesanan = Pesanan::firstOrCreate(['kode' => DataContoh::KODE_TERTAHAN], [
+            ...DataContoh::tertahan(),
+            'user_id' => User::where('name', 'Warung Bu Sari')->firstOrFail()->id,
+            'alamat_kirim' => 'Pasar Botania, Batam Center, Batam 29433',
+            'kurir' => Kurir::Dingin,
+            'metode_bayar' => MetodeBayar::Dana,
+            'subtotal' => 400000, 'ongkir' => 12000, 'biaya_layanan' => 2000, 'total' => 414000, 'total_acuan' => 425000,
+        ]);
+        if ($pesanan->wasRecentlyCreated) {
+            $pesanan->item()->create(['produk_id' => $kakap->id, 'penjual_id' => $kakap->penjual_id, 'nama' => $kakap->nama, 'satuan' => 'kg', 'jumlah' => 5, 'harga' => 80000, 'harga_acuan' => 85000, 'subtotal' => 400000]);
+            $pesanan->pengiriman()->create(['penjual_id' => $kakap->penjual_id, 'status' => StatusPengiriman::Menunggu]);
+        }
     }
 
     private function buatAkun(array $akun, string $sandi, bool $demo): void

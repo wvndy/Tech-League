@@ -412,45 +412,51 @@ class Label extends StatelessWidget {
 
 /// Pilihan berbentuk keping yang bisa digeser ke samping.
 class Keping<T> extends StatelessWidget {
-  const Keping({super.key, required this.pilihan, required this.terpilih, required this.onPilih});
+  const Keping({super.key, required this.pilihan, required this.terpilih, required this.onPilih, this.bungkus = false});
 
   final Map<T, String> pilihan;
   final T terpilih;
   final ValueChanged<T> onPilih;
 
+  /// Benar untuk formulir: semua pilihan langsung terlihat, turun ke baris berikutnya.
+  final bool bungkus;
+
   @override
   Widget build(BuildContext context) {
     final w = context.w;
+    final keping = [
+      for (final s in pilihan.entries)
+        Tekan(
+          terpilih: s.key == terpilih,
+          onTap: () => onPilih(s.key),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: s.key == terpilih ? w.navy : w.permukaan,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: s.key == terpilih ? w.navy : w.garis),
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                s.value,
+                style: Teks.sub.copyWith(fontWeight: FontWeight.w600, color: s.key == terpilih ? w.diNavy : w.tinta),
+              ),
+            ),
+          ),
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        child: Row(
-          spacing: 8,
-          children: [
-            for (final s in pilihan.entries)
-              Tekan(
-                terpilih: s.key == terpilih,
-                onTap: () => onPilih(s.key),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: s.key == terpilih ? w.navy : w.permukaan,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: s.key == terpilih ? w.navy : w.garis),
-                  ),
-                  child: Text(
-                    s.value,
-                    style: Teks.sub.copyWith(fontWeight: FontWeight.w600, color: s.key == terpilih ? w.diNavy : w.tinta),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+      child: bungkus
+          ? Wrap(spacing: 8, runSpacing: 8, children: keping)
+          : SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              child: Row(spacing: 8, children: keping),
+            ),
     );
   }
 }

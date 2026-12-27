@@ -4,12 +4,14 @@ use App\Http\Controllers\Api\AgentRunController;
 use App\Http\Controllers\Api\AkunController;
 use App\Http\Controllers\Api\AlamatController;
 use App\Http\Controllers\Api\ApprovalController;
+use App\Http\Controllers\Api\KasusController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\PenawaranController;
 use App\Http\Controllers\Api\PenawaranPenjualController;
 use App\Http\Controllers\Api\PengirimanController;
 use App\Http\Controllers\Api\PesananController;
+use App\Http\Controllers\Api\TindakanController;
 use App\Http\Controllers\Api\TokoController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +23,9 @@ Route::middleware('throttle:akun')->group(function () {
     Route::post('/otp/kirim-ulang', [AkunController::class, 'kirimUlangOtp']);
     Route::post('/lupa-sandi', [AkunController::class, 'lupaSandi']);
 });
+
+// Dipakai pemuat gambar di aplikasi, yang tidak mengirim token. Alamatnya bertanda tangan dan cepat kedaluwarsa.
+Route::get('/kasus/{kasus}/foto', [KasusController::class, 'foto'])->middleware('signed')->name('kasus.foto');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/saya', [AkunController::class, 'saya']);
@@ -47,6 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/pesanan/{pesanan}/bayar', [PesananController::class, 'bayar']);
         Route::post('/pesanan/{pesanan}/simulasi-kurir', [PesananController::class, 'simulasiKurir']);
         Route::post('/pesanan/{pesanan}/terima', [PesananController::class, 'terima']);
+        Route::post('/pesanan/{pesanan}/lapor', [PesananController::class, 'lapor']);
         Route::post('/pesanan/{pesanan}/beli-lagi', [PesananController::class, 'beliLagi']);
 
         Route::get('/penawaran', [PenawaranController::class, 'index']);
@@ -72,6 +78,18 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::post('/listing/nilai', [AgentRunController::class, 'listing']);
         Route::put('/approvals/{approval}/listing', [ApprovalController::class, 'ubahListing']);
+    });
+
+    Route::middleware('peran:admin')->prefix('admin')->group(function () {
+        Route::get('/kasus', [KasusController::class, 'index']);
+        Route::get('/kasus/{kasus}', [KasusController::class, 'show']);
+        Route::post('/kasus/{kasus}/periksa', [AgentRunController::class, 'kasus']);
+        Route::post('/kasus/{kasus}/arahan', [KasusController::class, 'arahan']);
+        Route::post('/kasus/{kasus}/putus', [KasusController::class, 'putus']);
+
+        Route::get('/tindakan', [TindakanController::class, 'index']);
+        Route::post('/tindakan/jalankan', [TindakanController::class, 'jalankan']);
+        Route::get('/audit', [TindakanController::class, 'audit']);
     });
 
     // Pemilik run dan draf diperiksa Policy, apa pun perannya.

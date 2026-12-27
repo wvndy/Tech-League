@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\StatusPengiriman;
 use App\Enums\StatusPesanan;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PengirimanResource;
 use App\Http\Resources\ProdukResource;
 use App\Models\AuditLog;
+use App\Models\Pemberitahuan;
 use App\Models\Pengiriman;
 use App\Models\PesananItem;
 use App\Models\Produk;
@@ -37,6 +37,8 @@ class TokoController extends Controller
 
         return response()->json([
             'nama' => $user->name,
+            // Pesan dari admin selama seminggu terakhir.
+            'pemberitahuan' => Pemberitahuan::where('user_id', $user->id)->where('created_at', '>=', now()->subWeek())->latest('id')->limit(3)->get(['judul', 'isi']),
             'penawaran' => $ditawar ? [
                 'nama' => $ditawar['produk']->nama,
                 'satuan' => $ditawar['produk']->satuan,
@@ -45,12 +47,12 @@ class TokoController extends Controller
                 'stok_bebas' => JawabanPenawaran::stokBebas($ditawar['produk']),
             ] : null,
             'kirim' => PengirimanResource::collection(
-                Pengiriman::untukToko($user)->where('status', StatusPengiriman::Menunggu)->with(PengirimanResource::RELASI)->oldest('id')->limit(5)->get(),
+                Pengiriman::untukToko($user)->perluDikirim()->with(PengirimanResource::RELASI)->oldest('id')->limit(5)->get(),
             ),
             'produk' => ProdukResource::collection($produk),
             'uang' => [
                 'cair' => $uang([StatusPesanan::Selesai]),
-                'ditahan' => $uang([StatusPesanan::Dibayar, StatusPesanan::Diproses, StatusPesanan::Dikirim, StatusPesanan::Tiba]),
+                'ditahan' => $uang(StatusPesanan::ditahan()),
             ],
         ]);
     }

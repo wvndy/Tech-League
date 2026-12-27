@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\JenisKasus;
 use App\Enums\Kurir;
 use App\Enums\MetodeBayar;
 use App\Enums\StatusPengiriman;
@@ -9,6 +10,7 @@ use App\Enums\StatusPesanan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Pesanan extends Model
@@ -51,6 +53,12 @@ class Pesanan extends Model
     public function item(): HasMany
     {
         return $this->hasMany(PesananItem::class);
+    }
+
+    /** Laporan masalah dari pembeli, paling banyak satu. */
+    public function laporan(): HasOne
+    {
+        return $this->hasOne(Kasus::class)->where('jenis', JenisKasus::Sengketa);
     }
 
     public function pengiriman(): HasMany

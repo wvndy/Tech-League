@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../fitur/admin/audit.dart';
+import '../fitur/admin/detail_kasus.dart';
+import '../fitur/admin/kasus.dart';
+import '../fitur/admin/tindakan.dart';
 import '../fitur/agen/agen.dart';
 import '../fitur/agen/draf.dart';
 import '../fitur/agen/sesuaikan.dart';
@@ -29,6 +33,7 @@ import '../fitur/penjual/toko.dart';
 import '../fitur/pesanan/bayar.dart';
 import '../fitur/pesanan/checkout.dart';
 import '../fitur/pesanan/lacak.dart';
+import '../fitur/pesanan/lapor.dart';
 import '../fitur/pesanan/riwayat.dart';
 import '../fitur/pesanan/terima.dart';
 import '../fitur/profil/pengaturan.dart';
@@ -101,6 +106,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'terima',
                 builder: (_, state) => LayarTerima(id: _id(state)),
               ),
+              GoRoute(
+                path: 'lapor',
+                builder: (_, state) => LayarLapor(id: _id(state)),
+              ),
             ],
           ),
         ],
@@ -125,6 +134,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: r'/toko/pengiriman/:id(\d+)',
         builder: (_, state) => LayarKirimResi(id: _id(state)),
+      ),
+      GoRoute(
+        path: '/admin',
+        pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: const LayarKasus()),
+        routes: [
+          GoRoute(
+            path: r'kasus/:id(\d+)',
+            builder: (_, state) => LayarDetailKasus(id: _id(state)),
+          ),
+          GoRoute(path: 'tindakan', builder: (_, _) => const LayarTindakan()),
+          GoRoute(path: 'audit', builder: (_, _) => const LayarAudit()),
+        ],
       ),
       _tab('/profil', (_) => const LayarProfil()),
       GoRoute(path: '/pengaturan', builder: (_, _) => const LayarPengaturan()),

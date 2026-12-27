@@ -26,6 +26,7 @@ class DataContoh
         ['peran' => 'nelayan', 'name' => 'Pak Samsul', 'email' => 'samsul@jala.test', 'no_hp' => '081200000011'],
         ['peran' => 'pembeli', 'name' => 'Warung Bu Sari', 'email' => 'sari@jala.test', 'no_hp' => '081200000012'],
         ['peran' => 'pembeli', 'name' => 'Kantin Polibatam', 'email' => 'kantin@jala.test', 'no_hp' => '081200000013'],
+        ['peran' => 'petani', 'name' => 'Toko Segar Jaya', 'email' => 'segarjaya@jala.test', 'no_hp' => '081200000015'],
         ['peran' => 'pembeli', 'name' => 'Resto Seafood Barelang', 'email' => 'resto@jala.test', 'no_hp' => '081200000014'],
     ];
 
@@ -34,6 +35,7 @@ class DataContoh
         'Pak Samsul' => ['lokasi' => 'Galang, Batam', 'rating' => 4.7, 'jumlah_ulasan' => 61, 'jumlah_terjual' => 190, 'balas_menit' => 30],
         'Pak Darman' => ['lokasi' => 'Sembulang, Batam', 'rating' => 4.9, 'jumlah_ulasan' => 118, 'jumlah_terjual' => 470, 'balas_menit' => 20],
         'Koperasi Tani Makmur' => ['lokasi' => 'Sekupang, Batam', 'rating' => 4.8, 'jumlah_ulasan' => 630, 'jumlah_terjual' => 2450, 'balas_menit' => 10],
+        'Toko Segar Jaya' => ['lokasi' => 'Batu Aji, Batam', 'rating' => null, 'jumlah_ulasan' => 0, 'jumlah_terjual' => 0, 'balas_menit' => null],
     ];
 
     /** Harga acuan contoh. Beras per kg, produknya dijual per sak 5 kg. */
@@ -66,6 +68,8 @@ class DataContoh
         ['nama' => 'Kakap Merah', 'penjual' => 'H. Bahar', 'komoditas' => 'Kakap Merah', 'kategori' => 'ikan', 'satuan' => 'kg', 'isi_kg' => 1, 'harga' => 78000, 'stok' => 12, 'panen' => [0, '05:40'], 'layak' => 2, 'sampai_jumat' => true, 'foto' => 'kakap', 'rating' => 4.9, 'jumlah_ulasan' => 88, 'jumlah_terjual' => 310, 'catatan' => '1 sampai 1,5 kg per ekor, sisik dibersihkan atas permintaan.'],
         ['nama' => 'Kakap Merah', 'penjual' => 'Pak Samsul', 'komoditas' => 'Kakap Merah', 'kategori' => 'ikan', 'satuan' => 'kg', 'isi_kg' => 1, 'harga' => 80000, 'stok' => 14, 'panen' => [0, '04:50'], 'layak' => 2, 'sampai_jumat' => true, 'foto' => 'ikan', 'rating' => 4.7, 'jumlah_ulasan' => 61, 'jumlah_terjual' => 190, 'catatan' => 'Tangkapan Galang, 1 kg per ekor.'],
         ['nama' => 'Cabai Rawit', 'penjual' => 'Pak Darman', 'komoditas' => 'Cabai Rawit', 'kategori' => 'sayur', 'satuan' => 'kg', 'isi_kg' => 1, 'harga' => 56000, 'stok' => 40, 'panen' => [-1, '16:00'], 'layak' => 3, 'sampai_jumat' => true, 'foto' => 'rawit', 'rating' => 4.9, 'jumlah_ulasan' => 118, 'jumlah_terjual' => 470, 'catatan' => 'Rawit merah, dipetik matang.'],
+        // Sengaja jauh di atas acuan, untuk kasus harga di layar admin.
+        ['nama' => 'Cabai Merah', 'penjual' => 'Toko Segar Jaya', 'komoditas' => 'Cabai Merah Besar', 'kategori' => 'sayur', 'satuan' => 'kg', 'isi_kg' => 1, 'harga' => 122000, 'stok' => 20, 'panen' => [-1, '16:00'], 'layak' => 4, 'foto' => 'cabai', 'rating' => null, 'jumlah_ulasan' => 0, 'jumlah_terjual' => 0, 'catatan' => 'Cabai merah segar.'],
     ];
 
     /** [produk, penjual, pembeli, jumlah, harga, jumlah pesanan pembeli, rating pembeli] */
@@ -78,11 +82,16 @@ class DataContoh
         ['Ikan Kembung', 'H. Bahar', 'Kantin Polibatam', 15, 33000, 8, 4.8],
     ];
 
-    public const KASUS = [
-        ['jenis' => 'harga', 'judul' => 'Harga cabai jauh di atas acuan', 'ringkasan' => 'Cabai Merah, Toko Segar Jaya', 'tingkat' => 'tinggi', 'bukti' => [['Akun penjual', 'Umur 2 hari, belum diverifikasi'], ['Harga dipasang', 'Rp122.000, acuan Rp51.000'], ['Riwayat jual', '0 pesanan'], ['Pembeli terdampak', 'Belum ada']], 'ketidakpastian' => 'Penjual bisa saja salah ketik angka. Belum ada transaksi untuk memastikan niatnya.'],
-        ['jenis' => 'kedaluwarsa', 'judul' => 'Sayur mendekati kedaluwarsa', 'ringkasan' => 'Paket Sayur, 12 paket tersisa', 'tingkat' => 'sedang', 'bukti' => [['Masa layak', 'Habis besok'], ['Stok tersisa', '12 dari 46 paket'], ['Laju jual', '4 paket per hari'], ['Penjual', 'Bu Lastri, rating 4,8']], 'ketidakpastian' => 'Sisa 8 paket kemungkinan tidak terjual. Penjual belum menurunkan harga.'],
-        ['jenis' => 'pengiriman', 'judul' => 'Pesanan tertahan di Diproses', 'ringkasan' => 'Sudah 46 jam tanpa resi', 'tingkat' => 'tinggi', 'bukti' => [['Dibayar', '2 hari lalu, 09.12'], ['Resi', 'Belum diisi'], ['Riwayat penjual', '3 dari 40 pesanan terlambat'], ['Dana', 'Rp412.000 di escrow']], 'ketidakpastian' => 'Data kurir kosong. Barang bisa saja sudah diambil tanpa resi.'],
-    ];
+    /** Pesanan yang sengaja tertahan, supaya admin selalu punya satu kasus pengiriman. */
+    public const KODE_TERTAHAN = 'JLA-CONTOH-8702';
+
+    /** Keadaan awal pesanan tertahan, dihitung dari waktu sekarang. */
+    public static function tertahan(): array
+    {
+        $kemarin = CarbonImmutable::yesterday();
+
+        return ['status' => 'diproses', 'dibayar_pada' => now()->subHours(46), 'selesai_pada' => null, 'kirim_mulai' => $kemarin->setTime(7, 0), 'kirim_selesai' => $kemarin->setTime(9, 0)];
+    }
 
     /** Tanggal panen dan masa layak satu produk contoh, dihitung dari waktu sekarang. */
     public static function tanggal(array $produk, ?CarbonImmutable $sekarang = null): array

@@ -84,6 +84,11 @@ Map<String, dynamic> kiriman({String status = 'menunggu', String? resi}) => {
 
 Map<String, dynamic> beranda({bool kosong = false}) => {
   'nama': 'Pak Darman',
+  'pemberitahuan': kosong
+      ? <Object>[]
+      : [
+          {'judul': 'Periksa harga cabai', 'isi': 'Harganya jauh di atas acuan.'},
+        ],
   'penawaran': kosong ? null : {'nama': 'Cabai Rawit', 'satuan': 'kg', 'banyak': 3, 'diminta': 65, 'stok_bebas': 40},
   'kirim': kosong ? <Object>[] : [kiriman()],
   'produk': kosong ? <Object>[] : [rawit],

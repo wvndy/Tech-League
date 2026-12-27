@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../inti/api.dart';
+import '../../inti/format.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
@@ -49,9 +50,10 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
       judul: switch (p?.status) {
         null => 'Lacak pesanan',
         StatusPesanan.menungguPembayaran => 'Menunggu pembayaran',
-        StatusPesanan.tiba => 'Barang sudah tiba',
+        StatusPesanan.tiba => p!.dilaporkan ? 'Laporan ditinjau' : 'Barang sudah tiba',
         StatusPesanan.selesai => 'Pesanan selesai',
         StatusPesanan.dibatalkan => 'Pesanan dibatalkan',
+        StatusPesanan.dikembalikan => 'Dana dikembalikan',
         _ => 'Tiba $hari',
       },
       keterangan: switch (p?.status) {
@@ -64,7 +66,7 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
       dok: [
         if (p?.status == StatusPesanan.menungguPembayaran) Tombol('Bayar sekarang', kaca: true, onTap: () => context.push('/pesanan/${p!.id}/bayar')),
         if (p?.diantar ?? false) const Tombol('Konfirmasi setelah barang tiba', kaca: true, onTap: null),
-        if (p?.status == StatusPesanan.tiba) Tombol('Periksa dan konfirmasi', kaca: true, onTap: () => context.push('/pesanan/${p!.id}/terima')),
+        if (p?.bisaDiperiksa ?? false) Tombol('Periksa dan konfirmasi', kaca: true, onTap: () => context.push('/pesanan/${p!.id}/terima')),
       ],
       isi: tampilkan(
         data,
@@ -73,8 +75,15 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
         isi: (p) => [
           if (p.status == StatusPesanan.dibatalkan)
             const Keadaan(ikon: 'clock', judul: 'Tidak dibayar tepat waktu', keterangan: 'Tidak ada uang yang ditarik, dan stoknya kembali ke penjual.')
+          else if (p.status == StatusPesanan.dikembalikan)
+            Keadaan(
+              ikon: 'wallet',
+              judul: '${rupiah(p.total)} kembali',
+              keterangan: 'Admin mengembalikan dana simulasi ke ${p.metode ?? 'metode pembayaranmu'}, ${p.selesaiPada}.',
+            )
           else if (p.status != StatusPesanan.menungguPembayaran)
             _Tahap(p),
+          if (p.ditinjau) const Petunjuk('shield', 'Laporanmu sedang ditinjau admin. Dana tetap ditahan sampai ada keputusan.'),
           if (p.diantar)
             Grup(
               anak: [
@@ -124,7 +133,7 @@ class _Tahap extends StatelessWidget {
       ('Dibayar', 'Dana simulasi ditahan di escrow'),
       ('Dikemas penjual', kini >= 1 ? 'Penjual menyiapkan barang' : 'Menunggu penjual'),
       ('Di jalan', kiriman?.dikirim == null ? 'Menunggu kurir' : 'Berangkat ${kiriman!.dikirim}'),
-      ('Tiba di alamatmu', kini == 3 ? 'Periksa barang sebelum konfirmasi' : (kiriman?.tiba ?? 'Menunggu kurir')),
+      ('Tiba di alamatmu', kini == 3 ? (p.dilaporkan ? 'Masalah sudah dilaporkan' : 'Periksa barang sebelum konfirmasi') : (kiriman?.tiba ?? 'Menunggu kurir')),
       ('Diterima', selesai ? 'Dana simulasi cair ke penjual, ${p.selesaiPada}' : 'Dana cair ke penjual setelah kamu konfirmasi'),
     ];
     return GarisTahap(tahap, kini: selesai ? tahap.length : kini);

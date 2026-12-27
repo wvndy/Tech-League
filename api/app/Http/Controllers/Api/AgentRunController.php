@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\JenisRun;
 use App\Enums\StatusApproval;
+use App\Enums\StatusKasus;
 use App\Enums\StatusRun;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AgentRunResource;
@@ -11,6 +12,7 @@ use App\Jobs\JalankanAgen;
 use App\Models\AgentRun;
 use App\Models\Approval;
 use App\Models\AuditLog;
+use App\Models\Kasus;
 use App\Models\Produk;
 use App\Models\User;
 use App\Support\Foto;
@@ -24,9 +26,6 @@ use Illuminate\Support\Str;
 
 class AgentRunController extends Controller
 {
-    /** Run tanpa kabar selama ini dianggap macet, misalnya karena pekerja antrean mati. */
-    private const MACET_DETIK = 120;
-
     /** Dua pengguna yang memulai bersamaan bisa saling mengunci di MySQL, jadi transaksinya diulang. */
     private const ULANG = 5;
 
@@ -126,10 +125,40 @@ class AgentRunController extends Controller
         return $this->tampil($run)->response()->setStatusCode(201);
     }
 
+    /** Admin meminta agen mengumpulkan bukti satu kasus. Usulan lama diganti. */
+    public function kasus(Request $request, Kasus $kasus): JsonResponse
+    {
+        $user = $request->user();
+
+        $run = DB::transaction(function () use ($user, $kasus) {
+            $this->jagaBatas($user);
+            $kasus = Kasus::lockForUpdate()->findOrFail($kasus->id);
+            abort_unless($kasus->status === StatusKasus::Baru, 409, 'Kasus ini sudah diberi arahan.');
+            // Dua layar yang terbuka bersamaan memakai pemeriksaan yang sama.
+            if ($kasus->runs()->where('status', StatusRun::Berjalan)->exists()) {
+                return null;
+            }
+            $kasus->tutupUsulan($user);
+
+            return $user->agentRuns()->create([
+                'jenis' => JenisRun::Kasus,
+                'kasus_id' => $kasus->id,
+                'produk_id' => $kasus->produk_id,
+                'masukan' => 'Periksa kasus ini.',
+                'status' => StatusRun::Berjalan,
+            ]);
+        }, self::ULANG);
+        if ($run) {
+            JalankanAgen::dispatch($run);
+        }
+
+        return KasusController::lengkap($kasus)->response()->setStatusCode(201);
+    }
+
     public function show(AgentRun $run): AgentRunResource
     {
         Gate::authorize('view', $run);
-        $this->tutupYangMacet($run->user_id);
+        AgentRun::tutupYangMacet($run->user_id);
 
         return $this->tampil($run);
     }
@@ -171,25 +200,19 @@ class AgentRunController extends Controller
     private function jagaBatas(User $user, bool $harian = true): void
     {
         // Mengunci pengguna supaya dua permintaan bersamaan tidak lolos bersama.
-        User::lockForUpdate()->findOrFail($user->id);
-        $this->tutupYangMacet($user->id);
+        $user = User::lockForUpdate()->findOrFail($user->id);
+        AgentRun::tutupYangMacet($user->id);
 
         $aktif = $user->agentRuns()->where('status', StatusRun::Berjalan)->count();
-        abort_if($aktif >= config('ai.batas.run_aktif'), 429, 'Agen masih mengerjakan permintaanmu sebelumnya. Tunggu sampai selesai.');
+        // Akun demo dipakai banyak orang sekaligus, jadi batasnya lebih longgar.
+        $batas = config($user->is_demo ? 'ai.batas.demo' : 'ai.batas');
+        abort_if($aktif >= $batas['run_aktif'], 429, 'Agen masih mengerjakan permintaanmu sebelumnya. Tunggu sampai selesai.');
 
         if ($harian) {
-            $maks = config('ai.batas.run_harian');
+            $maks = $batas['run_harian'];
             $hariIni = $user->agentRuns()->where('created_at', '>=', today())->count();
             abort_if($hariIni >= $maks, 429, "Batas {$maks} permintaan agen hari ini sudah habis. Coba lagi besok, atau lanjutkan tanpa agen.");
         }
-    }
-
-    private function tutupYangMacet(int $userId): void
-    {
-        AgentRun::where('user_id', $userId)
-            ->where('status', StatusRun::Berjalan)
-            ->where('updated_at', '<', now()->subSeconds(self::MACET_DETIK))
-            ->update(['status' => StatusRun::Gagal, 'alasan_gagal' => 'Agen tidak merespons. Coba lagi.']);
     }
 
     private function tutupDraf(User $user, string $id): AgentRun

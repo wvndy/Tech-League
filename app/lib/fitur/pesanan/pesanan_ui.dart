@@ -31,10 +31,11 @@ class LabelStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Label(
-    pesanan.label,
+    pesanan.ditinjau ? 'Ditinjau' : pesanan.label,
     gaya: switch (pesanan.status) {
+      _ when pesanan.ditinjau => GayaLabel.kuning,
       StatusPesanan.menungguPembayaran => GayaLabel.kuning,
-      StatusPesanan.selesai || StatusPesanan.dibatalkan => GayaLabel.redup,
+      StatusPesanan.selesai || StatusPesanan.dibatalkan || StatusPesanan.dikembalikan => GayaLabel.redup,
       _ => GayaLabel.utama,
     },
   );

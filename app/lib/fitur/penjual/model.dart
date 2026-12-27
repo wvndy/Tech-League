@@ -5,6 +5,7 @@ typedef RingkasTawaran = ({String nama, String satuan, int banyak, double dimint
 class Toko {
   Toko.dariJson(Map<String, dynamic> j)
     : nama = j['nama'] as String,
+      pesan = [for (final p in j['pemberitahuan'] as List) ((p as Map)['judul'] as String, p['isi'] as String)],
       penawaran = switch (j['penawaran']) {
         final Map<String, dynamic> p => (
           nama: p['nama'] as String,
@@ -21,6 +22,9 @@ class Toko {
       ditahan = (j['uang'] as Map)['ditahan'] as int;
 
   final String nama;
+
+  /// Judul dan isi pesan dari admin.
+  final List<(String, String)> pesan;
   final RingkasTawaran? penawaran;
   final List<Kiriman> kirim;
   final List<Produk> produk;

@@ -86,13 +86,14 @@ void main() {
     }
     await ketuk(t, 'Kirim kode verifikasi');
     expect(server.masuk.single.$2['peran'], 'pembeli');
-    expect(find.textContaining('Untuk demo, isi 123456'), findsOneWidget);
+    expect(find.textContaining('tidak dikirim ke WhatsApp'), findsOneWidget);
+    expect(find.text('123456'), findsOneWidget);
 
     await t.enterText(find.byType(TextField), '000000');
     await ketuk(t, 'Verifikasi');
     expect(find.text('Kode salah atau sudah tidak berlaku.'), findsOneWidget);
 
-    await t.enterText(find.byType(TextField), '123456');
+    await ketuk(t, 'Isi kode');
     await ketuk(t, 'Verifikasi');
     await ketuk(t, 'Profil');
     expect(find.text('Pembeli. Akun demo'), findsOneWidget);

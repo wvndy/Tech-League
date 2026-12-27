@@ -1,4 +1,4 @@
-enum StatusPesanan { menungguPembayaran, dibayar, diproses, dikirim, tiba, selesai, dibatalkan }
+enum StatusPesanan { menungguPembayaran, dibayar, diproses, dikirim, tiba, selesai, dibatalkan, dikembalikan }
 
 const _kode = {
   'menunggu_pembayaran': StatusPesanan.menungguPembayaran,
@@ -8,6 +8,7 @@ const _kode = {
   'tiba': StatusPesanan.tiba,
   'selesai': StatusPesanan.selesai,
   'dibatalkan': StatusPesanan.dibatalkan,
+  'dikembalikan': StatusPesanan.dikembalikan,
 };
 
 typedef ItemPesanan = ({String nama, String satuan, double jumlah, int subtotal, String kategori, String? foto});
@@ -53,6 +54,7 @@ class Pesanan {
       bayarSebelum = j['bayar_sebelum'] as String?,
       dibayarPada = j['dibayar_pada'] as String?,
       selesaiPada = j['selesai_pada'] as String?,
+      dilaporkan = j['dilaporkan'] as bool,
       pengiriman = _daftar(
         j['pengiriman'],
         (p) => (penjual: p['penjual'] as String, resi: p['resi'] as String?, dikirim: p['dikirim_pada'] as String?, tiba: p['tiba_pada'] as String?),
@@ -62,12 +64,19 @@ class Pesanan {
   final int id, ongkir, biayaLayanan, total;
   final String kode, kodeStatus, label, dibuat, tiba, kurir;
   final StatusPesanan status;
+
+  /// Pembeli sudah melaporkan masalah. Admin yang memutuskan dananya.
+  final bool dilaporkan;
   final List<ItemPesanan> item;
   final String? alamat, metode, bayarSebelum, dibayarPada, selesaiPada;
   final List<Pengiriman> pengiriman;
   final List<MetodeBayar> pilihanBayar;
 
   String get namaBarang => item.map((i) => i.nama).toSet().join(', ');
+
+  /// Barang sudah di tangan pembeli dan belum ada keputusan.
+  bool get bisaDiperiksa => status == StatusPesanan.tiba && !dilaporkan;
+  bool get ditinjau => status == StatusPesanan.tiba && dilaporkan;
   bool get diantar => const {StatusPesanan.dibayar, StatusPesanan.diproses, StatusPesanan.dikirim}.contains(status);
 }
 

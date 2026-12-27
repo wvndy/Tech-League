@@ -33,6 +33,8 @@ class AgenBelanjaTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // Pesanan contoh untuk admin tidak dihitung di sini.
+        Pesanan::query()->delete();
         config([
             'ai.providers.gemini.key' => 'kunci-uji',
             'ai.model.agen' => 'model-utama',
@@ -360,6 +362,7 @@ class AgenBelanjaTest extends TestCase
     public function test_satu_run_aktif_dan_batas_harian(): void
     {
         Queue::fake();
+        User::where('email', 'pembeli@jala.test')->update(['is_demo' => false]);
         $run = $this->mulai()->assertCreated()->assertJsonPath('data.status', 'berjalan')->json('data');
         $this->mulai()->assertTooManyRequests();
 
@@ -369,6 +372,16 @@ class AgenBelanjaTest extends TestCase
 
         config(['ai.batas.run_harian' => 1]);
         $this->mulai()->assertTooManyRequests()->assertJsonPath('message', fn ($p) => str_contains($p, 'hari ini'));
+    }
+
+    public function test_akun_demo_punya_batas_lebih_longgar(): void
+    {
+        Queue::fake();
+        config(['ai.batas.demo' => ['run_aktif' => 3, 'run_harian' => 200]]);
+        foreach (range(1, 3) as $ke) {
+            $this->mulai()->assertCreated();
+        }
+        $this->mulai()->assertTooManyRequests();
     }
 
     public function test_jawaban_hanya_diterima_saat_ditanya(): void

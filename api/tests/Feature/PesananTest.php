@@ -24,6 +24,8 @@ class PesananTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // Pesanan contoh untuk admin tidak dihitung di sini.
+        Pesanan::query()->delete();
         Storage::fake('local');
         $this->pembeli = User::where('email', 'pembeli@jala.test')->firstOrFail();
         $this->actingAs($this->pembeli, 'sanctum');

@@ -27,6 +27,7 @@ abstract class AgenJala implements Agent, Conversational, HasMiddleware, HasTool
         return match ($run->jenis) {
             JenisRun::Penawaran => new AgenPenawaran($run),
             JenisRun::Listing => new AgenListing($run),
+            JenisRun::Kasus => new AgenKasus($run),
             default => new AgenBelanja($run),
         };
     }

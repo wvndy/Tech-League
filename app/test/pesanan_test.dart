@@ -14,10 +14,11 @@ const _label = {
   'tiba': 'Tiba',
   'selesai': 'Selesai',
   'dibatalkan': 'Dibatalkan',
+  'dikembalikan': 'Dana kembali',
 };
 const _telur = {'nama': 'Telur Ayam Negeri', 'satuan': 'kg', 'jumlah': 5, 'subtotal': 137500};
 
-Map<String, dynamic> pesanan(String status, {int id = 7}) {
+Map<String, dynamic> pesanan(String status, {int id = 7, bool dilaporkan = false}) {
   final dibayar = status != 'menunggu_pembayaran' && status != 'dibatalkan';
   return {
     'id': id,
@@ -38,7 +39,8 @@ Map<String, dynamic> pesanan(String status, {int id = 7}) {
     'metode': dibayar ? 'DANA' : null,
     'bayar_sebelum': '10.30',
     'dibayar_pada': dibayar ? '28 Des, 10.05' : null,
-    'selesai_pada': status == 'selesai' ? '28 Des, 11.00' : null,
+    'selesai_pada': status == 'selesai' || status == 'dikembalikan' ? '28 Des, 11.00' : null,
+    'dilaporkan': dilaporkan,
     'pengiriman': [
       {'penjual': 'Koperasi Tani Makmur', 'resi': null, 'dikirim_pada': null, 'tiba_pada': null},
     ],

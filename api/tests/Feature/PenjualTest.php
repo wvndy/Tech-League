@@ -32,6 +32,8 @@ class PenjualTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // Pesanan contoh untuk admin tidak dihitung di sini.
+        Pesanan::query()->delete();
         config(['ai.providers.gemini.key' => 'kunci-uji', 'ai.model.agen' => 'model-utama']);
         Http::preventStrayRequests();
         $this->rawit = Produk::where('nama', 'Cabai Rawit')->firstOrFail();

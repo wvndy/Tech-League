@@ -121,9 +121,17 @@ class _KartuPesanan extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: switch (p.status) {
+                  _ when p.ditinjau => _Aksi('Lihat laporan', onTap: () => context.push(rincian)),
                   StatusPesanan.menungguPembayaran => _Aksi('Bayar', utama: true, onTap: () => context.push('$rincian/bayar')),
-                  StatusPesanan.tiba => _Aksi('Konfirmasi', utama: true, onTap: () => context.push('$rincian/terima')),
-                  StatusPesanan.selesai || StatusPesanan.dibatalkan => _Aksi('Beli lagi', onTap: () => _beliLagi(context, ref)),
+                  StatusPesanan.tiba => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _Aksi('Konfirmasi', utama: true, onTap: () => context.push('$rincian/terima')),
+                      _Aksi('Laporkan', onTap: () => context.push('$rincian/lapor')),
+                    ],
+                  ),
+                  StatusPesanan.selesai || StatusPesanan.dibatalkan || StatusPesanan.dikembalikan => _Aksi('Beli lagi', onTap: () => _beliLagi(context, ref)),
                   _ => _Aksi('Lacak', onTap: () => context.push(rincian)),
                 },
               ),

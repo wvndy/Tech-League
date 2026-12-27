@@ -14,6 +14,9 @@ class AgentRun extends Model
 {
     use HasUuids;
 
+    /** Run tanpa kabar selama ini dianggap macet, misalnya karena pekerja antrean mati. */
+    private const MACET_DETIK = 120;
+
     protected $table = 'agent_runs';
 
     protected $guarded = [];
@@ -38,6 +41,11 @@ class AgentRun extends Model
         return $this->belongsTo(Produk::class);
     }
 
+    public function kasus(): BelongsTo
+    {
+        return $this->belongsTo(Kasus::class);
+    }
+
     public function langkah(): HasMany
     {
         return $this->hasMany(AgentStep::class, 'agent_run_id');
@@ -46,6 +54,14 @@ class AgentRun extends Model
     public function approvals(): HasMany
     {
         return $this->hasMany(Approval::class, 'agent_run_id');
+    }
+
+    public static function tutupYangMacet(int $userId): void
+    {
+        self::where('user_id', $userId)
+            ->where('status', StatusRun::Berjalan)
+            ->where('updated_at', '<', now()->subSeconds(self::MACET_DETIK))
+            ->update(['status' => StatusRun::Gagal, 'alasan_gagal' => 'Agen tidak merespons. Coba lagi.']);
     }
 
     public function punyaDraf(): bool

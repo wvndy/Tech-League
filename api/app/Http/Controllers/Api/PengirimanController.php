@@ -24,7 +24,7 @@ class PengirimanController extends Controller
         return PengirimanResource::collection(
             Pengiriman::untukToko($request->user())
                 ->when($terkirim, fn ($q) => $q->where('status', '!=', StatusPengiriman::Menunggu)->latest('dikirim_pada'))
-                ->when(! $terkirim, fn ($q) => $q->where('status', StatusPengiriman::Menunggu)->oldest('id'))
+                ->when(! $terkirim, fn ($q) => $q->perluDikirim()->oldest('id'))
                 ->with(PengirimanResource::RELASI)->limit(50)->get(),
         );
     }

@@ -13,7 +13,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class PesananResource extends JsonResource
 {
     /** Relasi yang harus dimuat lebih dulu. */
-    public const RELASI = ['item.produk', 'pengiriman.penjual'];
+    public const RELASI = ['item.produk', 'pengiriman.penjual', 'laporan'];
 
     public function toArray(Request $request): array
     {
@@ -50,6 +50,7 @@ class PesananResource extends JsonResource
                 'dikirim_pada' => $waktu($p->dikirim_pada),
                 'tiba_pada' => $waktu($p->tiba_pada),
             ]),
+            'dilaporkan' => $this->laporan !== null,
             'pilihan_bayar' => $this->status === StatusPesanan::MenungguPembayaran
                 ? array_map(fn (MetodeBayar $m) => ['kode' => $m->value, 'nama' => $m->label(), 'keterangan' => $m->keterangan()], MetodeBayar::cases())
                 : [],

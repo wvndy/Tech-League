@@ -62,7 +62,7 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
   Widget build(BuildContext context) {
     final data = ref.watch(pesananProvider(widget.id));
     final p = data.value;
-    final bisa = p?.status == StatusPesanan.tiba;
+    final bisa = p?.bisaDiperiksa ?? false;
     final sesuai = _dingin && _berat;
 
     return Halaman(
@@ -86,7 +86,7 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
             Keadaan(
               ikon: 'truck',
               judul: 'Belum perlu dikonfirmasi',
-              keterangan: 'Konfirmasi hanya bisa dilakukan setelah barang tiba.',
+              keterangan: p.ditinjau ? 'Laporanmu sedang ditinjau admin.' : 'Konfirmasi hanya bisa dilakukan setelah barang tiba.',
               tombol: 'Lihat pesanan',
               onTap: () => context.go('/pesanan/${p.id}'),
             )
@@ -113,10 +113,11 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
             Grup(
               anak: [
                 Baris(ikon: 'wallet', judul: 'Setelah kamu konfirmasi', keterangan: 'Dana simulasi ${rupiah(p.total)} cair ke penjual dan pesanan ditutup.'),
-                const Baris(
+                Baris(
                   ikon: 'shield',
-                  judul: 'Ada yang tidak sesuai?',
-                  keterangan: 'Jangan konfirmasi. Dana tetap ditahan selama kamu belum menekan tombolnya.',
+                  judul: 'Ada masalah dengan barang',
+                  keterangan: 'Laporkan ke admin. Dana tetap ditahan.',
+                  onTap: _mengirim ? null : () => context.push('/pesanan/${p.id}/lapor'),
                 ),
               ],
             ),
