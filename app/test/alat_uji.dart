@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jala/inti/api.dart';
+import 'package:jala/fitur/pesanan/data.dart';
 import 'package:jala/inti/penyimpanan.dart';
 import 'package:jala/main.dart';
 
@@ -30,13 +31,21 @@ class ServerUji implements HttpClientAdapter {
     '/produk': (_) => (200, {'data': []}),
     '/keranjang': (_) => (200, {'item': [], 'subtotal': 0, 'hemat': 0}),
     '/alamat': (_) => (200, {'alamat': []}),
+    '/pesanan': (_) => (200, {'data': []}),
   };
   final List<(String, Map<String, dynamic>, String?)> masuk = [];
   bool mati = false;
 
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? _, Future<void>? _) async {
-    final isi = {...o.queryParameters, ...?(o.data as Map?)?.cast<String, dynamic>()};
+    final isi = {
+      ...o.queryParameters,
+      ...switch (o.data) {
+        final FormData f => {...Map.fromEntries(f.fields), for (final b in f.files) b.key: b.value.length},
+        final Map m => m.cast<String, dynamic>(),
+        _ => const <String, dynamic>{},
+      },
+    };
     masuk.add((o.path, isi, o.headers['Authorization'] as String?));
     if (mati) throw DioException.connectionError(requestOptions: o, reason: 'mati');
     final (kode, data) = rute[o.path]?.call(isi) ?? (404, {'message': 'Tidak ada ${o.path}'});
@@ -60,7 +69,7 @@ Map<String, dynamic> akun([String peran = 'pembeli']) => {
 
 const otp = {'verifikasi_id': 'id-otp', 'simulasi': true, 'kode_demo': '123456', 'no_hp': '0812 •••• 0009'};
 
-Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpan) async {
+Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpan, {Uint8List? foto}) async {
   t.view.physicalSize = const Size(393 * 3, 852 * 3);
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
@@ -71,6 +80,7 @@ Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpa
       overrides: [
         dataAwalProvider.overrideWithValue({...simpan.isi}),
         penyimpananProvider.overrideWithValue(simpan),
+        kameraProvider.overrideWithValue(() async => foto),
         apiProvider.overrideWithValue(Api(Dio(BaseOptions(baseUrl: 'http://uji/api'))..httpClientAdapter = server)),
       ],
       child: const AplikasiJala(),

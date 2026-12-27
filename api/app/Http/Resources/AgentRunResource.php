@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Kurir;
 use App\Enums\StatusApproval;
 use App\Models\AgentRun;
 use App\Models\Approval;
@@ -63,7 +64,7 @@ class AgentRunResource extends JsonResource
             'id' => $draf->id,
             'status' => $draf->status->value,
             'waktu' => RencanaPesanan::labelWaktu($isi['kirim_mulai'], $isi['kirim_selesai']),
-            'kurir' => $isi['kurir'],
+            'kurir' => ['nama' => Kurir::from($isi['kurir'])->label(), 'keterangan' => Kurir::from($isi['kurir'])->keterangan()],
             'item' => array_map(fn ($i) => [
                 'produk' => new ProdukResource($produk[$i['produk_id']]),
                 'jumlah' => $i['jumlah'],
@@ -77,6 +78,7 @@ class AgentRunResource extends JsonResource
             'total' => $isi['total'],
             'pilihan_waktu' => $draf->status === StatusApproval::Menunggu ? $this->pilihanWaktu($produk, $isi['tanggal']) : [],
             'pesanan' => $draf->pesanan ? [
+                'id' => $draf->pesanan->id,
                 'kode' => $draf->pesanan->kode,
                 'status' => $draf->pesanan->status->value,
                 'bayar_sebelum' => $draf->pesanan->bayar_sebelum->format('H.i'),
@@ -88,15 +90,8 @@ class AgentRunResource extends JsonResource
     private function pilihanWaktu(Collection $produk, string $tanggal): array
     {
         $tanggal = CarbonImmutable::parse($tanggal);
-        $awal = $tanggal->subDay()->max(today()->addDay());
-        $akhir = $tanggal->addDay()->min($produk->min('layak_sampai'))->min(today()->addDays(RencanaPesanan::MAKS_HARI));
-        $pilihan = [];
-        for ($hari = $awal; $hari->lte($akhir); $hari = $hari->addDay()) {
-            foreach (RencanaPesanan::SLOT as [$mulai, $selesai]) {
-                $pilihan[] = RencanaPesanan::labelWaktu("{$hari->toDateString()} {$mulai}", "{$hari->toDateString()} {$selesai}");
-            }
-        }
+        $pilihan = RencanaPesanan::pilihanWaktu($tanggal->subDay(), $tanggal->addDay()->min($produk->min('layak_sampai')));
 
-        return $pilihan;
+        return array_column($pilihan, 'label');
     }
 }

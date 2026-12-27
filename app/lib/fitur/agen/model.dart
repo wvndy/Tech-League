@@ -7,7 +7,7 @@ typedef Langkah = ({int id, String tool, String judul, String? ringkasan, String
 typedef TanyaJawab = ({String teks, String jawaban, int setelah});
 typedef Pertanyaan = ({String teks, List<String> pilihan});
 typedef ItemDraf = ({Produk produk, double jumlah, int harga, int subtotal});
-typedef PesananDraf = ({String kode, String status, String bayarSebelum});
+typedef PesananDraf = ({int id, String kode, String status, String bayarSebelum});
 
 List<T> _daftar<T>(Object? json, T Function(Map<String, dynamic>) baca) => [for (final j in json! as List) baca(j as Map<String, dynamic>)];
 
@@ -50,7 +50,8 @@ class Draf {
   Draf.dariJson(Map<String, dynamic> j)
     : id = j['id'] as String,
       waktu = j['waktu'] as String,
-      pendingin = j['kurir'] == 'dingin',
+      kurir = (j['kurir'] as Map)['nama'] as String,
+      keteranganKurir = (j['kurir'] as Map)['keterangan'] as String,
       item = _daftar(
         j['item'],
         (i) => (
@@ -67,12 +68,16 @@ class Draf {
       total = j['total'] as int,
       pilihanWaktu = [...(j['pilihan_waktu'] as List).cast<String>()],
       pesanan = switch (j['pesanan']) {
-        final Map<String, dynamic> p => (kode: p['kode'] as String, status: p['status'] as String, bayarSebelum: p['bayar_sebelum'] as String),
+        final Map<String, dynamic> p => (
+          id: p['id'] as int,
+          kode: p['kode'] as String,
+          status: p['status'] as String,
+          bayarSebelum: p['bayar_sebelum'] as String,
+        ),
         _ => null,
       };
 
-  final String id, waktu;
-  final bool pendingin;
+  final String id, waktu, kurir, keteranganKurir;
   final List<ItemDraf> item;
   final int subtotal, ongkir, biayaLayanan, hemat, total;
   final List<String> pilihanWaktu;

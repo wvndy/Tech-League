@@ -14,7 +14,7 @@ import 'data.dart';
 import 'model.dart';
 import 'produk_ui.dart';
 
-/// Layar 19. Tombol checkout ditambahkan bersama layar checkout.
+/// Layar 19.
 class LayarKeranjang extends ConsumerWidget {
   const LayarKeranjang({super.key});
 
@@ -28,6 +28,15 @@ class LayarKeranjang extends ConsumerWidget {
     return Halaman(
       judul: 'Keranjang',
       keterangan: perPenjual.isEmpty ? null : '${perPenjual.length} penjual, satu kali bayar.',
+      dok: [
+        if (data.value case final k? when k.item.isNotEmpty)
+          // Menunggu sampai jumlah terakhir tersimpan dan semua barang masih tersedia.
+          Tombol(
+            'Checkout ${rupiah(k.subtotal)}',
+            kaca: true,
+            onTap: k.tujuan.isEmpty && k.item.every((i) => i.masalah == null) ? () => context.push('/checkout') : null,
+          ),
+      ],
       onSegarkan: () => ref.refresh(keranjangProvider.future).then((_) {}, onError: (_) {}),
       isi: tampilkan(
         data,

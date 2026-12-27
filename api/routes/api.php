@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AlamatController;
 use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\PesananController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/masuk', [AkunController::class, 'masuk'])->middleware('throttle:60,1');
@@ -36,6 +37,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/agent/runs', [AgentRunController::class, 'store']);
         Route::get('/agent/runs/{run}', [AgentRunController::class, 'show']);
         Route::post('/agent/runs/{run}/jawab', [AgentRunController::class, 'jawab']);
+
+        Route::get('/checkout', [PesananController::class, 'checkout']);
+        Route::get('/pesanan', [PesananController::class, 'index']);
+        Route::post('/pesanan', [PesananController::class, 'store']);
+        Route::get('/pesanan/{pesanan}', [PesananController::class, 'show']);
+        Route::post('/pesanan/{pesanan}/bayar', [PesananController::class, 'bayar']);
+        Route::post('/pesanan/{pesanan}/simulasi-kurir', [PesananController::class, 'simulasiKurir']);
+        Route::post('/pesanan/{pesanan}/terima', [PesananController::class, 'terima']);
+        Route::post('/pesanan/{pesanan}/beli-lagi', [PesananController::class, 'beliLagi']);
 
         Route::post('/approvals/{approval}/setujui', [ApprovalController::class, 'setujui']);
         Route::post('/approvals/{approval}/tolak', [ApprovalController::class, 'tolak']);

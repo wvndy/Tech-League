@@ -17,6 +17,11 @@ import '../fitur/belanja/detail_produk.dart';
 import '../fitur/belanja/katalog.dart';
 import '../fitur/belanja/keranjang.dart';
 import '../fitur/belanja/penjual.dart';
+import '../fitur/pesanan/bayar.dart';
+import '../fitur/pesanan/checkout.dart';
+import '../fitur/pesanan/lacak.dart';
+import '../fitur/pesanan/riwayat.dart';
+import '../fitur/pesanan/terima.dart';
 import '../fitur/profil/pengaturan.dart';
 import '../fitur/profil/profil.dart';
 import 'peran.dart';
@@ -29,6 +34,8 @@ GoRoute _tab(String rute, Widget Function(GoRouterState) buat) => GoRoute(
   path: rute,
   pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: buat(state)),
 );
+
+int _id(GoRouterState state) => int.parse(state.pathParameters['id']!);
 
 final routerProvider = Provider<GoRouter>((ref) {
   final ubah = ValueNotifier(0);
@@ -68,17 +75,39 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'sesuaikan', builder: (_, _) => const LayarSesuaikan()),
         ],
       ),
+      GoRoute(
+        path: '/pesanan',
+        pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: const LayarRiwayat()),
+        // Setelah membayar, tombol kembali menuju daftar pesanan, bukan checkout.
+        routes: [
+          GoRoute(
+            path: r':id(\d+)',
+            builder: (_, state) => LayarLacak(id: _id(state)),
+            routes: [
+              GoRoute(
+                path: 'bayar',
+                builder: (_, state) => LayarBayar(id: _id(state)),
+              ),
+              GoRoute(
+                path: 'terima',
+                builder: (_, state) => LayarTerima(id: _id(state)),
+              ),
+            ],
+          ),
+        ],
+      ),
       _tab('/profil', (_) => const LayarProfil()),
       GoRoute(path: '/pengaturan', builder: (_, _) => const LayarPengaturan()),
       GoRoute(path: '/alamat', builder: (_, _) => const LayarAlamat()),
       GoRoute(path: '/keranjang', builder: (_, _) => const LayarKeranjang()),
+      GoRoute(path: '/checkout', builder: (_, _) => const LayarCheckout()),
       GoRoute(
         path: r'/produk/:id(\d+)',
-        builder: (_, state) => LayarDetailProduk(id: int.parse(state.pathParameters['id']!)),
+        builder: (_, state) => LayarDetailProduk(id: _id(state)),
       ),
       GoRoute(
         path: r'/penjual/:id(\d+)',
-        builder: (_, state) => LayarPenjual(id: int.parse(state.pathParameters['id']!)),
+        builder: (_, state) => LayarPenjual(id: _id(state)),
       ),
     ],
   );

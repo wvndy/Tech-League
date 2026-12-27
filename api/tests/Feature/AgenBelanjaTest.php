@@ -163,7 +163,7 @@ class AgenBelanjaTest extends TestCase
         $draf = $this->drafTelur();
 
         // Telur tidak perlu pendingin: 5 x 27.500 + 8.000 + 2.000.
-        $this->assertSame([137500, 8000, 147500, 'reguler'], [$draf['subtotal'], $draf['ongkir'], $draf['total'], $draf['kurir']]);
+        $this->assertSame([137500, 8000, 147500, 'Kurir reguler'], [$draf['subtotal'], $draf['ongkir'], $draf['total'], $draf['kurir']['nama']]);
         $this->assertStringEndsWith('07.00 sampai 09.00', $draf['waktu']);
         // Besok dan lusa, pagi dan sore. Hari ini tidak ditawarkan.
         $this->assertCount(4, $draf['pilihan_waktu']);

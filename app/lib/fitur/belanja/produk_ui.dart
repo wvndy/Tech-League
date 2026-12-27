@@ -76,24 +76,27 @@ class TombolKeranjang extends ConsumerWidget {
 }
 
 class FotoProduk extends StatelessWidget {
-  const FotoProduk(this.produk, {super.key, this.ukuran});
+  FotoProduk(Produk produk, {super.key, this.ukuran}) : foto = produk.foto, kategori = produk.kategori;
 
-  final Produk produk;
+  const FotoProduk.dari({super.key, required this.foto, required this.kategori, this.ukuran});
+
+  final String? foto;
+  final String kategori;
   final double? ukuran;
 
   @override
   Widget build(BuildContext context) {
     final kosong = ColoredBox(
       color: context.w.isian,
-      child: Center(child: Ikon(produk.kategori == 'ikan' ? 'fish' : 'leaf', warna: context.w.tinta2)),
+      child: Center(child: Ikon(kategori == 'ikan' ? 'fish' : 'leaf', warna: context.w.tinta2)),
     );
     return SizedBox(
       width: ukuran,
       height: ukuran,
-      child: produk.foto == null
+      child: foto == null
           ? kosong
           : Image.network(
-              produk.foto!,
+              foto!,
               fit: BoxFit.cover,
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) => kosong,

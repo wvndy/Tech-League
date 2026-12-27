@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Ai\Tools\UsulkanPesanan;
 use App\Enums\StatusApproval;
-use App\Enums\StatusPengiriman;
-use App\Enums\StatusPesanan;
 use App\Enums\StatusRun;
 use App\Exceptions\RencanaDitolak;
 use App\Http\Controllers\Controller;
@@ -13,20 +11,15 @@ use App\Http\Resources\AgentRunResource;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\Pesanan;
-use App\Models\Produk;
-use App\Models\User;
 use App\Support\RencanaPesanan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 /** Satu-satunya jalan dari draf agen menjadi pesanan. */
 class ApprovalController extends Controller
 {
-    private const BATAS_BAYAR_MENIT = 30;
-
     public function setujui(Request $request, Approval $approval): JsonResponse
     {
         Gate::authorize('update', $approval);
@@ -60,7 +53,7 @@ class ApprovalController extends Controller
                 return 'Draf sudah diperbarui. Periksa lagi sebelum menyetujui.';
             }
 
-            $pesanan = $this->buatPesanan($request->user(), $approval, $baru);
+            $pesanan = Pesanan::buat($request->user(), $baru, $approval);
             $approval->update(['status' => StatusApproval::Disetujui, 'pemutus_id' => $request->user()->id, 'diputus_pada' => now()]);
             $run->update(['status' => StatusRun::Disetujui]);
             AuditLog::catat($request->user(), 'approval.disetujui', "Draf disetujui menjadi pesanan {$pesanan->kode}", $approval, ['pesanan_id' => $pesanan->id, 'total' => $pesanan->total]);
@@ -102,27 +95,5 @@ class ApprovalController extends Controller
             collect($rencana['item'])->pluck('harga', 'produk_id')->sortKeys()->all(),
             $rencana['subtotal'], $rencana['ongkir'], $rencana['biaya_layanan'], $rencana['total'],
         ];
-    }
-
-    private function buatPesanan(User $user, Approval $approval, array $rencana): Pesanan
-    {
-        $pesanan = $user->pesanan()->create([
-            'kode' => 'JLA-'.now()->format('dm').'-'.Str::upper(Str::random(6)),
-            'approval_id' => $approval->id,
-            'status' => StatusPesanan::MenungguPembayaran,
-            'alamat_kirim' => $user->alamat()->where('utama', true)->value('alamat'),
-            'bayar_sebelum' => now()->addMinutes(self::BATAS_BAYAR_MENIT),
-            ...collect($rencana)->only(['kurir', 'kirim_mulai', 'kirim_selesai', 'subtotal', 'ongkir', 'biaya_layanan', 'total', 'total_acuan']),
-        ]);
-        foreach ($rencana['item'] as $item) {
-            $pesanan->item()->create(collect($item)->except('komoditas')->all());
-            // Stok dipesan sekarang, dan kembali jika pesanan tidak dibayar.
-            Produk::whereKey($item['produk_id'])->decrement('stok', $item['jumlah']);
-        }
-        foreach (array_unique(array_column($rencana['item'], 'penjual_id')) as $penjual) {
-            $pesanan->pengiriman()->create(['penjual_id' => $penjual, 'status' => StatusPengiriman::Menunggu]);
-        }
-
-        return $pesanan;
     }
 }

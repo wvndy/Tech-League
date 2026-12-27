@@ -72,8 +72,8 @@ class LayarDraf extends ConsumerWidget {
           anak: [
             Baris(
               ikon: 'truck',
-              judul: draf.pendingin ? 'Kurir pendingin JALA' : 'Kurir reguler',
-              keterangan: penjual.length > 1 ? 'Diantar terpisah per penjual' : 'Satu kali antar',
+              judul: draf.kurir,
+              keterangan: draf.keteranganKurir,
               kanan: Text(rupiah(draf.ongkir), style: Teks.isi),
             ),
           ],

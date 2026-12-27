@@ -23,6 +23,7 @@ List<TabJala> tabUntuk(Peran peran) => [
     (ikon: 'home', label: 'Beranda', rute: '/beranda'),
     (ikon: 'grid', label: 'Katalog', rute: '/katalog'),
     (ikon: 'spark', label: 'AI', rute: '/ai'),
+    (ikon: 'clock', label: 'Pesanan', rute: '/pesanan'),
   ],
   const (ikon: 'user', label: 'Profil', rute: '/profil'),
 ];

@@ -58,7 +58,11 @@ class BilahTab extends ConsumerWidget {
                                   )
                                 else
                                   Ikon(t.ikon, ukuran: 25, warna: lokasi == t.rute ? w.utamaTinta : w.tinta2),
-                                Text(t.label, style: Teks.tab.copyWith(color: lokasi == t.rute ? w.utamaTinta : w.tinta2)),
+                                // Tetap satu baris di HP sempit atau huruf besar.
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(t.label, style: Teks.tab.copyWith(color: lokasi == t.rute ? w.utamaTinta : w.tinta2)),
+                                ),
                               ],
                             ),
                           ),

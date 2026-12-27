@@ -29,7 +29,7 @@ Map<String, dynamic> draf({int total = 1614000, Map<String, dynamic>? pesanan}) 
   'id': 'a1',
   'status': 'menunggu',
   'waktu': 'Jumat 1 Jan, 07.00 sampai 09.00',
-  'kurir': 'dingin',
+  'kurir': {'nama': 'Kurir pendingin JALA', 'keterangan': 'Diantar terpisah per penjual'},
   'item': [
     {'produk': produkUji(1, 'Kakap Merah', harga: 78000, acuan: 85000, stok: 12), 'jumlah': 12, 'harga': 78000, 'subtotal': 936000},
     {'produk': produkUji(2, 'Kakap Merah', harga: 80000, acuan: 85000, penjual: 'Pak Samsul'), 'jumlah': 8, 'harga': 80000, 'subtotal': 640000},
@@ -160,7 +160,7 @@ void main() {
       run(
         'disetujui',
         isi: {
-          'draf': draf(pesanan: {'kode': 'JLA-2712-ABC', 'status': 'menunggu_pembayaran', 'bayar_sebelum': '10.30'}),
+          'draf': draf(pesanan: {'id': 7, 'kode': 'JLA-2712-ABC', 'status': 'menunggu_pembayaran', 'bayar_sebelum': '10.30'}),
         },
       ),
     );

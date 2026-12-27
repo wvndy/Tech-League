@@ -222,7 +222,9 @@ class Pilihan extends StatelessWidget {
   final String judul;
   final String? ikon, keterangan;
   final bool terpilih;
-  final VoidCallback onTap;
+
+  /// Kosong berarti pilihan ini sedang tidak bisa dipakai.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -249,26 +251,39 @@ class Pilihan extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(judul, style: Teks.hl),
+                    Text(judul, style: Teks.hl.copyWith(color: onTap == null ? w.tinta2 : null)),
                     if (keterangan != null) Text(keterangan!, style: Teks.sub.copyWith(color: w.tinta2)),
                   ],
                 ),
               ),
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: terpilih ? w.utama : null,
-                  border: terpilih ? null : Border.all(color: w.isian2, width: 1.5),
-                ),
-                child: terpilih ? Ikon('check', ukuran: 15, tebal: 3, warna: w.diUtama) : null,
-              ),
+              TandaPilih(terpilih),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Tanda bulat untuk satu pilihan dari beberapa.
+class TandaPilih extends StatelessWidget {
+  const TandaPilih(this.terpilih, {super.key});
+
+  final bool terpilih;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.w;
+    return Container(
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: terpilih ? w.utama : null,
+        border: terpilih ? null : Border.all(color: w.isian2, width: 1.5),
+      ),
+      child: terpilih ? Ikon('check', ukuran: 15, tebal: 3, warna: w.diUtama) : null,
     );
   }
 }

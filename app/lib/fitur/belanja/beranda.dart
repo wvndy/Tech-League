@@ -8,13 +8,15 @@ import '../../komponen/halaman.dart';
 import '../../komponen/ikon.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/tombol.dart';
+import '../pesanan/data.dart';
+import '../pesanan/model.dart';
 import 'data.dart';
 import 'produk_ui.dart';
 
 const _hemat = (cari: '', kategori: null, ratingTinggi: false, urut: 'hemat');
 const _ikan = (cari: '', kategori: 'ikan', ratingTinggi: false, urut: 'baru');
 
-/// Layar 13. Pesanan berjalan menyusul di langkahnya.
+/// Layar 13.
 class LayarBeranda extends ConsumerWidget {
   const LayarBeranda({super.key});
 
@@ -27,6 +29,7 @@ class LayarBeranda extends ConsumerWidget {
         ..invalidate(katalogProvider(_hemat))
         ..invalidate(katalogProvider(_ikan))
         ..invalidate(alamatProvider)
+        ..invalidate(daftarPesananProvider)
         ..invalidate(keranjangProvider);
     }
 
@@ -42,6 +45,7 @@ class LayarBeranda extends ConsumerWidget {
       isi: [
         const _AlamatUtama(),
         const _TulisKebutuhan(),
+        const _PesananBerjalan(),
         if (hemat.hasValue && ikan.hasValue && hemat.requireValue.isEmpty)
           const Keadaan(ikon: 'leaf', judul: 'Belum ada barang hari ini', keterangan: 'Penjual biasanya mengisi stok pagi hari.')
         else
@@ -125,6 +129,31 @@ class _TulisKebutuhan extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Pesanan berjalan yang terbaru. Tidak tampil jika tidak ada.
+class _PesananBerjalan extends ConsumerWidget {
+  const _PesananBerjalan();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(daftarPesananProvider('berjalan')).value?.firstOrNull;
+    if (p == null) return const SizedBox.shrink();
+    return Grup(
+      anak: [
+        Baris(
+          ikon: 'truck',
+          judul: switch (p.status) {
+            StatusPesanan.menungguPembayaran => 'Bayar sebelum ${p.bayarSebelum}',
+            StatusPesanan.tiba => 'Pesanan sudah tiba',
+            _ => '${p.label}. Tiba ${pisahWaktu(p.tiba).$1}',
+          },
+          keterangan: p.namaBarang,
+          onTap: () => context.push('/pesanan/${p.id}'),
+        ),
+      ],
     );
   }
 }

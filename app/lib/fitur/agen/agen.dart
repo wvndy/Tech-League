@@ -135,6 +135,7 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
           judul: 'Pesanan ${draf!.pesanan!.kode} dibuat',
           isi:
               'Total ${rupiah(draf.total)}, menunggu pembayaran sampai ${draf.pesanan!.bayarSebelum}. Lewat dari itu pesanan batal sendiri dan stoknya kembali ke penjual.',
+          aksi: _Aksi('Bayar sekarang', onTap: () => context.push('/pesanan/${draf.pesanan!.id}/bayar')),
         ),
       ],
       StatusRun.ditolak => [const _PesanAgen('Draf ditolak. Tidak ada pesanan yang dibuat.')],
