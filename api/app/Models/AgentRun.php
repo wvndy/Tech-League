@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\JenisRun;
+use App\Enums\StatusApproval;
 use App\Enums\StatusRun;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ class AgentRun extends Model
             'jenis' => JenisRun::class,
             'status' => StatusRun::class,
             'pertanyaan' => 'array',
+            'riwayat' => 'array',
         ];
     }
 
@@ -39,5 +41,10 @@ class AgentRun extends Model
     public function approvals(): HasMany
     {
         return $this->hasMany(Approval::class, 'agent_run_id');
+    }
+
+    public function punyaDraf(): bool
+    {
+        return $this->approvals()->where('status', StatusApproval::Menunggu)->exists();
     }
 }

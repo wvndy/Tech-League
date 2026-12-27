@@ -48,7 +48,16 @@ class BilahTab extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               spacing: 1,
                               children: [
-                                Ikon(t.ikon, ukuran: 25, warna: lokasi == t.rute ? w.utamaTinta : w.tinta2),
+                                if (t.ikon == 'spark')
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(color: w.utama, shape: BoxShape.circle),
+                                    child: Ikon(t.ikon, ukuran: 19, warna: w.diUtama),
+                                  )
+                                else
+                                  Ikon(t.ikon, ukuran: 25, warna: lokasi == t.rute ? w.utamaTinta : w.tinta2),
                                 Text(t.label, style: Teks.tab.copyWith(color: lokasi == t.rute ? w.utamaTinta : w.tinta2)),
                               ],
                             ),

@@ -19,6 +19,10 @@ typedef TabJala = ({String ikon, String label, String rute});
 
 /// Hanya layar yang sudah berfungsi yang punya tab. Tab lain ditambah di langkahnya.
 List<TabJala> tabUntuk(Peran peran) => [
-  if (peran == Peran.pembeli) ...const [(ikon: 'home', label: 'Beranda', rute: '/beranda'), (ikon: 'grid', label: 'Katalog', rute: '/katalog')],
+  if (peran == Peran.pembeli) ...const [
+    (ikon: 'home', label: 'Beranda', rute: '/beranda'),
+    (ikon: 'grid', label: 'Katalog', rute: '/katalog'),
+    (ikon: 'spark', label: 'AI', rute: '/ai'),
+  ],
   const (ikon: 'user', label: 'Profil', rute: '/profil'),
 ];

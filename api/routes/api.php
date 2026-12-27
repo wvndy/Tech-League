@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\AgentRunController;
 use App\Http\Controllers\Api\AkunController;
 use App\Http\Controllers\Api\AlamatController;
+use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
 use Illuminate\Support\Facades\Route;
@@ -30,5 +32,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/alamat', [AlamatController::class, 'index']);
         Route::post('/alamat', [AlamatController::class, 'store']);
         Route::post('/alamat/{alamat}/utama', [AlamatController::class, 'jadikanUtama']);
+
+        Route::post('/agent/runs', [AgentRunController::class, 'store']);
+        Route::get('/agent/runs/{run}', [AgentRunController::class, 'show']);
+        Route::post('/agent/runs/{run}/jawab', [AgentRunController::class, 'jawab']);
+
+        Route::post('/approvals/{approval}/setujui', [ApprovalController::class, 'setujui']);
+        Route::post('/approvals/{approval}/tolak', [ApprovalController::class, 'tolak']);
     });
 });

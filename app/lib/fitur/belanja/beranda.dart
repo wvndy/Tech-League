@@ -14,7 +14,7 @@ import 'produk_ui.dart';
 const _hemat = (cari: '', kategori: null, ratingTinggi: false, urut: 'hemat');
 const _ikan = (cari: '', kategori: 'ikan', ratingTinggi: false, urut: 'baru');
 
-/// Layar 13. Kartu JALA AI dan pesanan berjalan menyusul di langkahnya.
+/// Layar 13. Pesanan berjalan menyusul di langkahnya.
 class LayarBeranda extends ConsumerWidget {
   const LayarBeranda({super.key});
 
@@ -41,6 +41,7 @@ class LayarBeranda extends ConsumerWidget {
       },
       isi: [
         const _AlamatUtama(),
+        const _TulisKebutuhan(),
         if (hemat.hasValue && ikan.hasValue && hemat.requireValue.isEmpty)
           const Keadaan(ikon: 'leaf', judul: 'Belum ada barang hari ini', keterangan: 'Penjual biasanya mengisi stok pagi hari.')
         else
@@ -68,6 +69,62 @@ class LayarBeranda extends ConsumerWidget {
             },
           ),
       ],
+    );
+  }
+}
+
+/// Pintu masuk ke JALA AI.
+class _TulisKebutuhan extends StatelessWidget {
+  const _TulisKebutuhan();
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.w;
+    final redup = Teks.sub.copyWith(color: w.tinta2);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Tekan(
+        onTap: () => context.go('/ai?tulis'),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          decoration: BoxDecoration(
+            color: w.permukaan,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: w.utama, width: 1.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 46),
+                child: Text('“20 kg kakap dan 10 kg cabai rawit untuk Jumat”', style: Teks.isi.copyWith(color: w.tinta2)),
+              ),
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(child: Text('Agen menyusun, kamu menyetujui', style: redup)),
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(color: w.utama, borderRadius: BorderRadius.circular(20)),
+                    child: Row(
+                      spacing: 6,
+                      children: [
+                        Ikon('spark', ukuran: 18, warna: w.diUtama),
+                        Text(
+                          'Tulis',
+                          style: Teks.sub.copyWith(color: w.diUtama, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

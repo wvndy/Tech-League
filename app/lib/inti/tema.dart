@@ -125,6 +125,7 @@ abstract final class Teks {
   static const hl = TextStyle(fontFamily: _inter, fontSize: 17, height: 22 / 17, fontWeight: FontWeight.w600, letterSpacing: 0);
   static const sub = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 15, height: 20 / 15, letterSpacing: 0);
   static const foot = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 13, height: 18 / 13, letterSpacing: 0);
+  static const kode = TextStyle(fontFamily: 'monospace', fontSize: 12, height: 16 / 12, letterSpacing: 0);
   static const tab = TextStyle(fontFamily: _inter, fontSize: 11, height: 13 / 11, fontWeight: FontWeight.w600, letterSpacing: 0);
 }
 

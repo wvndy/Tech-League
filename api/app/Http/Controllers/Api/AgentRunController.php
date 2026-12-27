@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Enums\JenisRun;
+use App\Enums\StatusApproval;
+use App\Enums\StatusRun;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\AgentRunResource;
+use App\Jobs\JalankanAgen;
+use App\Models\AgentRun;
+use App\Models\Approval;
+use App\Models\AuditLog;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class AgentRunController extends Controller
+{
+    /** Run tanpa kabar selama ini dianggap macet, misalnya karena pekerja antrean mati. */
+    private const MACET_DETIK = 120;
+
+    /** Memulai run baru. Dengan "lanjutkan", draf lama ditolak dan percakapannya diteruskan. */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'masukan' => ['required', 'string', 'min:3', 'max:500'],
+            'lanjutkan' => ['nullable', 'uuid'],
+        ]);
+        $user = $request->user();
+
+        $run = DB::transaction(function () use ($user, $data) {
+            $this->jagaBatas($user);
+            $lama = isset($data['lanjutkan']) ? $this->tutupDraf($user, $data['lanjutkan']) : null;
+
+            return $user->agentRuns()->create([
+                'jenis' => JenisRun::Belanja,
+                'masukan' => $data['masukan'],
+                'status' => StatusRun::Berjalan,
+                'conversation_id' => $lama?->conversation_id,
+                'model' => $lama?->model,
+            ]);
+        });
+        JalankanAgen::dispatch($run);
+
+        return $this->tampil($run)->response()->setStatusCode(201);
+    }
+
+    public function show(AgentRun $run): AgentRunResource
+    {
+        Gate::authorize('view', $run);
+        $this->tutupYangMacet($run->user_id);
+
+        return $this->tampil($run);
+    }
+
+    public function jawab(Request $request, AgentRun $run): AgentRunResource
+    {
+        Gate::authorize('update', $run);
+        $jawaban = $request->validate(['jawaban' => ['required', 'string', 'max:500']])['jawaban'];
+
+        DB::transaction(function () use ($request, $run, $jawaban) {
+            $this->jagaBatas($request->user(), harian: false);
+            $run = AgentRun::lockForUpdate()->findOrFail($run->id);
+            abort_unless($run->status === StatusRun::ButuhJawaban, 409, 'Agen tidak sedang menunggu jawaban.');
+
+            $daftar = collect($run->pertanyaan['daftar']);
+            $run->update([
+                'status' => StatusRun::Berjalan,
+                'pertanyaan' => null,
+                'riwayat' => [...$run->riwayat ?? [], [
+                    'teks' => $daftar->pluck('teks')->implode("\n"),
+                    'topik' => $daftar->pluck('topik')->all(),
+                    'jawaban' => $jawaban,
+                    'lewat_tool' => $run->pertanyaan['lewat_tool'],
+                    // Letak percakapan ini di antara langkah agen.
+                    'setelah' => (int) $run->langkah()->max('id'),
+                ]],
+            ]);
+        });
+        JalankanAgen::dispatch($run->refresh());
+
+        return $this->tampil($run);
+    }
+
+    private function tampil(AgentRun $run): AgentRunResource
+    {
+        return new AgentRunResource($run->refresh()->load(AgentRunResource::RELASI));
+    }
+
+    private function jagaBatas(User $user, bool $harian = true): void
+    {
+        // Mengunci pengguna supaya dua permintaan bersamaan tidak lolos bersama.
+        User::lockForUpdate()->findOrFail($user->id);
+        $this->tutupYangMacet($user->id);
+
+        $aktif = $user->agentRuns()->where('status', StatusRun::Berjalan)->count();
+        abort_if($aktif >= config('ai.batas.run_aktif'), 429, 'Agen masih mengerjakan permintaanmu sebelumnya. Tunggu sampai selesai.');
+
+        if ($harian) {
+            $maks = config('ai.batas.run_harian');
+            $hariIni = $user->agentRuns()->where('created_at', '>=', today())->count();
+            abort_if($hariIni >= $maks, 429, "Batas {$maks} permintaan agen hari ini sudah habis. Coba lagi besok, atau belanja lewat katalog.");
+        }
+    }
+
+    private function tutupYangMacet(int $userId): void
+    {
+        AgentRun::where('user_id', $userId)
+            ->where('status', StatusRun::Berjalan)
+            ->where('updated_at', '<', now()->subSeconds(self::MACET_DETIK))
+            ->update(['status' => StatusRun::Gagal, 'alasan_gagal' => 'Agen tidak merespons. Coba lagi.']);
+    }
+
+    private function tutupDraf(User $user, string $id): AgentRun
+    {
+        $lama = AgentRun::findOrFail($id);
+        Gate::authorize('update', $lama);
+
+        $draf = Approval::where('agent_run_id', $lama->id)->lockForUpdate()->get();
+        abort_if($draf->contains('status', StatusApproval::Disetujui), 409, 'Draf ini sudah menjadi pesanan.');
+        foreach ($draf->where('status', StatusApproval::Menunggu) as $d) {
+            $d->update(['status' => StatusApproval::Ditolak, 'pemutus_id' => $user->id, 'diputus_pada' => now()]);
+            AuditLog::catat($user, 'approval.ditolak', 'Draf diubah pengguna', $d);
+        }
+        if ($lama->status === StatusRun::MenungguPersetujuan) {
+            $lama->update(['status' => StatusRun::Ditolak]);
+        }
+
+        return $lama;
+    }
+}

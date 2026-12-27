@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../fitur/agen/agen.dart';
+import '../fitur/agen/draf.dart';
+import '../fitur/agen/sesuaikan.dart';
 import '../fitur/akun/daftar.dart';
 import '../fitur/akun/lupa_sandi.dart';
 import '../fitur/akun/masuk.dart';
@@ -53,6 +56,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/lupa-sandi', builder: (_, _) => const LayarLupaSandi()),
       _tab('/beranda', (_) => const LayarBeranda()),
       _tab('/katalog', (state) => LayarKatalog(kategori: state.uri.queryParameters['kategori'])),
+      GoRoute(
+        path: '/ai',
+        pageBuilder: (_, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: LayarAgen(tulis: state.uri.queryParameters.containsKey('tulis')),
+        ),
+        // Layar di bawahnya, jadi tombol kembali selalu menuju percakapan.
+        routes: [
+          GoRoute(path: 'draf', builder: (_, _) => const LayarDraf()),
+          GoRoute(path: 'sesuaikan', builder: (_, _) => const LayarSesuaikan()),
+        ],
+      ),
       _tab('/profil', (_) => const LayarProfil()),
       GoRoute(path: '/pengaturan', builder: (_, _) => const LayarPengaturan()),
       GoRoute(path: '/alamat', builder: (_, _) => const LayarAlamat()),

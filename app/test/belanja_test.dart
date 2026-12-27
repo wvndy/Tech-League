@@ -82,9 +82,11 @@ void main() {
   testWidgets('beranda hanya menaruh barang di bawah acuan di rak hemat', (t) async {
     await bukaAplikasi(t, toko, simpan);
     expect(find.text('Di bawah acuan hari ini'), findsOneWidget);
-    expect(find.text('Baru mendarat'), findsOneWidget);
-    expect(find.text('Ikan Kembung'), findsNWidgets(2));
+    expect(find.text('Ikan Kembung'), findsOneWidget);
     expect(find.text('Cabai Rawit'), findsNothing);
+    await t.scrollUntilVisible(find.text('Baru mendarat'), 200, scrollable: find.byType(Scrollable).first);
+    await t.pumpAndSettle();
+    expect(find.text('Ikan Kembung'), findsNWidgets(2));
     await t.scrollUntilVisible(find.textContaining('Data contoh'), 200, scrollable: find.byType(Scrollable).first);
   });
 
@@ -94,7 +96,7 @@ void main() {
     expect(find.text('Belum bisa dimuat'), findsOneWidget);
     toko.mati = false;
     await ketuk(t, 'Coba lagi');
-    expect(find.text('Baru mendarat'), findsOneWidget);
+    expect(find.text('Di bawah acuan hari ini'), findsOneWidget);
   });
 
   testWidgets('katalog bisa disaring, dicari, dan diurutkan', (t) async {

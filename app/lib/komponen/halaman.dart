@@ -19,6 +19,8 @@ class Halaman extends StatelessWidget {
     this.aksi,
     this.sampul,
     this.onSegarkan,
+    this.gulir,
+    this.melayang,
   });
 
   final String judul;
@@ -28,6 +30,10 @@ class Halaman extends StatelessWidget {
   /// Layar utama sebuah tab: judul besar, tanpa tombol kembali.
   final bool akar;
   final Future<void> Function()? onSegarkan;
+  final ScrollController? gulir;
+
+  /// Melayang tepat di atas tab bar, misalnya kotak tulis JALA AI.
+  final Widget? melayang;
 
   /// Rute tab yang sedang aktif. Kosong berarti layar ini tanpa tab bar.
   final String? tab;
@@ -43,7 +49,8 @@ class Halaman extends StatelessWidget {
     final w = context.w;
     final aman = MediaQuery.paddingOf(context);
     final gelap = Theme.of(context).brightness == Brightness.dark;
-    final bawah = dok.isEmpty ? 110.0 : 28.0 + dok.length * 60;
+    final mengetik = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final bawah = (melayang == null ? 0 : (mengetik ? 20 : 116)) + (dok.isEmpty ? 110.0 : 28.0 + dok.length * 60);
 
     final kepalaDanIsi = [
       Padding(
@@ -59,6 +66,7 @@ class Halaman extends StatelessWidget {
     ];
 
     Widget gulir = ListView(
+      controller: this.gulir,
       physics: onSegarkan == null ? null : const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: sampul != null ? EdgeInsets.only(bottom: aman.bottom + bawah) : EdgeInsets.fromLTRB(20, aman.top + (akar ? 12 : 62), 20, aman.bottom + bawah),
@@ -111,7 +119,9 @@ class Halaman extends StatelessWidget {
                 child: TombolBulat('back', label: 'Kembali', onTap: () => context.canPop() ? context.pop() : context.go('/')),
               ),
             if (aksi != null) Positioned(top: aman.top + 6, right: 16, child: aksi!),
-            if (tab != null) BilahTab(lokasi: tab!),
+            // Saat papan ketik terbuka, tab bar disembunyikan supaya isi tetap terlihat.
+            if (tab != null && !(melayang != null && mengetik)) BilahTab(lokasi: tab!),
+            if (melayang != null) Positioned(left: 16, right: 16, bottom: mengetik ? 12 : aman.bottom + 84, child: melayang!),
             if (dok.isNotEmpty)
               Positioned(
                 left: 20,
