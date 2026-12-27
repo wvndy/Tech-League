@@ -30,7 +30,7 @@ class CekStok extends ToolJala
             'item.*.jumlah' => ['required', 'numeric', 'gt:0', 'max:99999'],
         ])['item'])->pluck('jumlah', 'produk_id');
 
-        $produk = Produk::whereKey($butuh->keys())->with('penjual')->orderBy('id')->get();
+        $produk = $this->cari($butuh->keys()->all())->with('penjual')->orderBy('id')->get();
         if ($produk->isEmpty()) {
             return $this->tidakAda();
         }

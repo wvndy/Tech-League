@@ -6,8 +6,8 @@ import '../../inti/format.dart';
 import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/garis_acuan.dart';
+import '../../komponen/gerbang.dart';
 import '../../komponen/halaman.dart';
-import '../../komponen/ikon.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
@@ -88,11 +88,14 @@ class LayarDraf extends ConsumerWidget {
           ],
         ),
         SumberAcuan(draf.item.map((i) => i.produk)),
-        _Gerbang(penjual.length),
+        Gerbang(
+          setelahSetuju: ['Pesanan ke ${penjual.length} penjual dibuat, menunggu pembayaran', 'Stoknya disimpan untukmu selama 30 menit'],
+          tidakAkan: const ['Membayar atau memotong saldo', 'Membuat pesanan tanpa persetujuanmu'],
+        ),
         Center(
           child: Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Tautan('Tolak draf ini', onTap: mengirim ? null : () => putuskan(agen.tolak)),
+            child: Tautan('Tolak draf ini', onTap: mengirim ? null : () => putuskan((d) => agen.tolak(d.id))),
           ),
         ),
       ],
@@ -141,66 +144,6 @@ class _Barang extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Batas yang jelas antara tindakan pengguna dan agen.
-class _Gerbang extends StatelessWidget {
-  const _Gerbang(this.penjual);
-
-  final int penjual;
-
-  @override
-  Widget build(BuildContext context) {
-    final w = context.w;
-    Widget baris(String ikon, String teks, Color warna) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
-        children: [
-          Ikon(ikon, ukuran: 18, tebal: 2.2, warna: warna),
-          Expanded(child: Text(teks, style: Teks.sub)),
-        ],
-      ),
-    );
-    return Container(
-      margin: const EdgeInsets.only(top: 18),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: w.permukaan, borderRadius: BorderRadius.circular(26)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: Text('Setelah kamu setuju', style: Teks.hl),
-          ),
-          baris('check', 'Pesanan ke $penjual penjual dibuat, menunggu pembayaran', w.utamaTinta),
-          baris('check', 'Stoknya disimpan untukmu selama 30 menit', w.utamaTinta),
-          const SizedBox(height: 10),
-          ColoredBox(
-            color: w.isian,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      'Agen tidak akan',
-                      style: Teks.foot.copyWith(color: w.tinta2, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  baris('close', 'Membayar atau memotong saldo', w.tinta2),
-                  baris('close', 'Membuat pesanan tanpa persetujuanmu', w.tinta2),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

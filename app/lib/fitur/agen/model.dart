@@ -31,6 +31,11 @@ class RunAgen {
       riwayat = _daftar(j['riwayat'], (r) => (teks: r['teks'] as String, jawaban: r['jawaban'] as String, setelah: r['setelah'] as int)),
       pertanyaan = _daftar(j['pertanyaan'], (t) => (teks: t['teks'] as String, pilihan: [...(t['pilihan'] as List).cast<String>()])),
       alasanGagal = j['alasan_gagal'] as String?,
+      produkId = j['produk_id'] as int?,
+      jawaban = switch (j['jawaban']) {
+        final Map<String, dynamic> d => Rekomendasi.dariJson(d),
+        _ => null,
+      },
       draf = switch (j['draf']) {
         final Map<String, dynamic> d => Draf.dariJson(d),
         _ => null,
@@ -43,6 +48,33 @@ class RunAgen {
   final List<Pertanyaan> pertanyaan;
   final String? alasanGagal;
   final Draf? draf;
+
+  /// Hanya untuk agen penawaran: produk yang dinilai dan rekomendasi jawabannya.
+  final int? produkId;
+  final Rekomendasi? jawaban;
+}
+
+typedef JawabanTawar = ({String keputusan, int? hargaBalik, String? alasan});
+
+/// Rekomendasi jawaban penawaran. Belum terkirim sampai penjual menyetujui.
+class Rekomendasi {
+  Rekomendasi.dariJson(Map<String, dynamic> j)
+    : id = j['id'] as String,
+      item = {
+        for (final i in (j['item'] as List).cast<Map<String, dynamic>>())
+          i['penawaran_id'] as int: (keputusan: i['keputusan'] as String, hargaBalik: i['harga_balik'] as int?, alasan: i['alasan'] as String?),
+      },
+      stok = (j['stok'] as num).toDouble(),
+      terpakai = (j['terpakai'] as num).toDouble(),
+      sisa = (j['sisa'] as num).toDouble(),
+      hasil = j['hasil'] as int;
+
+  final String id;
+
+  /// Kunci: id penawaran.
+  final Map<int, JawabanTawar> item;
+  final double stok, terpakai, sisa;
+  final int hasil;
 }
 
 /// Semua angka dihitung server. Aplikasi hanya menampilkannya.

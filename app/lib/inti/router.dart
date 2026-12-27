@@ -17,6 +17,12 @@ import '../fitur/belanja/detail_produk.dart';
 import '../fitur/belanja/katalog.dart';
 import '../fitur/belanja/keranjang.dart';
 import '../fitur/belanja/penjual.dart';
+import '../fitur/penjual/detail_penawaran.dart';
+import '../fitur/penjual/kirim_resi.dart';
+import '../fitur/penjual/penawaran.dart';
+import '../fitur/penjual/pesanan_masuk.dart';
+import '../fitur/penjual/produk_saya.dart';
+import '../fitur/penjual/toko.dart';
 import '../fitur/pesanan/bayar.dart';
 import '../fitur/pesanan/checkout.dart';
 import '../fitur/pesanan/lacak.dart';
@@ -95,6 +101,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      _tab('/toko', (_) => const LayarToko()),
+      _tab('/toko/produk', (_) => const LayarProdukSaya()),
+      _tab('/toko/pesanan', (_) => const LayarPesananMasuk()),
+      _tab('/toko/penawaran', (_) => const LayarPenawaran()),
+      GoRoute(
+        path: r'/toko/penawaran/:id(\d+)',
+        builder: (_, state) => LayarDetailPenawaran(id: _id(state)),
+      ),
+      GoRoute(
+        path: r'/toko/pengiriman/:id(\d+)',
+        builder: (_, state) => LayarKirimResi(id: _id(state)),
       ),
       _tab('/profil', (_) => const LayarProfil()),
       GoRoute(path: '/pengaturan', builder: (_, _) => const LayarPengaturan()),

@@ -4,7 +4,6 @@ namespace App\Ai\Tools;
 
 use App\Enums\StatusApproval;
 use App\Exceptions\RencanaDitolak;
-use App\Models\AgentRun;
 use App\Models\AuditLog;
 use App\Support\RencanaPesanan;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -54,7 +53,7 @@ class UsulkanPesanan extends ToolJala
             return $this->tolak($e->getMessage());
         }
 
-        if (RencanaPesanan::terpecah($rencana) && ! $this->sudahDitanyaSoalPecah()) {
+        if (RencanaPesanan::terpecah($rencana) && ! $this->sudahDitanya('pecah_penjual')) {
             return $this->tolak('Satu jenis barang dipecah ke lebih dari satu penjual. Pengguna belum ditanya.', 'Panggil tanya_pengguna dengan topik pecah_penjual, lalu usulkan lagi.');
         }
 
@@ -70,25 +69,5 @@ class UsulkanPesanan extends ToolJala
         $this->ringkasan = count($rencana['item']).' barang, menunggu persetujuanmu';
 
         return $this->hasil(['pesan' => 'Draf dibuat dan menunggu persetujuan pengguna.']);
-    }
-
-    private function tolak(string $alasan, string $saran = 'Perbaiki susunannya atau tanya pengguna.'): string
-    {
-        $this->ringkasan = $alasan;
-        $this->perhatian = true;
-
-        return $this->hasil(['ditolak_server' => $alasan, 'saran' => $saran]);
-    }
-
-    /** Jawaban di run sebelumnya ikut dihitung jika draf ini lanjutan percakapan yang sama. */
-    private function sudahDitanyaSoalPecah(): bool
-    {
-        $percakapan = $this->run->conversation_id;
-
-        return AgentRun::whereKey($this->run->id)
-            ->when($percakapan, fn ($q) => $q->orWhere(fn ($q) => $q->where('conversation_id', $percakapan)->where('user_id', $this->run->user_id)))
-            ->get(['id', 'riwayat'])
-            ->flatMap(fn (AgentRun $run) => $run->riwayat ?? [])
-            ->contains(fn (array $r) => in_array('pecah_penjual', $r['topik'] ?? [], true));
     }
 }

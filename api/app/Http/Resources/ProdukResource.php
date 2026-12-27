@@ -24,6 +24,7 @@ class ProdukResource extends JsonResource
             'tersedia' => $this->bisaDibeli(),
             'panen' => $this->labelPanen(),
             'layak_sampai' => $this->layak_sampai->translatedFormat('l j M'),
+            'sisa_hari' => (int) today()->diffInDays($this->layak_sampai),
             // Mengikuti alamat yang dipakai HP, jadi tidak bergantung pada APP_URL.
             'foto' => $this->foto ? url($this->foto) : null,
             'catatan' => $this->catatan,

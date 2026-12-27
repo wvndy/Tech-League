@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../inti/format.dart';
-import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import 'model.dart';
 
@@ -31,20 +30,12 @@ class LabelStatus extends StatelessWidget {
   final Pesanan pesanan;
 
   @override
-  Widget build(BuildContext context) {
-    final w = context.w;
-    final (latar, tinta) = switch (pesanan.status) {
-      StatusPesanan.menungguPembayaran => (w.kuningLembut, w.kuningTinta),
-      StatusPesanan.selesai || StatusPesanan.dibatalkan => (w.isian, w.tinta2),
-      _ => (w.utamaLembut, w.utamaTinta),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-      decoration: BoxDecoration(color: latar, borderRadius: BorderRadius.circular(11)),
-      child: Text(
-        pesanan.label,
-        style: Teks.foot.copyWith(color: tinta, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Label(
+    pesanan.label,
+    gaya: switch (pesanan.status) {
+      StatusPesanan.menungguPembayaran => GayaLabel.kuning,
+      StatusPesanan.selesai || StatusPesanan.dibatalkan => GayaLabel.redup,
+      _ => GayaLabel.utama,
+    },
+  );
 }

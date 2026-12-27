@@ -9,24 +9,13 @@ use App\Ai\Tools\HargaAcuanBapanas;
 use App\Ai\Tools\RiwayatPenjual;
 use App\Ai\Tools\TanyaPengguna;
 use App\Ai\Tools\UsulkanPesanan;
-use App\Models\AgentRun;
 use App\Support\RencanaPesanan;
 use Laravel\Ai\Attributes\RepairToolCalls;
-use Laravel\Ai\Concerns\RemembersConversations;
-use Laravel\Ai\Contracts\Agent;
-use Laravel\Ai\Contracts\Conversational;
-use Laravel\Ai\Contracts\HasMiddleware;
-use Laravel\Ai\Contracts\HasTools;
-use Laravel\Ai\Promptable;
 
 /** Agen belanja. Model yang memilih tool, server yang memeriksa hasilnya. */
 #[RepairToolCalls]
-class AgenBelanja implements Agent, Conversational, HasMiddleware, HasTools
+class AgenBelanja extends AgenJala
 {
-    use Promptable, RemembersConversations;
-
-    public function __construct(public AgentRun $run) {}
-
     public function instructions(): string
     {
         $hari = collect(range(1, 8))->map(fn ($n) => today()->addDays($n)->translatedFormat('l').'='.today()->addDays($n)->toDateString())->implode(', ');
@@ -56,9 +45,9 @@ class AgenBelanja implements Agent, Conversational, HasMiddleware, HasTools
         TEKS;
     }
 
-    public function tools(): iterable
+    protected function daftarTool(): array
     {
-        return array_map(fn (string $tool) => new $tool($this->run), [
+        return [
             CariProduk::class,
             CekStok::class,
             CekMasaLayak::class,
@@ -66,27 +55,6 @@ class AgenBelanja implements Agent, Conversational, HasMiddleware, HasTools
             RiwayatPenjual::class,
             TanyaPengguna::class,
             UsulkanPesanan::class,
-        ]);
-    }
-
-    public function middleware(): array
-    {
-        return [new JagaBatas($this->run)];
-    }
-
-    /** Satu lebih banyak dari batas, supaya tool dari panggilan terakhir tetap dijalankan. JagaBatas yang menghentikan. */
-    public function maxSteps(): int
-    {
-        return config('ai.batas.panggilan') + 1;
-    }
-
-    /** Nomor HP dan email yang ikut terketik tidak dikirim ke Gemini. */
-    public static function samarkan(string $teks): string
-    {
-        return preg_replace(
-            ['/[^\s@]+@[^\s@]+\.[^\s@]+/u', '/(?<!\d)(?:\+?62|0)[\s-]?8(?:[\s-]?\d){7,11}(?!\d)/'],
-            ['[email]', '[nomor HP]'],
-            $teks,
-        );
+        ];
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources;
 
+use App\Ai\Tools\UsulkanJawaban;
+use App\Ai\Tools\UsulkanPesanan;
 use App\Enums\Kurir;
 use App\Enums\StatusApproval;
 use App\Models\AgentRun;
@@ -26,6 +28,8 @@ class AgentRunResource extends JsonResource
         'harga_acuan_bapanas' => 'Membandingkan harga',
         'riwayat_penjual' => 'Memeriksa riwayat penjual',
         'usulkan_pesanan' => 'Menyusun draf',
+        'baca_penawaran' => 'Membaca penawaran',
+        'usulkan_jawaban' => 'Menyusun rekomendasi',
     ];
 
     public function toArray(Request $request): array
@@ -51,7 +55,9 @@ class AgentRunResource extends JsonResource
             ]),
             'pertanyaan' => collect($this->pertanyaan['daftar'] ?? [])->map(fn ($t) => ['teks' => $t['teks'], 'pilihan' => $t['pilihan']]),
             'alasan_gagal' => $this->alasan_gagal,
-            'draf' => $draf ? $this->draf($draf) : null,
+            'produk_id' => $this->produk_id,
+            'draf' => $draf?->aksi === UsulkanPesanan::AKSI ? $this->draf($draf) : null,
+            'jawaban' => $draf?->aksi === UsulkanJawaban::AKSI ? ['id' => $draf->id, ...$draf->payload] : null,
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Produk extends Model
@@ -30,6 +31,11 @@ class Produk extends Model
     public function penjual(): BelongsTo
     {
         return $this->belongsTo(Penjual::class);
+    }
+
+    public function penawaran(): HasMany
+    {
+        return $this->hasMany(Penawaran::class);
     }
 
     /** Hanya produk aktif, berstok, dan masih layak hari ini. */

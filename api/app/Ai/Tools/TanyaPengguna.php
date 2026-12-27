@@ -2,7 +2,7 @@
 
 namespace App\Ai\Tools;
 
-use App\Ai\AgenBelanja;
+use App\Ai\AgenJala;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Concerns\InteractsWithApprovals;
 use Laravel\Ai\Contracts\Approvable;
@@ -16,11 +16,11 @@ class TanyaPengguna extends ToolJala implements Approvable
 {
     use InteractsWithApprovals;
 
-    public const TOPIK = ['pecah_penjual', 'waktu', 'jumlah', 'lainnya'];
+    public const TOPIK = ['pecah_penjual', 'prioritas', 'waktu', 'jumlah', 'lainnya'];
 
     public function description(): string
     {
-        return 'Tanya pengguna jika informasi kurang atau perlu keputusannya. Wajib sebelum satu jenis barang dipecah ke lebih dari satu penjual.';
+        return 'Tanya pengguna jika informasi kurang atau perlu keputusannya. Wajib sebelum satu jenis barang dipecah ke lebih dari satu penjual, dan sebelum memilih pembeli saat stok kurang.';
     }
 
     public function schema(JsonSchema $schema): array
@@ -38,6 +38,6 @@ class TanyaPengguna extends ToolJala implements Approvable
         $jawaban = collect($this->run->riwayat)->last()['jawaban'] ?? '';
         $this->ringkasan = 'Dijawab pengguna';
 
-        return $this->hasil(['jawaban_pengguna' => AgenBelanja::samarkan($jawaban)]);
+        return $this->hasil(['jawaban_pengguna' => AgenJala::samarkan($jawaban)]);
     }
 }

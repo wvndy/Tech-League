@@ -17,6 +17,11 @@ void main() {
     server.rute['/keluar'] = (_) => (200, {'message': 'ok'});
   });
 
+  Future<void> bukaProfil(WidgetTester t) async {
+    await bukaAplikasi(t, server, simpan);
+    await ketuk(t, 'Profil');
+  }
+
   test('inisial avatar', () {
     expect(
       [
@@ -26,21 +31,21 @@ void main() {
     );
   });
 
-  testWidgets('sesi tersimpan langsung membuka profil', (t) async {
-    await bukaAplikasi(t, server, simpan);
+  testWidgets('sesi tersimpan langsung membuka tab penjual', (t) async {
+    await bukaProfil(t);
     expect(find.text('Warung Apip'), findsOneWidget);
   });
 
   testWidgets('token kedaluwarsa mengembalikan ke splash', (t) async {
     server.rute['/saya'] = (_) => (401, {'message': 'Unauthenticated.'});
-    await bukaAplikasi(t, server, simpan);
+    await bukaProfil(t);
     expect(find.text('Mulai'), findsOneWidget);
     expect(simpan.isi, isEmpty);
   });
 
   testWidgets('gagal memuat bisa dicoba lagi, dan tetap bisa keluar', (t) async {
     server.mati = true;
-    await bukaAplikasi(t, server, simpan);
+    await bukaProfil(t);
     expect(find.text('Belum bisa dimuat'), findsOneWidget);
     expect(find.text('Keluar'), findsOneWidget);
     server.mati = false;
@@ -49,7 +54,7 @@ void main() {
   });
 
   testWidgets('keluar meminta konfirmasi, lalu menghapus sesi', (t) async {
-    await bukaAplikasi(t, server, simpan);
+    await bukaProfil(t);
     await ketuk(t, 'Keluar');
     expect(simpan.isi, isNotEmpty);
     await ketuk(t, 'Keluar');
@@ -59,14 +64,14 @@ void main() {
   });
 
   testWidgets('ganti peran membuka pilih peran', (t) async {
-    await bukaAplikasi(t, server, simpan);
+    await bukaProfil(t);
     await ketuk(t, 'Ganti peran');
     await ketuk(t, 'Lanjut');
     expect(find.text('Kamu masuk sebagai apa?'), findsOneWidget);
   });
 
   testWidgets('mode gelap dan kurangi transparansi berfungsi dan tersimpan', (t) async {
-    await bukaAplikasi(t, server, simpan);
+    await bukaProfil(t);
     expect(find.byType(BackdropFilter), findsWidgets);
     await ketuk(t, 'Pengaturan');
     await ketuk(t, 'Gelap');
@@ -75,7 +80,7 @@ void main() {
     expect(simpan.isi['gelap'], '1');
     expect(simpan.isi['solid'], '1');
 
-    await bukaAplikasi(t, server, simpan);
+    await bukaProfil(t);
     expect(Theme.of(t.element(find.text('Warung Apip'))).scaffoldBackgroundColor, WarnaJala.gelap.latar);
   });
 
@@ -83,7 +88,7 @@ void main() {
     for (final peran in Peran.values) {
       expect(tabUntuk(peran), isNotEmpty);
       simpan = PenyimpananUji({'token': 'x', 'peran': peran.name});
-      await bukaAplikasi(t, server, simpan);
+      await bukaProfil(t);
       for (final tab in tabUntuk(peran)) {
         await ketuk(t, tab.label);
         expect(find.textContaining('Page Not Found'), findsNothing);

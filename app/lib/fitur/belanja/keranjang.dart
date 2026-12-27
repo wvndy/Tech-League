@@ -8,6 +8,7 @@ import '../../komponen/daftar.dart';
 import '../../komponen/garis_acuan.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
+import '../../komponen/lembar.dart';
 import '../../komponen/pengatur_jumlah.dart';
 import '../../komponen/tombol.dart';
 import 'data.dart';
@@ -82,7 +83,25 @@ class _Barang extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final w = context.w;
     final p = item.produk;
+    final sepakat = item.hargaSepakat;
+    final harga = sepakat ?? p.harga;
     void ubah(double j) => ubahKeranjang(context, ref, p, j);
+    void hapusSepakat() => bukaLembar<void>(
+      context,
+      judul: 'Hapus harga sepakat?',
+      isi: (lembar) => [
+        Text('Kesepakatan ${angka(jumlah)} ${p.satuan} dengan ${p.penjual.nama} ikut batal. Setelah itu harga normal yang berlaku.', style: Teks.sub),
+        const SizedBox(height: 18),
+        Tombol(
+          'Hapus dari keranjang',
+          gaya: GayaTombol.bahaya,
+          onTap: () {
+            Navigator.pop(lembar);
+            ubah(0);
+          },
+        ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
@@ -95,18 +114,32 @@ class _Barang extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(p.nama, style: Teks.hl),
-                Text('${rupiah(p.harga)}/${p.satuan}', style: Teks.sub.copyWith(color: w.tinta2)),
+                Text(
+                  '${sepakat == null ? '' : 'Harga sepakat '}${rupiah(harga)}/${p.satuan}',
+                  style: Teks.sub.copyWith(color: sepakat == null ? w.tinta2 : w.hijau),
+                ),
                 if (p.acuan != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 5, bottom: 3),
-                    child: GarisAcuan(harga: p.harga, acuan: p.acuan!.harga),
+                    child: GarisAcuan(harga: harga, acuan: p.acuan!.harga),
                   ),
                 if (item.masalah != null) Text(item.masalah!, style: Teks.foot.copyWith(color: w.merah)),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    if (p.tersedia)
+                    if (sepakat != null)
+                      Expanded(
+                        child: Wrap(
+                          spacing: 14,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text('${angka(jumlah)} ${p.satuan}', style: Teks.sub),
+                            Tautan('Hapus', onTap: hapusSepakat),
+                          ],
+                        ),
+                      )
+                    else if (p.tersedia)
                       PengaturJumlah(
                         nama: p.nama,
                         teks: '${angka(jumlah)} ${p.satuan}',

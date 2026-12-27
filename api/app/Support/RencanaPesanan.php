@@ -22,9 +22,10 @@ class RencanaPesanan
     /**
      * @param  list<array{produk_id: int, jumlah: float}>  $item
      * @param  ?Kurir  $kurir  kosong berarti server yang memilih
+     * @param  array<int, int>  $hargaSepakat  harga dari penawaran yang disetujui penjual, per id produk
      * @param  bool  $kunci  kunci baris produk, hanya di dalam transaksi
      */
-    public static function susun(array $item, string $tanggal, string $slot, ?Kurir $kurir = null, bool $kunci = false): array
+    public static function susun(array $item, string $tanggal, string $slot, ?Kurir $kurir = null, bool $kunci = false, array $hargaSepakat = []): array
     {
         $kirim = CarbonImmutable::parse($tanggal)->startOfDay();
         if ($kirim->lte(today()) || $kirim->gt(today()->addDays(self::MAKS_HARI))) {
@@ -62,6 +63,7 @@ class RencanaPesanan
 
                 continue;
             }
+            $harga = $hargaSepakat[$p->id] ?? $p->harga;
             $baris[] = [
                 'produk_id' => $p->id,
                 'penjual_id' => $p->penjual_id,
@@ -69,9 +71,9 @@ class RencanaPesanan
                 'nama' => $p->nama,
                 'satuan' => $p->satuan,
                 'jumlah' => $n,
-                'harga' => $p->harga,
+                'harga' => $harga,
                 'harga_acuan' => $p->hargaAcuan() ?? $p->harga,
-                'subtotal' => (int) round($p->harga * $n),
+                'subtotal' => (int) round($harga * $n),
             ];
         }
         if ($masalah || ! $baris) {

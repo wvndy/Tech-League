@@ -33,6 +33,11 @@ class AgentRun extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function produk(): BelongsTo
+    {
+        return $this->belongsTo(Produk::class);
+    }
+
     public function langkah(): HasMany
     {
         return $this->hasMany(AgentStep::class, 'agent_run_id');

@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Ai\AgenBelanja;
+use App\Ai\AgenJala;
 use App\Ai\Tools\TanyaPengguna;
 use App\Enums\StatusRun;
 use App\Exceptions\AgenGagal;
@@ -57,13 +57,13 @@ class JalankanAgen implements ShouldQueue
         }
 
         $run = $this->run;
-        $agen = (new AgenBelanja($run))->continueOrStart($run->conversation_id, $run->user);
+        $agen = AgenJala::untuk($run)->continueOrStart($run->conversation_id, $run->user);
         $terakhir = collect($run->riwayat)->last();
 
         return $agen->prompt(match (true) {
             // Pertanyaan lewat tool: tool-nya dijalankan sekarang dan mengembalikan jawaban pengguna.
             $terakhir && $terakhir['lewat_tool'] => Decision::approveAll(),
-            default => AgenBelanja::samarkan($terakhir['jawaban'] ?? $run->masukan),
+            default => AgenJala::samarkan($terakhir['jawaban'] ?? $run->masukan),
         }, provider: 'gemini', model: config('ai.model.agen'));
     }
 

@@ -2,7 +2,7 @@
 
 namespace App\Listeners;
 
-use App\Ai\AgenBelanja;
+use App\Ai\AgenJala;
 use App\Ai\Tools\ToolJala;
 use App\Enums\StatusLangkah;
 use App\Models\AgentStep;
@@ -15,7 +15,7 @@ class CatatLangkah
 {
     public function mulai(InvokingTool $e): void
     {
-        if (! $e->agent instanceof AgenBelanja || ! $e->tool instanceof ToolJala) {
+        if (! $e->agent instanceof AgenJala || ! $e->tool instanceof ToolJala) {
             return;
         }
         $e->tool->ringkasan = null;

@@ -18,6 +18,7 @@ class Produk {
       tersedia = j['tersedia'] as bool,
       panen = j['panen'] as String,
       layakSampai = j['layak_sampai'] as String,
+      sisaHari = j['sisa_hari'] as int,
       foto = j['foto'] as String?,
       catatan = j['catatan'] as String?,
       rating = (j['rating'] as num?)?.toDouble(),
@@ -33,7 +34,7 @@ class Produk {
       },
       penjual = _penjual(j['penjual'] as Map<String, dynamic>);
 
-  final int id, harga, jumlahUlasan;
+  final int id, harga, jumlahUlasan, sisaHari;
   final String nama, kategori, satuan, panen, layakSampai;
   final double stok;
   final bool tersedia;
@@ -41,6 +42,12 @@ class Produk {
   final double? rating;
   final Acuan? acuan;
   final PenjualRingkas penjual;
+
+  String get labelLayak => switch (sisaHari) {
+    < 0 => 'Lewat masa layak',
+    0 => 'Layak hari ini',
+    _ => 'Layak $sisaHari hari lagi',
+  };
 }
 
 PenjualRingkas _penjual(Map<String, dynamic> j) => (id: j['id'] as int, nama: j['nama'] as String, peran: _peran(j['peran']), lokasi: j['lokasi'] as String);
@@ -61,7 +68,8 @@ class ProfilPenjual {
 
 List<Produk> daftarProduk(Object? json) => [for (final p in json! as List) Produk.dariJson(p as Map<String, dynamic>)];
 
-typedef ItemKeranjang = ({Produk produk, double jumlah, int subtotal, String? masalah});
+/// [hargaSepakat] terisi jika penjual menyetujui penawaranmu.
+typedef ItemKeranjang = ({Produk produk, double jumlah, int? hargaSepakat, int subtotal, String? masalah});
 
 class Keranjang {
   const Keranjang(this.item, this.subtotal, this.hemat, [this.tujuan = const {}]);
@@ -72,6 +80,7 @@ class Keranjang {
           (
             produk: Produk.dariJson(i['produk'] as Map<String, dynamic>),
             jumlah: (i['jumlah'] as num).toDouble(),
+            hargaSepakat: i['harga_sepakat'] as int?,
             subtotal: i['subtotal'] as int,
             masalah: i['masalah'] as String?,
           ),

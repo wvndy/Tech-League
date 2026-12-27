@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\StatusPengiriman;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,6 +20,12 @@ class Pengiriman extends Model
             'dikirim_pada' => 'datetime',
             'tiba_pada' => 'datetime',
         ];
+    }
+
+    /** Bagian milik toko pengguna ini, dari pesanan yang sudah dibayar. */
+    public function scopeUntukToko(Builder $query, User $user): void
+    {
+        $query->whereRelation('penjual', 'user_id', $user->id)->whereHas('pesanan', fn ($q) => $q->whereNotNull('dibayar_pada'));
     }
 
     public function pesanan(): BelongsTo

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../inti/api.dart';
 import '../../inti/sesi.dart';
 import '../belanja/data.dart';
+import '../penjual/data.dart';
 import 'model.dart';
 
 /// [galat] adalah masalah koneksi atau penolakan server, bukan alasan gagal dari agen.
@@ -34,6 +35,20 @@ class PengaturAgen extends Notifier<KeadaanAgen> {
 
   Future<bool> jawab(String jawaban) => _kirim('/agent/runs/${state.run!.id}/jawab', {'jawaban': jawaban});
 
+  /// Agen penawaran menilai semua penawaran yang menunggu untuk satu produk.
+  Future<bool> nilai(int produkId) => _kirim('/penjual/penawaran/nilai', {'produk_id': produkId});
+
+  Future<bool> ubahJawaban(Rekomendasi r, int penawaranId, String keputusan, int? hargaBalik) =>
+      _kirim('/penjual/approvals/${r.id}/jawaban', {'penawaran_id': penawaranId, 'keputusan': keputusan, 'harga_balik': hargaBalik}, true);
+
+  Future<bool> setujuiJawaban(Rekomendasi r) async {
+    final berhasil = await _kirim('/approvals/${r.id}/setujui', {'total': r.hasil});
+    ref
+      ..invalidate(tawaranMasukProvider)
+      ..invalidate(tokoProvider);
+    return berhasil;
+  }
+
   /// Total yang sedang dilihat ikut dikirim, supaya server menolak jika drafnya sudah berubah.
   Future<bool> setujui(Draf draf) async {
     final berhasil = await _kirim('/approvals/${draf.id}/setujui', {'total': draf.total});
@@ -47,15 +62,16 @@ class PengaturAgen extends Notifier<KeadaanAgen> {
     return berhasil;
   }
 
-  Future<bool> tolak(Draf draf) => _kirim('/approvals/${draf.id}/tolak');
+  Future<bool> tolak(String id) => _kirim('/approvals/$id/tolak');
 
-  Future<bool> _kirim(String jalur, [Map<String, dynamic>? isi]) async {
+  Future<bool> _kirim(String jalur, [Map<String, dynamic>? isi, bool ubah = false]) async {
     if (state.mengirim) return false;
     _jeda?.cancel();
     final sesi = ref.read(sesiProvider);
     state = (run: state.run, mengirim: true, galat: null);
     try {
-      final jawab = await ref.read(apiProvider).kirim(jalur, isi);
+      final api = ref.read(apiProvider);
+      final jawab = await (ubah ? api.taruh(jalur, isi!) : api.kirim(jalur, isi));
       if (!ref.mounted || ref.read(sesiProvider) != sesi) return false;
       _terima(jawab);
       return true;

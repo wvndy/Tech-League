@@ -5,6 +5,7 @@ namespace App\Ai\Tools;
 use App\Models\AgentRun;
 use App\Models\Produk;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Tool;
@@ -34,9 +35,9 @@ abstract class ToolJala implements Tool
     }
 
     /** Teks buatan penjual dipendekkan dan dibuat satu baris sebelum dikirim ke model. */
-    protected function teks(string $teks): string
+    protected function teks(string $teks, int $maks = 60): string
     {
-        return Str::limit(Str::squish($teks), 60);
+        return Str::limit(Str::squish($teks), $maks);
     }
 
     protected function skemaProduk(JsonSchema $schema): array
@@ -52,7 +53,34 @@ abstract class ToolJala implements Tool
             'produk_id.*' => ['integer'],
         ])['produk_id'];
 
-        return Produk::whereKey($id)->with(['acuan', 'penjual'])->orderBy('id')->get();
+        return $this->cari($id)->with(['acuan', 'penjual'])->orderBy('id')->get();
+    }
+
+    /** Agen penawaran hanya bisa membaca produk yang sedang dinilai. */
+    protected function cari(array $id): Builder
+    {
+        return Produk::whereKey($id)->when($this->run->produk_id, fn ($q, $boleh) => $q->whereKey($boleh));
+    }
+
+    /** Server menolak usulan. Alasannya tampil ke pengguna dan dikirim ke model supaya diperbaiki. */
+    protected function tolak(string $alasan, string $saran = 'Perbaiki susunannya atau tanya pengguna.'): string
+    {
+        $this->ringkasan = $alasan;
+        $this->perhatian = true;
+
+        return $this->hasil(['ditolak_server' => $alasan, 'saran' => $saran]);
+    }
+
+    /** Jawaban di run sebelumnya ikut dihitung jika run ini lanjutan percakapan yang sama. */
+    protected function sudahDitanya(string $topik): bool
+    {
+        $percakapan = $this->run->conversation_id;
+
+        return AgentRun::whereKey($this->run->id)
+            ->when($percakapan, fn ($q) => $q->orWhere(fn ($q) => $q->where('conversation_id', $percakapan)->where('user_id', $this->run->user_id)))
+            ->get(['id', 'riwayat'])
+            ->flatMap(fn (AgentRun $run) => $run->riwayat ?? [])
+            ->contains(fn (array $r) => in_array($topik, $r['topik'] ?? [], true));
     }
 
     protected function tidakAda(): string

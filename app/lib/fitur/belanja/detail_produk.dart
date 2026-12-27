@@ -9,6 +9,7 @@ import '../../komponen/garis_acuan.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/pengatur_jumlah.dart';
 import '../../komponen/tombol.dart';
+import '../tawar/tawar.dart';
 import 'data.dart';
 import 'model.dart';
 import 'produk_ui.dart';
@@ -92,6 +93,8 @@ class _LayarDetailProdukState extends ConsumerState<LayarDetailProduk> {
               keterangan: '${p.penjual.peran}, ${p.penjual.lokasi}',
               onTap: () => context.push('/penjual/${p.penjual.id}'),
             ),
+            if (p.tersedia && p.stok >= minTawar)
+              Baris(ikon: 'tag', judul: 'Ajukan penawaran', keterangan: 'Untuk pembelian $minTawar ${p.satuan} ke atas', onTap: () => bukaTawaran(context, p)),
           ],
         ),
       ],

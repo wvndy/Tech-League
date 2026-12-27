@@ -61,6 +61,8 @@ class PesananController extends Controller
             abort_if($rencana['total'] !== $dilihat, 409, 'Harga atau isi keranjang berubah. Periksa lagi totalnya.');
 
             $pesanan = Pesanan::buat($user, $rencana);
+            // Harga sepakat hanya berlaku untuk satu pesanan.
+            KeranjangItem::where('user_id', $user->id)->with('penawaran')->get()->each(fn (KeranjangItem $i) => $i->kesepakatan()?->update(['pesanan_id' => $pesanan->id]));
             KeranjangItem::where('user_id', $user->id)->whereIn('produk_id', array_column($rencana['item'], 'produk_id'))->delete();
             AuditLog::catat($user, 'pesanan.dibuat', "Pesanan {$pesanan->kode} dari keranjang", $pesanan, ['total' => $pesanan->total]);
 
@@ -126,16 +128,18 @@ class PesananController extends Controller
             if ($pesanan->status->value !== $dari) {
                 return;
             }
-            $kiriman = $pesanan->pengiriman()->get();
             $baru = match ($pesanan->status) {
                 StatusPesanan::Dibayar => StatusPesanan::Diproses,
                 StatusPesanan::Diproses => StatusPesanan::Dikirim,
                 StatusPesanan::Dikirim => StatusPesanan::Tiba,
                 default => abort(409, 'Pesanan ini tidak sedang diantar.'),
             };
-            foreach ($kiriman as $k) {
+            foreach ($pesanan->pengiriman()->get() as $k) {
                 match ($baru) {
-                    StatusPesanan::Dikirim => $k->update(['status' => StatusPengiriman::Dikirim, 'dikirim_pada' => now(), 'resi' => $k->resi ?? 'SIM-'.Str::upper(Str::random(8))]),
+                    // Penjual yang sudah mengisi resi sendiri tidak ditimpa.
+                    StatusPesanan::Dikirim => $k->status === StatusPengiriman::Menunggu
+                        ? $k->update(['status' => StatusPengiriman::Dikirim, 'dikirim_pada' => now(), 'resi' => 'SIM-'.Str::upper(Str::random(8))])
+                        : null,
                     StatusPesanan::Tiba => $k->update(['status' => StatusPengiriman::Tiba, 'tiba_pada' => now()]),
                     default => null,
                 };
@@ -175,8 +179,11 @@ class PesananController extends Controller
         Gate::authorize('update', $pesanan);
 
         $masuk = 0;
+        $sepakat = KeranjangItem::where('user_id', $request->user()->id)->with('penawaran')->get()->filter->kesepakatan()->pluck('produk_id');
         foreach ($pesanan->item()->with('produk')->get() as $item) {
-            if ($item->produk->bisaDibeli()) {
+            if ($sepakat->contains($item->produk_id)) {
+                $masuk++; // Sudah ada di keranjang dengan harga sepakat.
+            } elseif ($item->produk->bisaDibeli()) {
                 KeranjangItem::updateOrCreate(
                     ['user_id' => $request->user()->id, 'produk_id' => $item->produk_id],
                     ['jumlah' => min($item->jumlah, $item->produk->stok)],
@@ -216,16 +223,17 @@ class PesananController extends Controller
 
     private function rencana(User $user, array $pilih, bool $kunci = false): array
     {
-        $item = KeranjangItem::where('user_id', $user->id)->orderBy('id')->get(['produk_id', 'jumlah'])->map->only(['produk_id', 'jumlah'])->all();
-        abort_if($item === [], 422, 'Keranjang masih kosong.');
+        $item = KeranjangItem::where('user_id', $user->id)->with('penawaran')->orderBy('id')->get();
+        abort_if($item->isEmpty(), 422, 'Keranjang masih kosong.');
 
         try {
             return RencanaPesanan::susun(
-                $item,
+                $item->map->only(['produk_id', 'jumlah'])->all(),
                 $pilih['tanggal'] ?? today()->addDay()->toDateString(),
                 $pilih['slot'] ?? 'pagi',
                 isset($pilih['kurir']) ? Kurir::from($pilih['kurir']) : null,
                 $kunci,
+                $item->mapWithKeys(fn (KeranjangItem $i) => [$i->produk_id => $i->kesepakatan()?->hargaSepakat()])->filter()->all(),
             );
         } catch (RencanaDitolak $e) {
             abort(422, $e->getMessage());

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\StatusPenawaran;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProdukResource;
 use App\Models\KeranjangItem;
@@ -25,9 +26,17 @@ class KeranjangController extends Controller
         $kunci = ['user_id' => $request->user()->id, 'produk_id' => $produk->id];
 
         if ($jumlah <= 0) {
-            KeranjangItem::where($kunci)->delete();
+            // Membuang barang harga sepakat berarti membatalkannya, supaya stok penjual tidak tertahan.
+            $lama = KeranjangItem::where($kunci)->with('penawaran')->first();
+            $lama?->kesepakatan()?->update(['status' => StatusPenawaran::Batal]);
+            $lama?->delete();
 
             return $this->isi($request->user());
+        }
+
+        $lama = KeranjangItem::where($kunci)->with('penawaran')->first();
+        if ($lama?->kesepakatan() && $lama->jumlah !== $jumlah) {
+            throw ValidationException::withMessages(['jumlah' => 'Jumlah harga sepakat tidak bisa diubah. Hapus dulu untuk memakai harga normal.']);
         }
 
         if ($masalah = $this->masalah($produk, $jumlah)) {
@@ -43,13 +52,19 @@ class KeranjangController extends Controller
     private function isi(User $user): JsonResponse
     {
         $relasi = array_map(fn ($r) => "produk.{$r}", ProdukResource::RELASI);
-        $baris = KeranjangItem::where('user_id', $user->id)->with($relasi)->orderBy('id')->get()->map(fn (KeranjangItem $item) => [
-            'produk' => new ProdukResource($item->produk),
-            'jumlah' => $item->jumlah,
-            'subtotal' => (int) round($item->produk->harga * $item->jumlah),
-            'hemat' => (int) round((($item->produk->hargaAcuan() ?? $item->produk->harga) - $item->produk->harga) * $item->jumlah),
-            'masalah' => $this->masalah($item->produk, $item->jumlah),
-        ]);
+        $baris = KeranjangItem::where('user_id', $user->id)->with([...$relasi, 'penawaran'])->orderBy('id')->get()->map(function (KeranjangItem $item) {
+            $sepakat = $item->kesepakatan()?->hargaSepakat();
+            $harga = $sepakat ?? $item->produk->harga;
+
+            return [
+                'produk' => new ProdukResource($item->produk),
+                'jumlah' => $item->jumlah,
+                'harga_sepakat' => $sepakat,
+                'subtotal' => (int) round($harga * $item->jumlah),
+                'hemat' => (int) round((($item->produk->hargaAcuan() ?? $harga) - $harga) * $item->jumlah),
+                'masalah' => $this->masalah($item->produk, $item->jumlah),
+            ];
+        });
 
         // Barang yang stoknya sudah tidak cukup tetap tampil, tetapi tidak ikut dijumlahkan.
         $bisaDibeli = $baris->whereNull('masalah');

@@ -107,35 +107,7 @@ class _LayarKatalogState extends ConsumerState<LayarKatalog> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final s in _saring.entries)
-                Tekan(
-                  terpilih: s.key == _pilih,
-                  onTap: () => setState(() => _pilih = s.key),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: s.key == _pilih ? w.navy : w.permukaan,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: s.key == _pilih ? w.navy : w.garis),
-                    ),
-                    child: Text(
-                      s.value,
-                      style: Teks.sub.copyWith(fontWeight: FontWeight.w600, color: s.key == _pilih ? w.diNavy : w.tinta),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        Keping(pilihan: _saring, terpilih: _pilih, onPilih: (v) => setState(() => _pilih = v)),
         Align(
           alignment: Alignment.centerLeft,
           child: Tekan(

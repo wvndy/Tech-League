@@ -11,7 +11,9 @@ use App\Jobs\JalankanAgen;
 use App\Models\AgentRun;
 use App\Models\Approval;
 use App\Models\AuditLog;
+use App\Models\Produk;
 use App\Models\User;
+use App\Support\JawabanPenawaran;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +43,31 @@ class AgentRunController extends Controller
                 'status' => StatusRun::Berjalan,
                 'conversation_id' => $lama?->conversation_id,
                 'model' => $lama?->model,
+            ]);
+        });
+        JalankanAgen::dispatch($run);
+
+        return $this->tampil($run)->response()->setStatusCode(201);
+    }
+
+    /** Penjual meminta agen menilai semua penawaran untuk satu produknya. */
+    public function nilai(Request $request): JsonResponse
+    {
+        $produk = Produk::findOrFail($request->validate(['produk_id' => ['required', 'integer']])['produk_id']);
+        Gate::authorize('update', $produk);
+        $user = $request->user();
+
+        $run = DB::transaction(function () use ($user, $produk) {
+            $this->jagaBatas($user);
+            abort_if(JawabanPenawaran::menunggu($produk)->isEmpty(), 409, 'Tidak ada penawaran yang menunggu jawaban.');
+            $user->agentRuns()->where('produk_id', $produk->id)->where('status', StatusRun::MenungguPersetujuan)->pluck('id')
+                ->each(fn (string $id) => $this->tutupDraf($user, $id));
+
+            return $user->agentRuns()->create([
+                'jenis' => JenisRun::Penawaran,
+                'produk_id' => $produk->id,
+                'masukan' => 'Nilai semua penawaran yang menunggu untuk produk ini.',
+                'status' => StatusRun::Berjalan,
             ]);
         });
         JalankanAgen::dispatch($run);
@@ -102,7 +129,7 @@ class AgentRunController extends Controller
         if ($harian) {
             $maks = config('ai.batas.run_harian');
             $hariIni = $user->agentRuns()->where('created_at', '>=', today())->count();
-            abort_if($hariIni >= $maks, 429, "Batas {$maks} permintaan agen hari ini sudah habis. Coba lagi besok, atau belanja lewat katalog.");
+            abort_if($hariIni >= $maks, 429, "Batas {$maks} permintaan agen hari ini sudah habis. Coba lagi besok, atau lanjutkan tanpa agen.");
         }
     }
 
@@ -120,7 +147,7 @@ class AgentRunController extends Controller
         Gate::authorize('update', $lama);
 
         $draf = Approval::where('agent_run_id', $lama->id)->lockForUpdate()->get();
-        abort_if($draf->contains('status', StatusApproval::Disetujui), 409, 'Draf ini sudah menjadi pesanan.');
+        abort_if($draf->contains('status', StatusApproval::Disetujui), 409, 'Draf ini sudah disetujui.');
         foreach ($draf->where('status', StatusApproval::Menunggu) as $d) {
             $d->update(['status' => StatusApproval::Ditolak, 'pemutus_id' => $user->id, 'diputus_pada' => now()]);
             AuditLog::catat($user, 'approval.ditolak', 'Draf diubah pengguna', $d);

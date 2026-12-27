@@ -28,14 +28,16 @@ class Grup extends StatelessWidget {
 }
 
 class Baris extends StatelessWidget {
-  const Baris({super.key, required this.judul, this.ikon, this.inisial, this.keterangan, this.kanan, this.onTap, this.panah = true});
+  const Baris({super.key, required this.judul, this.ikon, this.inisial, this.depan, this.keterangan, this.bawah, this.kanan, this.onTap, this.panah = true});
 
   final String judul;
 
   /// [inisial] diisi nama untuk menampilkan avatar dua huruf.
   final String? ikon, inisial, keterangan;
   final bool panah;
-  final Widget? kanan;
+
+  /// [depan] untuk foto di kiri, [bawah] untuk isi tambahan di bawah keterangan.
+  final Widget? depan, bawah, kanan;
   final VoidCallback? onTap;
 
   @override
@@ -49,12 +51,14 @@ class Baris extends StatelessWidget {
         children: [
           if (ikon != null) Ikon(ikon!, warna: w.utamaTinta),
           if (inisial != null) Avatar(inisial!),
+          ?depan,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(judul, style: Teks.hl),
                 if (keterangan != null) Text(keterangan!, style: Teks.sub.copyWith(color: w.tinta2)),
+                ?bawah,
               ],
             ),
           ),
@@ -375,4 +379,78 @@ class Rincian extends StatelessWidget {
       ],
     ),
   );
+}
+
+enum GayaLabel { utama, kuning, merah, redup }
+
+/// Label status kecil di kanan baris.
+class Label extends StatelessWidget {
+  const Label(this.teks, {super.key, this.gaya = GayaLabel.utama});
+
+  final String teks;
+  final GayaLabel gaya;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.w;
+    final (latar, tinta) = switch (gaya) {
+      GayaLabel.utama => (w.utamaLembut, w.utamaTinta),
+      GayaLabel.kuning => (w.kuningLembut, w.kuningTinta),
+      GayaLabel.merah => (w.merahLembut, w.merah),
+      GayaLabel.redup => (w.isian, w.tinta2),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+      decoration: BoxDecoration(color: latar, borderRadius: BorderRadius.circular(11)),
+      child: Text(
+        teks,
+        style: Teks.foot.copyWith(color: tinta, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// Pilihan berbentuk keping yang bisa digeser ke samping.
+class Keping<T> extends StatelessWidget {
+  const Keping({super.key, required this.pilihan, required this.terpilih, required this.onPilih});
+
+  final Map<T, String> pilihan;
+  final T terpilih;
+  final ValueChanged<T> onPilih;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.w;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(
+          spacing: 8,
+          children: [
+            for (final s in pilihan.entries)
+              Tekan(
+                terpilih: s.key == terpilih,
+                onTap: () => onPilih(s.key),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: s.key == terpilih ? w.navy : w.permukaan,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: s.key == terpilih ? w.navy : w.garis),
+                  ),
+                  child: Text(
+                    s.value,
+                    style: Teks.sub.copyWith(fontWeight: FontWeight.w600, color: s.key == terpilih ? w.diNavy : w.tinta),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

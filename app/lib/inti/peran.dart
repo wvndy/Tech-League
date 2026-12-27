@@ -10,6 +10,8 @@ enum Peran {
 
   final String label, keterangan, ikon, hpDemo;
 
+  bool get penjual => this == petani || this == nelayan || this == koperasi;
+
   /// Akun demo dibuat oleh seeder backend dan memang untuk umum.
   String get emailDemo => '$name@jala.test';
   static const sandiDemo = 'contoh1234';
@@ -24,6 +26,11 @@ List<TabJala> tabUntuk(Peran peran) => [
     (ikon: 'grid', label: 'Katalog', rute: '/katalog'),
     (ikon: 'spark', label: 'AI', rute: '/ai'),
     (ikon: 'clock', label: 'Pesanan', rute: '/pesanan'),
+  ],
+  if (peran.penjual) ...const [
+    (ikon: 'home', label: 'Beranda', rute: '/toko'),
+    (ikon: 'leaf', label: 'Produk', rute: '/toko/produk'),
+    (ikon: 'box', label: 'Pesanan', rute: '/toko/pesanan'),
   ],
   const (ikon: 'user', label: 'Profil', rute: '/profil'),
 ];

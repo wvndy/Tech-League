@@ -6,7 +6,11 @@ use App\Http\Controllers\Api\AlamatController;
 use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\PenawaranController;
+use App\Http\Controllers\Api\PenawaranPenjualController;
+use App\Http\Controllers\Api\PengirimanController;
 use App\Http\Controllers\Api\PesananController;
+use App\Http\Controllers\Api\TokoController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/masuk', [AkunController::class, 'masuk'])->middleware('throttle:60,1');
@@ -25,7 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('peran:pembeli')->group(function () {
         Route::get('/produk', [KatalogController::class, 'index']);
         Route::get('/produk/{produk}', [KatalogController::class, 'show']);
-        Route::get('/penjual/{penjual}', [KatalogController::class, 'penjual']);
+        Route::get('/penjual/{penjual}', [KatalogController::class, 'penjual'])->whereNumber('penjual');
 
         Route::get('/keranjang', [KeranjangController::class, 'index']);
         Route::put('/keranjang/{produk}', [KeranjangController::class, 'atur']);
@@ -35,8 +39,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/alamat/{alamat}/utama', [AlamatController::class, 'jadikanUtama']);
 
         Route::post('/agent/runs', [AgentRunController::class, 'store']);
-        Route::get('/agent/runs/{run}', [AgentRunController::class, 'show']);
-        Route::post('/agent/runs/{run}/jawab', [AgentRunController::class, 'jawab']);
 
         Route::get('/checkout', [PesananController::class, 'checkout']);
         Route::get('/pesanan', [PesananController::class, 'index']);
@@ -47,6 +49,32 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/pesanan/{pesanan}/terima', [PesananController::class, 'terima']);
         Route::post('/pesanan/{pesanan}/beli-lagi', [PesananController::class, 'beliLagi']);
 
+        Route::get('/penawaran', [PenawaranController::class, 'index']);
+        Route::post('/penawaran', [PenawaranController::class, 'store']);
+        Route::post('/penawaran/{penawaran}/batal', [PenawaranController::class, 'batal']);
+        Route::post('/penawaran/{penawaran}/terima', [PenawaranController::class, 'terima']);
+        Route::post('/penawaran/{penawaran}/tolak', [PenawaranController::class, 'tolak']);
+    });
+
+    Route::middleware('peran:petani,nelayan,koperasi')->prefix('penjual')->group(function () {
+        Route::get('/beranda', [TokoController::class, 'beranda']);
+        Route::get('/produk', [TokoController::class, 'produk']);
+        Route::put('/produk/{produk}/stok', [TokoController::class, 'stok']);
+
+        Route::get('/pengiriman', [PengirimanController::class, 'index']);
+        Route::get('/pengiriman/{pengiriman}', [PengirimanController::class, 'show']);
+        Route::post('/pengiriman/{pengiriman}/kirim', [PengirimanController::class, 'kirim']);
+
+        Route::get('/penawaran', [PenawaranPenjualController::class, 'index']);
+        Route::post('/penawaran/nilai', [AgentRunController::class, 'nilai']);
+        Route::post('/penawaran/{penawaran}/jawab', [PenawaranPenjualController::class, 'jawab']);
+        Route::put('/approvals/{approval}/jawaban', [ApprovalController::class, 'ubahJawaban']);
+    });
+
+    // Pemilik run dan draf diperiksa Policy, apa pun perannya.
+    Route::middleware('peran:pembeli,petani,nelayan,koperasi')->group(function () {
+        Route::get('/agent/runs/{run}', [AgentRunController::class, 'show']);
+        Route::post('/agent/runs/{run}/jawab', [AgentRunController::class, 'jawab']);
         Route::post('/approvals/{approval}/setujui', [ApprovalController::class, 'setujui']);
         Route::post('/approvals/{approval}/tolak', [ApprovalController::class, 'tolak']);
     });

@@ -32,6 +32,7 @@ class ServerUji implements HttpClientAdapter {
     '/keranjang': (_) => (200, {'item': [], 'subtotal': 0, 'hemat': 0}),
     '/alamat': (_) => (200, {'alamat': []}),
     '/pesanan': (_) => (200, {'data': []}),
+    '/penawaran': (_) => (200, {'data': []}),
   };
   final List<(String, Map<String, dynamic>, String?)> masuk = [];
   bool mati = false;
@@ -108,6 +109,7 @@ Map<String, dynamic> produkUji(
   'tersedia': tersedia,
   'panen': 'Mendarat 05.40',
   'layak_sampai': 'Jumat 1 Jan',
+  'sisa_hari': 3,
   'foto': null,
   'catatan': 'Catatan penjual',
   'rating': 4.9,

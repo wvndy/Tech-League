@@ -11,6 +11,7 @@ import '../../komponen/keadaan.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
+import '../tawar/tawar.dart';
 import 'data.dart';
 import 'model.dart';
 import 'pesanan_ui.dart';
@@ -34,13 +35,17 @@ class _LayarRiwayatState extends ConsumerState<LayarRiwayat> {
       akar: true,
       tab: '/pesanan',
       aksi: const TombolKeranjang(),
-      onSegarkan: () => ref.refresh(sumber.future).then((_) {}, onError: (_) {}),
+      onSegarkan: () {
+        ref.invalidate(tawaranSayaProvider);
+        return ref.refresh(sumber.future).then((_) {}, onError: (_) {});
+      },
       isi: [
         Segmen<String?>(
           pilihan: const {null: 'Semua', 'berjalan': 'Berjalan', 'selesai': 'Selesai'},
           terpilih: _status,
           onPilih: (v) => setState(() => _status = v),
         ),
+        if (_status == null) const PenawaranSaya(),
         ...tampilkan(
           ref.watch(sumber),
           onCobaLagi: () => ref.invalidate(sumber),
