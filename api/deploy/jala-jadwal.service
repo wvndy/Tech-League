@@ -1,0 +1,12 @@
+[Unit]
+Description=JALA penjadwal
+
+[Service]
+Environment=PHP_BINARY=%h/bin/php
+WorkingDirectory=%h/jala/kini
+ExecStart=%h/bin/frankenphp php-cli artisan schedule:work
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=JALA pekerja antrean %i
+
+[Service]
+Environment=PHP_BINARY=%h/bin/php
+WorkingDirectory=%h/jala/kini
+ExecStart=%h/bin/frankenphp php-cli artisan queue:work --tries=1 --timeout=90 --max-time=3600
+Restart=always
+RestartSec=2
+TimeoutStopSec=100
+
+[Install]
+WantedBy=default.target

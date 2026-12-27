@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Caddy di VPS yang sama. Tanpa ini alamat foto menjadi http dan semua orang berbagi satu IP.
+        $middleware->trustProxies(at: '127.0.0.1');
         $middleware->alias(['peran' => PastikanPeran::class]);
         $middleware->redirectGuestsTo(fn () => null);
     })

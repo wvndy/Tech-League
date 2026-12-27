@@ -1,0 +1,26 @@
+# FrankenPHP milik akun jala. HTTPS ditangani Caddy utama di depan.
+{
+	admin off
+	auto_https off
+	persist_config off
+	frankenphp {
+		num_threads 8
+		php_ini {
+			upload_max_filesize 6M
+			post_max_size 8M
+			expose_php Off
+			display_errors Off
+		}
+	}
+}
+
+http://:8100 {
+	bind 127.0.0.1
+	root * {$HOME}/jala/kini/public
+	request_body {
+		max_size 8MB
+	}
+	header -Server
+	encode zstd gzip
+	php_server
+}

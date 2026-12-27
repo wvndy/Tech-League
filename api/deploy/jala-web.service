@@ -1,0 +1,10 @@
+[Unit]
+Description=JALA web
+
+[Service]
+ExecStart=%h/bin/frankenphp run --config %h/jala/kini/deploy/Caddyfile --adapter caddyfile
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
