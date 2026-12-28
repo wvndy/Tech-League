@@ -11,6 +11,8 @@ import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
+import '../../komponen/lembar.dart';
+import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
 
 /// Layar admin 59, 60, dan 62. Semua angka datang dari server apa adanya.
@@ -20,6 +22,7 @@ Future<Map<String, dynamic>> _ambil(Ref ref, String path) async {
 }
 
 final transaksiProvider = FutureProvider.autoDispose((ref) => _ambil(ref, '/admin/transaksi'));
+final hargaAcuanProvider = FutureProvider.autoDispose((ref) => _ambil(ref, '/admin/harga'));
 
 List<Map<String, dynamic>> _daftar(Object? d) => (d as List).cast<Map<String, dynamic>>();
 
@@ -73,6 +76,68 @@ class LayarTransaksi extends ConsumerWidget {
               ],
             ),
           Grup(anak: [Baris(ikon: 'doc', judul: 'Audit log', onTap: () => context.push('/admin/audit'))]),
+        ],
+      ),
+    );
+  }
+}
+
+class LayarHargaAcuan extends ConsumerStatefulWidget {
+  const LayarHargaAcuan({super.key});
+
+  @override
+  ConsumerState<LayarHargaAcuan> createState() => _LayarHargaAcuanState();
+}
+
+class _LayarHargaAcuanState extends ConsumerState<LayarHargaAcuan> {
+  bool _mengambil = false;
+
+  Future<void> _perbarui() async {
+    setState(() => _mengambil = true);
+    var pesan = 'Harga acuan diperbarui';
+    try {
+      await ref.read(apiProvider).kirim('/admin/harga/perbarui', {});
+      ref.invalidate(hargaAcuanProvider);
+    } on GalatApi catch (e) {
+      pesan = e.pesan;
+    }
+    if (!mounted) return;
+    setState(() => _mengambil = false);
+    tampilkanPesan(context, pesan);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = ref.watch(hargaAcuanProvider);
+    return Halaman(
+      judul: 'Harga acuan',
+      keterangan: data.value?['tanggal'] == null ? null : 'Per ${data.value!['tanggal']}',
+      dok: [Tombol('Perbarui sekarang', kaca: true, memuat: _mengambil, onTap: _perbarui)],
+      isi: tampilkan(
+        data,
+        onCobaLagi: () => ref.invalidate(hargaAcuanProvider),
+        tinggi: const [320],
+        isi: (j) => [
+          if (_daftar(j['data']).isEmpty)
+            const Keadaan(ikon: 'chart', judul: 'Belum ada harga', keterangan: 'Ketuk Perbarui sekarang untuk mengambilnya.')
+          else
+            Grup(
+              anak: [
+                for (final h in _daftar(j['data']))
+                  Baris(
+                    judul: h['komoditas'] as String,
+                    keterangan: 'Per ${h['satuan']}, ${h['tanggal']}',
+                    kanan: Text(rupiah(h['harga'] as int), style: Teks.hl),
+                  ),
+              ],
+            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              'Sumber: ${j['sumber']}. Diambil otomatis pukul 08.00 dan 14.00. Penjual dan admin tidak bisa mengubah angkanya.',
+              style: Teks.foot.copyWith(color: context.w.tinta2),
+            ),
+          ),
         ],
       ),
     );

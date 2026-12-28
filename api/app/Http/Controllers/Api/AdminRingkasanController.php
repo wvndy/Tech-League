@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\StatusPesanan;
 use App\Http\Controllers\Controller;
+use App\Models\HargaAcuan;
 use App\Models\Pesanan;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Artisan;
 
 /** Transaksi, harga acuan, dan laporan bulanan untuk admin. Semuanya dibaca dari isi database. */
 class AdminRingkasanController extends Controller
@@ -45,5 +47,29 @@ class AdminRingkasanController extends Controller
                 ];
             }),
         ]);
+    }
+
+    public function harga(): JsonResponse
+    {
+        $terbaru = HargaAcuan::where('is_contoh', false)->orderByDesc('tanggal')->get()->unique('komoditas')->sortBy('komoditas')->values();
+
+        return response()->json([
+            'sumber' => 'Panel Harga Badan Pangan Nasional',
+            'tanggal' => $terbaru->max('tanggal')?->translatedFormat('j M Y'),
+            'data' => $terbaru->map(fn (HargaAcuan $h) => [
+                'komoditas' => $h->komoditas,
+                'harga' => $h->harga,
+                'satuan' => $h->satuan,
+                'tanggal' => $h->tanggal->translatedFormat('j M'),
+            ]),
+        ]);
+    }
+
+    public function perbarui(): JsonResponse
+    {
+        // 424, bukan 5xx, supaya aplikasi menampilkan pesannya.
+        abort_unless(Artisan::call('jala:ambil-harga-acuan') === 0, 424, 'Panel Harga tidak bisa dihubungi. Harga lama tetap dipakai.');
+
+        return $this->harga();
     }
 }

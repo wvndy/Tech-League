@@ -72,4 +72,27 @@ class RingkasanTest extends TestCase
             ->assertJsonPath('cair_minggu', 112000)
             ->assertJsonCount(2, 'terbaru');
     }
+
+    public function test_admin_memperbarui_harga_acuan(): void
+    {
+        $this->sebagai('admin');
+        $this->getJson('/api/admin/harga')->assertOk()->assertJsonCount(0, 'data'); // Baris contoh tidak tampil.
+
+        Http::fake(['*' => Http::response([
+            'request_data' => [['nasional' => 'Kepulauan Riau', 'today' => '28 Desember 2026']],
+            'data' => [['name' => 'Ikan Kembung', 'today' => 38833]],
+        ])]);
+        $this->postJson('/api/admin/harga/perbarui')->assertOk()->assertJsonPath('data.0.harga', 38833);
+
+        $this->sebagai('pembeli');
+        $this->postJson('/api/admin/harga/perbarui')->assertForbidden();
+    }
+
+    public function test_panel_mati_memberi_pesan_yang_tampil_di_aplikasi(): void
+    {
+        $this->sebagai('admin');
+        Http::fake(['*' => Http::response('rusak', 500)]);
+
+        $this->postJson('/api/admin/harga/perbarui')->assertStatus(424)->assertJsonPath('message', 'Panel Harga tidak bisa dihubungi. Harga lama tetap dipakai.');
+    }
 }
