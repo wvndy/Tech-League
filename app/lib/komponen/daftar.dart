@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../inti/format.dart';
 import '../inti/tema.dart';
 import 'ikon.dart';
+import 'kaca.dart';
 import 'tombol.dart';
 
 /// Kartu solid berisi baris dengan garis pemisah.
@@ -20,11 +21,30 @@ class Grup extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          for (final (i, a) in anak.indexed) ...[if (i > 0) Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: context.w.garis), a],
+          for (final (i, a) in anak.indexed)
+            ..._potongan(
+              a,
+              sebelum: i > 0 ? anak[i - 1] : null,
+              sesudah: i + 1 < anak.length ? anak[i + 1] : null,
+              garis: Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: context.w.garis),
+            ),
         ],
       ),
     ),
   );
+
+  /// Baris [Rincian] yang berurutan menyatu tanpa garis, seperti struk.
+  /// Garis hanya muncul di atas baris total.
+  static List<Widget> _potongan(Widget a, {Widget? sebelum, Widget? sesudah, required Widget garis}) {
+    final rincian = a is Rincian, menyambung = rincian && sebelum is Rincian;
+    return [
+      if (sebelum != null && !menyambung) garis,
+      if (rincian && !menyambung) const SizedBox(height: 14),
+      if (menyambung && a.tebal) ...[const SizedBox(height: 6), garis, const SizedBox(height: 6)],
+      a,
+      if (rincian && sesudah is! Rincian) const SizedBox(height: 14),
+    ];
+  }
 }
 
 class Baris extends StatelessWidget {
@@ -118,15 +138,15 @@ class BarisSakelar extends StatelessWidget {
             keterangan: keterangan,
             kanan: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 52,
-              height: 30,
+              width: 64,
+              height: 28,
               padding: const EdgeInsets.all(2),
               alignment: nyala ? Alignment.centerRight : Alignment.centerLeft,
-              decoration: BoxDecoration(color: nyala ? w.utama : w.isian2, borderRadius: BorderRadius.circular(15)),
+              decoration: BoxDecoration(color: nyala ? w.utama : w.isian2, borderRadius: BorderRadius.circular(14)),
               child: Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(color: w.kenop, shape: BoxShape.circle),
+                width: 38,
+                height: 24,
+                decoration: BoxDecoration(color: w.kenop, borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ),
@@ -147,33 +167,58 @@ class Segmen<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.w;
+    final banyak = pilihan.length;
+    final ke = pilihan.keys.toList().indexOf(terpilih);
     return Container(
       margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: w.isian, borderRadius: BorderRadius.circular(25)),
-      child: Row(
+      decoration: BoxDecoration(color: w.isian, borderRadius: BorderRadius.circular(22)),
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          for (final p in pilihan.entries)
-            Expanded(
-              child: Tekan(
-                onTap: () => onPilih(p.key),
-                terpilih: p.key == terpilih,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  constraints: const BoxConstraints(minHeight: 44),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: p.key == terpilih ? w.permukaan : w.permukaan.withValues(alpha: 0),
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: [if (p.key == terpilih) BoxShadow(color: w.bayangan, blurRadius: 8, offset: const Offset(0, 2))],
-                  ),
-                  child: Text(
-                    p.value,
-                    style: Teks.sub.copyWith(fontWeight: FontWeight.w600, color: p.key == terpilih ? w.tinta : w.tinta2),
+          // Jempol kaca yang bergeser ke pilihan aktif.
+          if (ke >= 0)
+            Positioned.fill(
+              left: 3,
+              top: 3,
+              right: 3,
+              bottom: 3,
+              child: AnimatedAlign(
+                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 420),
+                curve: const Cubic(.3, 1.35, .5, 1),
+                alignment: Alignment(banyak < 2 ? 0 : -1 + 2 * ke / (banyak - 1), 0),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / banyak,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: w.permukaan,
+                      borderRadius: BorderRadius.circular(19),
+                      boxShadow: [BoxShadow(color: w.bayangan, blurRadius: 10, offset: const Offset(0, 3))],
+                    ),
+                    child: CustomPaint(foregroundPainter: KilauKaca(19, w.kacaTepi, w.kacaRendah)),
                   ),
                 ),
               ),
             ),
+          Row(
+            children: [
+              for (final p in pilihan.entries)
+                Expanded(
+                  child: Tekan(
+                    onTap: () => onPilih(p.key),
+                    terpilih: p.key == terpilih,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      alignment: Alignment.center,
+                      child: Text(
+                        p.value,
+                        style: Teks.sub.copyWith(fontWeight: FontWeight.w600, color: p.key == terpilih ? w.tinta : w.tinta2),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -367,18 +412,24 @@ class Rincian extends StatelessWidget {
   final Color? warna;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-    child: Row(
-      spacing: 16,
-      children: [
-        Expanded(
-          child: Text(label, style: tebal ? Teks.hl : Teks.sub.copyWith(color: context.w.tinta2)),
-        ),
-        Text(nilai, style: (tebal ? Teks.hl : Teks.sub).copyWith(color: warna)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final total = Teks.hl.copyWith(fontWeight: FontWeight.w700);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+      child: Row(
+        spacing: 16,
+        children: [
+          Expanded(
+            child: Text(label, style: tebal ? total : Teks.sub.copyWith(color: context.w.tinta2)),
+          ),
+          Text(
+            nilai,
+            style: (tebal ? total : Teks.sub).copyWith(color: warna, fontWeight: warna == null ? null : FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 enum GayaLabel { utama, kuning, merah, redup }
