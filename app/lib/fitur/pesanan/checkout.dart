@@ -84,6 +84,7 @@ class _LayarCheckoutState extends ConsumerState<LayarCheckout> {
     final siap = c != null && !data.isLoading && utama != null;
 
     return Halaman(
+      aksi: const TombolKeranjang(),
       judul: 'Checkout',
       dok: [
         if (_galat != null) KotakGalat(_galat!),

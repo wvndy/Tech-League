@@ -165,7 +165,7 @@ void main() {
     await t.tap(find.bySemanticsLabel('Keranjang, 1 barang'));
     await t.pumpAndSettle();
     expect(find.text('1 penjual, satu kali bayar.'), findsOneWidget);
-    expect(find.text('Rp156.000'), findsNWidgets(2));
+    expect(find.text('Rp156.000'), findsOneWidget);
     expect(find.text('Checkout Rp156.000'), findsOneWidget);
 
     for (var i = 0; i < 2; i++) {

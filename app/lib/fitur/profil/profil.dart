@@ -13,6 +13,8 @@ import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/tombol.dart';
+import '../belanja/data.dart';
+import '../belanja/produk_ui.dart';
 
 /// Diambil ulang setiap kali sesi berganti.
 final profilProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -28,8 +30,11 @@ class LayarProfil extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profil = ref.watch(profilProvider);
+    final pembeli = ref.watch(sesiProvider)?.peran == Peran.pembeli;
+    final utama = pembeli ? ref.watch(alamatProvider).value?.where((a) => a.utama).firstOrNull : null;
     return Halaman(
       judul: 'Profil',
+      aksi: pembeli ? const TombolKeranjang() : null,
       akar: true,
       tab: '/profil',
       onSegarkan: () => ref.refresh(profilProvider.future).then((_) {}, onError: (_) {}),
@@ -37,10 +42,17 @@ class LayarProfil extends ConsumerWidget {
         ...switch (profil) {
           AsyncValue(:final value?) => [
             _Kepala(value),
+            if (pembeli) Grup(anak: [Baris(ikon: 'cart', judul: 'Keranjang', onTap: () => context.push('/keranjang'))]),
             Grup(
               anak: [
                 Baris(ikon: 'user', judul: 'Data diri', onTap: () => _dataDiri(context, value)),
-                if (ref.watch(sesiProvider)?.peran == Peran.pembeli) Baris(ikon: 'pin', judul: 'Alamat', onTap: () => context.push('/alamat')),
+                if (pembeli)
+                  Baris(
+                    ikon: 'pin',
+                    judul: 'Alamat',
+                    kanan: utama == null ? null : Text(utama.nama, style: Teks.sub.copyWith(color: context.w.tinta2)),
+                    onTap: () => context.push('/alamat'),
+                  ),
                 if (ref.watch(sesiProvider)?.peran == Peran.admin) ...[
                   Baris(ikon: 'check', judul: 'Daftar tindakan', onTap: () => context.push('/admin/tindakan')),
                   Baris(ikon: 'doc', judul: 'Audit log', onTap: () => context.push('/admin/audit')),

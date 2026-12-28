@@ -44,6 +44,7 @@ class LayarDraf extends ConsumerWidget {
     }
 
     return Halaman(
+      aksi: const TombolKeranjang(),
       judul: 'Periksa draf pesanan',
       keterangan: 'Kirim ${draf.waktu}.',
       dok: [

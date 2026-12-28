@@ -83,6 +83,7 @@ class _LayarLaporState extends ConsumerState<LayarLapor> {
     final cukup = _cerita.text.trim().length >= _minHuruf;
 
     return Halaman(
+      aksi: const TombolKeranjang(),
       judul: 'Laporkan masalah',
       keterangan: 'Dana tetap ditahan sampai laporan selesai.',
       dok: [

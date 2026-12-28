@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../inti/format.dart';
 import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
-import '../../komponen/garis_acuan.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/lembar.dart';
@@ -58,14 +57,12 @@ class LayarKeranjang extends ConsumerWidget {
                   Semantics(header: true, child: Text(penjual.nama, style: Teks.t3)),
                   Grup(anak: [for (final i in item) _Barang(i, k.jumlah(i.produk.id))]),
                 ],
-                const SizedBox(height: 10),
-                Grup(
-                  anak: [
-                    if (k.hemat > 0) Rincian('Hemat dari acuan', rupiah(k.hemat), warna: context.w.hijau),
-                    Rincian('Subtotal', rupiah(k.subtotal), tebal: true),
-                  ],
+                Petunjuk(
+                  'tag',
+                  k.hemat > 0
+                      ? 'Kamu hemat ${rupiah(k.hemat)} dari harga acuan. Ongkos kirim dihitung di checkout.'
+                      : 'Ongkos kirim dihitung di checkout.',
                 ),
-                const Petunjuk('tag', 'Belum termasuk ongkos kirim.'),
                 SumberAcuan(k.item.map((i) => i.produk)),
               ],
       ),
@@ -118,11 +115,6 @@ class _Barang extends ConsumerWidget {
                   '${sepakat == null ? '' : 'Harga sepakat '}${rupiah(harga)}/${p.satuan}',
                   style: Teks.sub.copyWith(color: sepakat == null ? w.tinta2 : w.hijau),
                 ),
-                if (p.acuan != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5, bottom: 3),
-                    child: GarisAcuan(harga: harga, acuan: p.acuan!.harga),
-                  ),
                 if (item.masalah != null) Text(item.masalah!, style: Teks.foot.copyWith(color: w.merah)),
                 const SizedBox(height: 8),
                 Row(

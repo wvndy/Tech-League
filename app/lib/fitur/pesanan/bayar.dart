@@ -56,6 +56,7 @@ class _LayarBayarState extends ConsumerState<LayarBayar> {
     final metode = _metode ?? p?.pilihanBayar.firstOrNull?.kode;
 
     return Halaman(
+      aksi: const TombolKeranjang(),
       judul: 'Pembayaran',
       keterangan: 'Simulasi. Tidak ada uang sungguhan yang berpindah.',
       dok: [if (bisa || _mengirim) Tombol('Bayar ${rupiah(p!.total)}', kaca: true, memuat: _mengirim, onTap: bisa ? () => _bayar(p, metode!) : null)],

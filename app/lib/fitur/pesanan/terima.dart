@@ -66,6 +66,7 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
     final sesuai = _dingin && _berat;
 
     return Halaman(
+      aksi: const TombolKeranjang(),
       judul: 'Periksa barangmu',
       keterangan: 'Foto menjadi bukti penerimaan.',
       dok: [

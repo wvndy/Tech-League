@@ -5,6 +5,9 @@ import '../../inti/setelan.dart';
 import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
+import '../../inti/peran.dart';
+import '../../inti/sesi.dart';
+import '../belanja/produk_ui.dart';
 
 /// Layar 10. Hanya setelan yang benar-benar berfungsi yang ditampilkan.
 class LayarPengaturan extends ConsumerWidget {
@@ -16,6 +19,7 @@ class LayarPengaturan extends ConsumerWidget {
     final atur = ref.read(setelanProvider.notifier);
     return Halaman(
       judul: 'Pengaturan',
+      aksi: ref.watch(sesiProvider)?.peran == Peran.pembeli ? const TombolKeranjang() : null,
       tab: '/profil',
       isi: [
         const SizedBox(height: 20),

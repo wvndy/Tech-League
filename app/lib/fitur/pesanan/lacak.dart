@@ -47,6 +47,7 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
     final (hari, jam) = p == null ? ('', '') : pisahWaktu(p.tiba);
 
     return Halaman(
+      aksi: const TombolKeranjang(),
       judul: switch (p?.status) {
         null => 'Lacak pesanan',
         StatusPesanan.menungguPembayaran => 'Menunggu pembayaran',
