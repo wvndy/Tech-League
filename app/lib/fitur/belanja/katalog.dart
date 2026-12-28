@@ -99,7 +99,7 @@ class _LayarKatalogState extends ConsumerState<LayarKatalog> {
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       counterText: '',
-                      hintText: 'Ikan, cabai, atau penjual',
+                      hintText: 'Ikan, cabai, atau nama penjual',
                       hintStyle: Teks.isi.copyWith(color: w.tinta2),
                     ),
                   ),

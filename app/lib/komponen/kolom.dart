@@ -67,7 +67,7 @@ class _KolomState extends State<Kolom> {
                 focusNode: _fokus,
                 keyboardType: k.banyakBaris ? TextInputType.multiline : k.jenis,
                 maxLength: k.maks,
-                minLines: k.banyakBaris ? 2 : null,
+                minLines: k.banyakBaris ? 3 : null,
                 maxLines: k.banyakBaris ? 5 : 1,
                 obscureText: k.sandi,
                 autocorrect: false,
@@ -82,7 +82,7 @@ class _KolomState extends State<Kolom> {
                 style: Teks.isi.copyWith(color: w.tinta),
                 decoration: InputDecoration(
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                  contentPadding: EdgeInsets.symmetric(vertical: k.banyakBaris ? 2 : 4),
                   border: InputBorder.none,
                   counterText: '',
                   hintText: k.contoh,

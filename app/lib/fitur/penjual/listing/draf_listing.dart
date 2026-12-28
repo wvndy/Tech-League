@@ -148,7 +148,7 @@ class _LayarDrafListingState extends ConsumerState<LayarDrafListing> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     spacing: 12,
                     children: [
-                      Flexible(child: Text(harga == l.saran ? 'Harga saran' : GarisAcuan.banding(harga, l.acuan.harga), style: kaki)),
+                      Flexible(child: Text(harga == l.saran ? 'Saran agen' : GarisAcuan.banding(harga, l.acuan.harga), style: kaki)),
                       Flexible(child: Text('Acuan ${rupiah(l.acuan.harga)}', style: kaki)),
                     ],
                   ),

@@ -204,7 +204,7 @@ class _BelumPasti extends StatelessWidget {
     decoration: BoxDecoration(color: context.w.kuningLembut, borderRadius: BorderRadius.circular(22)),
     child: Text.rich(
       TextSpan(
-        text: 'Belum pasti. ',
+        text: 'Bukti belum cukup. ',
         style: Teks.sub.copyWith(color: context.w.kuningTinta, fontWeight: FontWeight.w700),
         children: [
           TextSpan(

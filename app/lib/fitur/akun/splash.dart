@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +37,7 @@ class LayarSplash extends StatelessWidget {
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
                 ),
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(24, 28, 24, 14 + MediaQuery.paddingOf(context).bottom),
+                  padding: EdgeInsets.fromLTRB(24, 28, 24, math.max(34, MediaQuery.paddingOf(context).bottom + 14)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

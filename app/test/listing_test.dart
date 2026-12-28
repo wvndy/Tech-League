@@ -163,7 +163,7 @@ void main() {
     expect(ke('/agent/runs/r1/jawab').single['jawaban'], 'Kilogram. Es penuh, layak 3 hari');
 
     expect(find.text('Rp990.000'), findsOneWidget);
-    expect(find.text('Harga saran'), findsOneWidget);
+    expect(find.text('Saran agen'), findsOneWidget);
     server.rute['/penjual/approvals/a1/listing'] = (isi) => (200, run('menunggu_persetujuan', listing: draf(harga: isi['harga'] as int)));
     await t.tap(find.bySemanticsLabel('Tambah harga jual'));
     await t.pumpAndSettle();

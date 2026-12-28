@@ -94,7 +94,7 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
       isi: [
         const SizedBox(height: 14),
         const Text(
-          'Tulis kebutuhanmu dengan bahasa sehari-hari. Aku cari penjual, cek stok dan harga, lalu susun drafnya. Kamu yang menyetujui.',
+          'Tulis kebutuhanmu dengan bahasa sehari-hari. Aku cari penjual, cek stok dan harga, lalu susun drafnya. Kamu yang menyetujui dan membayar.',
           style: Teks.isi,
         ),
         if (run != null) ..._percakapan(context, run),
