@@ -15,6 +15,7 @@ import '../fitur/akun/masuk.dart';
 import '../fitur/akun/otp.dart';
 import '../fitur/akun/pilih_peran.dart';
 import '../fitur/akun/splash.dart';
+import '../fitur/bantuan/bantuan.dart';
 import '../fitur/belanja/alamat.dart';
 import '../fitur/belanja/beranda.dart';
 import '../fitur/belanja/detail_produk.dart';
@@ -152,6 +153,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _tab('/profil', (_) => const LayarProfil()),
       GoRoute(path: '/notifikasi', builder: (_, _) => const LayarNotifikasi()),
       GoRoute(path: '/chat', builder: (_, _) => const LayarDaftarChat()),
+      GoRoute(path: '/bantuan', builder: (_, _) => const LayarBantuan()),
       GoRoute(
         path: r'/chat/:id(\d+)',
         builder: (_, state) => LayarChat(id: _id(state)),
