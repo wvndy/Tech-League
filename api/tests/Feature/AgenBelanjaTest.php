@@ -335,11 +335,22 @@ class AgenBelanjaTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_paling_banyak_enam_panggilan_model_per_run(): void
+    public function test_batas_panggilan_model_menampilkan_barang_yang_sudah_ditemukan(): void
     {
+        config(['ai.batas.panggilan' => 6]);
         $this->gemini(...array_fill(0, 10, $this->panggil(['cari_produk', ['kata_kunci' => 'kakap']])));
-        $this->mulai()->assertJsonPath('data.status', 'gagal')->assertJsonPath('data.alasan_gagal', fn ($a) => str_contains($a, 'batas langkah'));
+        $this->mulai()->assertJsonPath('data.status', 'butuh_jawaban')->assertJsonPath('data.alasan_gagal', null)
+            ->assertJsonCount(2, 'data.temuan')->assertJsonPath('data.temuan.0.nama', 'Kakap Merah');
         Http::assertSentCount(6);
+    }
+
+    public function test_batas_panggilan_model_tanpa_temuan_tetap_gagal(): void
+    {
+        config(['ai.batas.panggilan' => 3]);
+        $this->gemini(...array_fill(0, 5, $this->panggil(['cari_produk', ['kata_kunci' => 'durian']])));
+        $this->mulai()->assertJsonPath('data.status', 'gagal')->assertJsonPath('data.temuan', [])
+            ->assertJsonPath('data.alasan_gagal', fn ($a) => str_contains($a, 'ada apa saja'));
+        Http::assertSentCount(3);
     }
 
     public function test_bertanya_ada_apa_saja_menampilkan_seluruh_katalog_dalam_satu_panggilan(): void

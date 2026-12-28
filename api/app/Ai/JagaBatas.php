@@ -2,6 +2,7 @@
 
 namespace App\Ai;
 
+use App\Enums\JenisRun;
 use App\Exceptions\AgenGagal;
 use App\Exceptions\KuotaHabis;
 use App\Models\AgentRun;
@@ -68,7 +69,14 @@ class JagaBatas
             throw new AgenGagal('Agen terlalu lama bekerja, jadi dihentikan. Coba lagi dengan kebutuhan yang lebih singkat.');
         }
         if ($this->run->panggilan_model >= $maks) {
-            throw new AgenGagal('Agen sudah mencapai batas langkah sebelum draf selesai. Coba tulis kebutuhanmu lebih lengkap.');
+            // Barang yang sudah ditemukan tetap berguna: ditampilkan sebagai daftar, bukan dianggap gagal.
+            if ($this->run->jenis === JenisRun::Belanja && $this->run->temuan) {
+                return StepResult::stop();
+            }
+            throw new AgenGagal(match ($this->run->jenis) {
+                JenisRun::Belanja => 'Permintaan ini belum selesai kuproses. Coba sebut barang dan jumlahnya, atau tanya ada apa saja.',
+                default => 'Pemeriksaan belum selesai. Coba jalankan lagi.',
+            });
         }
         self::pakaiKuota($this->model);
 

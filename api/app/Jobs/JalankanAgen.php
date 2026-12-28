@@ -90,13 +90,20 @@ class JalankanAgen implements ShouldQueue
                 'status' => StatusRun::ButuhJawaban,
                 'pertanyaan' => ['lewat_tool' => true, 'daftar' => $tanya ?: [['teks' => 'Bisa jelaskan kebutuhanmu lebih rinci?', 'topik' => 'lainnya', 'pilihan' => []]]],
             ],
-            $teks !== '' => [
-                'status' => StatusRun::ButuhJawaban,
-                'jawaban_agen' => $teks,
-                'pertanyaan' => ['lewat_tool' => false, 'daftar' => [['teks' => Str::limit($teks, 1000), 'topik' => 'lainnya', 'pilihan' => []]]],
-            ],
+            $teks !== '' => $this->menunggu($teks),
+            // Batas langkah tercapai setelah barang ditemukan.
+            (bool) $this->run->temuan => $this->menunggu('Ini yang kutemukan. Tambahkan ke keranjang dari daftar di bawah, atau tulis jumlah dan harinya.'),
             default => throw new AgenGagal('Agen tidak memberi jawaban. Coba tulis ulang kebutuhanmu.'),
         };
+    }
+
+    private function menunggu(string $teks): array
+    {
+        return [
+            'status' => StatusRun::ButuhJawaban,
+            'jawaban_agen' => $teks,
+            'pertanyaan' => ['lewat_tool' => false, 'daftar' => [['teks' => Str::limit($teks, 1000), 'topik' => 'lainnya', 'pilihan' => []]]],
+        ];
     }
 
     private function alasan(Throwable $e): string

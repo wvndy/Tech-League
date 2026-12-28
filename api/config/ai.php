@@ -30,7 +30,7 @@ return [
             'run_harian' => (int) env('AI_MAKS_RUN_HARIAN_DEMO', 200),
         ],
         // Per run.
-        'panggilan' => (int) env('AI_MAKS_PANGGILAN', 6),
+        'panggilan' => (int) env('AI_MAKS_PANGGILAN', 8),
         'detik' => (int) env('AI_MAKS_DETIK', 60),
         // Kuota Gemini per model, untuk semua pengguna.
         'model_per_menit' => (int) env('AI_MODEL_PER_MENIT', 10),
