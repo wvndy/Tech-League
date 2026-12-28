@@ -116,6 +116,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/transaksi', [AdminRingkasanController::class, 'transaksi']);
         Route::get('/harga', [AdminRingkasanController::class, 'harga']);
         Route::post('/harga/perbarui', [AdminRingkasanController::class, 'perbarui'])->middleware('throttle:6,1');
+        Route::get('/laporan', [AdminRingkasanController::class, 'laporan']);
         Route::get('/moderasi', [ModerasiController::class, 'index']);
         Route::post('/moderasi', [ModerasiController::class, 'putus']);
     });

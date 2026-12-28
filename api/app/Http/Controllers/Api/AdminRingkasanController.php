@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\JenisKasus;
 use App\Enums\StatusPesanan;
 use App\Http\Controllers\Controller;
 use App\Models\HargaAcuan;
+use App\Models\Kasus;
 use App\Models\Pesanan;
+use App\Models\PesananItem;
+use App\Models\Produk;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Artisan;
 
@@ -71,5 +76,44 @@ class AdminRingkasanController extends Controller
         abort_unless(Artisan::call('jala:ambil-harga-acuan') === 0, 424, 'Panel Harga tidak bisa dihubungi. Harga lama tetap dipakai.');
 
         return $this->harga();
+    }
+
+    public function laporan(): JsonResponse
+    {
+        $kini = CarbonImmutable::now();
+        $awal = $kini->startOfMonth();
+        $selesai = fn (CarbonImmutable $bulan) => (int) Pesanan::where('status', StatusPesanan::Selesai)
+            ->whereBetween('selesai_pada', [$bulan, $bulan->endOfMonth()])->sum('total');
+        $item = StatistikController::selesai($awal)->get();
+        $dibayar = Pesanan::where('dibayar_pada', '>=', $awal)->count();
+        $sengketa = Kasus::where('jenis', JenisKasus::Sengketa)->whereHas('pesanan', fn ($q) => $q->where('dibayar_pada', '>=', $awal))->count();
+
+        $data = [
+            'bulan' => $kini->translatedFormat('F'),
+            'bulan_lalu' => $awal->subMonth()->translatedFormat('F'),
+            'total' => $selesai($awal),
+            'lalu' => $selesai($awal->subMonth()),
+            'bulanan' => collect(range(4, 0))->map(fn (int $n) => $awal->subMonths($n))->map(fn (CarbonImmutable $b) => [
+                'label' => $b->translatedFormat('M'),
+                'nilai' => $selesai($b),
+            ]),
+            'penjual_aktif' => Produk::where('aktif', true)->distinct()->count('penjual_id'),
+            'dihemat' => (int) $item->sum(fn (PesananItem $i) => max(0, $i->harga_acuan - $i->harga) * $i->jumlah),
+            'di_bawah_acuan' => StatistikController::diBawahAcuan($item),
+            'sengketa' => $dibayar === 0 ? null : round($sengketa * 100 / $dibayar, 1),
+        ];
+
+        // Dipakai tombol salin di aplikasi, bisa ditempel ke spreadsheet.
+        $data['csv'] = implode("\n", [
+            "Laporan,{$data['bulan']} {$kini->year}",
+            "Nilai pesanan selesai,{$data['total']}",
+            "Bulan lalu,{$data['lalu']}",
+            "Penjual aktif,{$data['penjual_aktif']}",
+            "Dihemat pembeli,{$data['dihemat']}",
+            'Rata-rata di bawah acuan (%),'.($data['di_bawah_acuan'] ?? ''),
+            'Pesanan bersengketa (%),'.($data['sengketa'] ?? ''),
+        ]);
+
+        return response()->json($data);
     }
 }

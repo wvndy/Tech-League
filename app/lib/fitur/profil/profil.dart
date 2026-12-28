@@ -82,6 +82,7 @@ class LayarProfil extends ConsumerWidget {
                   ),
                 if (ref.watch(sesiProvider)?.peran == Peran.admin) ...[
                   Baris(ikon: 'chart', judul: 'Harga acuan', onTap: () => context.push('/admin/harga')),
+                  Baris(ikon: 'users', judul: 'Laporan bulanan', onTap: () => context.push('/admin/laporan')),
                   Baris(ikon: 'check', judul: 'Daftar tindakan', onTap: () => context.push('/admin/tindakan')),
                   Baris(ikon: 'doc', judul: 'Audit log', onTap: () => context.push('/admin/audit')),
                 ],

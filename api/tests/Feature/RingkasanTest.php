@@ -71,6 +71,11 @@ class RingkasanTest extends TestCase
             ->assertJsonPath('menunggu', 1)
             ->assertJsonPath('cair_minggu', 112000)
             ->assertJsonCount(2, 'terbaru');
+        $this->getJson('/api/admin/laporan')->assertOk()
+            ->assertJsonPath('total', 112000)
+            ->assertJsonPath('dihemat', 12000)
+            ->assertJsonCount(5, 'bulanan')
+            ->assertJsonPath('sengketa', 0);
     }
 
     public function test_admin_memperbarui_harga_acuan(): void

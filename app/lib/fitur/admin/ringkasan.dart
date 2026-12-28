@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,12 +9,14 @@ import '../../inti/api.dart';
 import '../../inti/format.dart';
 import '../../inti/sesi.dart';
 import '../../inti/tema.dart';
+import '../../komponen/batang.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
+import '../penjual/statistik.dart';
 
 /// Layar admin 59, 60, dan 62. Semua angka datang dari server apa adanya.
 Future<Map<String, dynamic>> _ambil(Ref ref, String path) async {
@@ -23,6 +26,7 @@ Future<Map<String, dynamic>> _ambil(Ref ref, String path) async {
 
 final transaksiProvider = FutureProvider.autoDispose((ref) => _ambil(ref, '/admin/transaksi'));
 final hargaAcuanProvider = FutureProvider.autoDispose((ref) => _ambil(ref, '/admin/harga'));
+final laporanProvider = FutureProvider.autoDispose((ref) => _ambil(ref, '/admin/laporan'));
 
 List<Map<String, dynamic>> _daftar(Object? d) => (d as List).cast<Map<String, dynamic>>();
 
@@ -138,6 +142,43 @@ class _LayarHargaAcuanState extends ConsumerState<LayarHargaAcuan> {
               style: Teks.foot.copyWith(color: context.w.tinta2),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class LayarLaporanAdmin extends ConsumerWidget {
+  const LayarLaporanAdmin({super.key});
+
+  Future<void> _salin(BuildContext context, String csv) async {
+    await Clipboard.setData(ClipboardData(text: csv));
+    if (context.mounted) tampilkanPesan(context, 'Laporan disalin, tempel di spreadsheet');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(laporanProvider);
+    final j = data.value;
+    return Halaman(
+      judul: j == null ? 'Laporan' : 'Laporan ${j['bulan']}',
+      onSegarkan: () => ref.refresh(laporanProvider.future).then((_) {}, onError: (_) {}),
+      dok: [if (j != null) Tombol('Salin laporan (CSV)', kaca: true, gaya: GayaTombol.kedua, onTap: () => _salin(context, j['csv'] as String))],
+      isi: tampilkan(
+        data,
+        onCobaLagi: () => ref.invalidate(laporanProvider),
+        tinggi: const [90, 150, 120],
+        isi: (j) => [
+          const SizedBox(height: 8),
+          Text(rupiah(j['total'] as int), style: Teks.lt),
+          Text(bandingBulan(j['total'] as int, j['lalu'] as int, j['bulan_lalu'] as String), style: Teks.sub.copyWith(color: context.w.tinta2)),
+          Batang([for (final b in _daftar(j['bulanan'])) (label: b['label'] as String, nilai: b['nilai'] as int)]),
+          Fakta([
+            ('${j['penjual_aktif']}', 'Penjual aktif'),
+            (rupiah(j['dihemat'] as int), 'Dihemat pembeli'),
+            (j['di_bawah_acuan'] == null ? 'Belum ada' : '${angka((j['di_bawah_acuan'] as num).toDouble())}%', 'Rata-rata di bawah acuan'),
+            (j['sengketa'] == null ? 'Belum ada' : '${angka((j['sengketa'] as num).toDouble())}%', 'Pesanan bersengketa'),
+          ]),
         ],
       ),
     );

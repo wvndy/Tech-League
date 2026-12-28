@@ -169,6 +169,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/bantuan', builder: (_, _) => const LayarBantuan()),
       GoRoute(path: '/garansi', builder: (_, _) => const LayarGaransi()),
       GoRoute(path: '/admin/harga', builder: (_, _) => const LayarHargaAcuan()),
+      GoRoute(path: '/admin/laporan', builder: (_, _) => const LayarLaporanAdmin()),
       GoRoute(path: '/statistik', builder: (_, _) => const LayarStatistik()),
       GoRoute(path: '/harga', builder: (_, state) => LayarRiwayatHarga(komoditas: state.uri.queryParameters['komoditas'] ?? '')),
       GoRoute(
