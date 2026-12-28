@@ -9,11 +9,13 @@ import '../../komponen/halaman.dart';
 import '../../komponen/ikon.dart';
 import '../../komponen/kaca.dart';
 import '../../komponen/tombol.dart';
+import '../belanja/produk_ui.dart';
+import 'daftar_barang.dart';
 import 'data.dart';
 import 'langkah.dart';
 import 'model.dart';
 
-const _contoh = ['20 kg kakap dan 10 kg cabai rawit untuk hari Jumat', 'Telur 5 kg untuk besok'];
+const _contoh = ['Apa aja yang ada?', '20 kg kakap dan 10 kg cabai rawit untuk hari Jumat', 'Telur 5 kg untuk besok'];
 
 /// Layar 12. Semua langkah berasal dari tool yang dijalankan server.
 class LayarAgen extends ConsumerStatefulWidget {
@@ -78,13 +80,20 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
       akar: true,
       tab: '/ai',
       gulir: _gulir,
-      aksi: run == null || sibuk ? null : TombolBulat('refresh', label: 'Percakapan baru', onTap: ref.read(agenProvider.notifier).baru),
+      aksi: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          if (run != null && !sibuk) TombolBulat('refresh', label: 'Percakapan baru', onTap: ref.read(agenProvider.notifier).baru),
+          const TombolKeranjang(),
+        ],
+      ),
       melayang: _Penulis(
         teks: _teks,
         fokus: widget.tulis,
         saran: sibuk ? const [] : saran,
         petunjuk: switch (run?.status) {
-          StatusRun.butuhJawaban => 'Tulis jawaban',
+          StatusRun.butuhJawaban => run!.temuan.isEmpty ? 'Tulis jawaban' : 'Tulis pesan',
           StatusRun.menungguPersetujuan => 'Tulis perubahan',
           StatusRun.berjalan => 'Agen sedang bekerja',
           _ => 'Tulis kebutuhanmu',
@@ -119,6 +128,7 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
     for (final t in run.pertanyaan) {
       isi.add(_PesanAgen(t.teks));
     }
+    if (run.temuan.isNotEmpty) isi.add(DaftarBarang(run.temuan));
 
     final draf = run.draf;
     isi.addAll(switch (run.status) {

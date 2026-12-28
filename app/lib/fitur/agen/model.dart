@@ -32,6 +32,7 @@ class RunAgen {
       pertanyaan = _daftar(j['pertanyaan'], (t) => (teks: t['teks'] as String, pilihan: [...(t['pilihan'] as List).cast<String>()])),
       alasanGagal = j['alasan_gagal'] as String?,
       produkId = j['produk_id'] as int?,
+      temuan = daftarProduk(j['temuan'] ?? const []),
       jawaban = switch (j['jawaban']) {
         final Map<String, dynamic> d => Rekomendasi.dariJson(d),
         _ => null,
@@ -52,6 +53,9 @@ class RunAgen {
   final List<Pertanyaan> pertanyaan;
   final String? alasanGagal;
   final Draf? draf;
+
+  /// Barang yang ditemukan agen belanja, ditampilkan sebagai daftar bertombol keranjang.
+  final List<Produk> temuan;
 
   /// Hanya untuk agen penawaran: produk yang dinilai dan rekomendasi jawabannya.
   final int? produkId;
