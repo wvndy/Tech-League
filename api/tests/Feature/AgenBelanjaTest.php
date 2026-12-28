@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Ai\Tools\CekStok;
 use App\Enums\StatusPesanan;
 use App\Enums\StatusRun;
 use App\Jobs\JalankanAgen;
@@ -16,6 +17,7 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
+use Laravel\Ai\Tools\Request;
 use Tests\TestCase;
 
 /** Hanya jawaban Gemini yang ditiru. Tool, database, dan pemeriksaan server berjalan sungguhan. */
@@ -138,6 +140,9 @@ class AgenBelanjaTest extends TestCase
         $this->assertSame('selesai', $run['langkah'][3]['status']);
         $this->assertSame('Semua tidak melebihi acuan (data contoh)', $run['langkah'][4]['ringkasan']);
         $this->assertSame(0, Pesanan::count());
+        // Barangnya sudah ditemukan, tetapi agen sedang bertanya: tidak ada daftar bertombol keranjang.
+        $this->assertNotEmpty(AgentRun::first()->temuan);
+        $this->assertSame([], $run['temuan']);
 
         $hasil = $this->postJson("/api/agent/runs/{$run['id']}/jawab", ['jawaban' => 'Ya, dari dua penjual'])->assertOk()
             ->assertJsonPath('data.status', 'menunggu_persetujuan')
@@ -342,6 +347,33 @@ class AgenBelanjaTest extends TestCase
         $this->mulai()->assertJsonPath('data.status', 'butuh_jawaban')->assertJsonPath('data.alasan_gagal', null)
             ->assertJsonCount(2, 'data.temuan')->assertJsonPath('data.temuan.0.nama', 'Kakap Merah');
         Http::assertSentCount(6);
+    }
+
+    public function test_daftar_barang_tidak_muncul_lagi_setelah_draf_diputuskan(): void
+    {
+        $telur = $this->id('Telur Ayam Negeri', 'Koperasi Tani Makmur');
+        foreach (['setujui' => 'disetujui', 'tolak' => 'ditolak'] as $aksi => $status) {
+            Http::swap(new Factory);
+            $this->gemini($this->panggil(['cari_produk', ['kata_kunci' => 'telur']]), $this->panggil($this->usul([$telur => 5], today()->addDay()->toDateString())));
+            $draf = $this->mulai('telur 5 kg besok')->assertJsonPath('data.temuan', [])->json('data.draf');
+            $this->assertNotEmpty(AgentRun::latest('created_at')->first()->temuan);
+            $this->postJson("/api/approvals/{$draf['id']}/{$aksi}", ['total' => $draf['total']])->assertOk()
+                ->assertJsonPath('data.status', $status)->assertJsonPath('data.temuan', []);
+        }
+    }
+
+    public function test_cek_stok_menghitung_gabungan_penjual_di_server(): void
+    {
+        [$bahar, $samsul] = [$this->id('Kakap Merah', 'H. Bahar'), $this->id('Kakap Merah', 'Pak Samsul')];
+        $cek = function (int $jumlah) use ($bahar, $samsul): array {
+            $tool = new CekStok(new AgentRun);
+
+            return json_decode($tool->handle(new Request($this->item([$bahar => $jumlah, $samsul => $jumlah]))), true)['gabungan_penjual'];
+        };
+
+        $this->assertEquals([['produk_id' => [$bahar, $samsul], 'cukup_jika_digabung' => true, 'terbanyak_dari_satu_penjual' => 14, 'terbanyak_jika_digabung' => 20]], $cek(20));
+        $this->assertEquals([false, 26], [$cek(30)[0]['cukup_jika_digabung'], $cek(30)[0]['terbanyak_jika_digabung']]);
+        $this->assertSame([], $cek(13), 'Pak Samsul sendiri sudah cukup');
     }
 
     public function test_batas_panggilan_model_tanpa_temuan_tetap_gagal(): void

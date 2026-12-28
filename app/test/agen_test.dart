@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jala/komponen/garis_acuan.dart';
 
 import 'alat_uji.dart';
 
@@ -259,6 +260,29 @@ void main() {
     await tunggu(t, 1100);
     await t.pumpAndSettle();
     expect(find.text('Draf siap diperiksa'), findsOneWidget);
+  });
+
+  testWidgets('daftar barang di chat memuat acuan dan membedakan harga resmi dari contoh', (t) async {
+    server.rute['/agent/runs'] = (_) => (
+      201,
+      run(
+        'butuh_jawaban',
+        isi: {
+          'temuan': [
+            produkUji(1, 'Ikan Kembung', sumber: 'Panel Harga'),
+            produkUji(2, 'Kakap Merah', harga: 78000, acuan: 85000),
+            produkUji(3, 'Ikan Asin', acuan: null),
+          ],
+        },
+      ),
+    );
+    await buka(t);
+    await tulis(t, 'ada ikan apa');
+    await t.pumpAndSettle();
+    expect(find.byType(GarisAcuan, skipOffstage: false), findsNWidgets(2));
+    expect(find.text('Belum ada harga acuan', skipOffstage: false), findsOneWidget);
+    final sumber = find.textContaining('Tanda tegak pada garis', skipOffstage: false);
+    expect(t.widget<Text>(sumber).data, contains('Ikan Kembung: Panel Harga, 27 Des 2026.\nKakap Merah: Data contoh, 27 Des 2026.'));
   });
 
   testWidgets('tab AI penjual membuka listing, bukan percakapan belanja', (t) async {

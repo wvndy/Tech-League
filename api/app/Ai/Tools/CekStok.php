@@ -4,7 +4,9 @@ namespace App\Ai\Tools;
 
 use App\Models\Produk;
 use App\Support\RencanaPesanan;
+use Closure;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Collection;
 use Laravel\Ai\Tools\Request;
 
 class CekStok extends ToolJala
@@ -44,6 +46,19 @@ class CekStok extends ToolJala
             'stok' => $stok($p),
             'satuan' => $p->satuan,
             'cukup' => $stok($p) >= $butuh[$p->id],
-        ])]);
+        ]), 'gabungan_penjual' => $this->gabungan($produk, $butuh, $stok)]);
+    }
+
+    /** Barang yang tidak cukup dari satu penjual. Jumlah stoknya dihitung di sini, bukan oleh model. */
+    private function gabungan(Collection $produk, Collection $butuh, Closure $stok): Collection
+    {
+        return $produk->groupBy(fn (Produk $p) => "{$p->komoditas}|{$p->satuan}")
+            ->filter(fn (Collection $g) => $g->pluck('penjual_id')->unique()->count() > 1 && $g->every(fn (Produk $p) => $stok($p) < $butuh[$p->id]))
+            ->map(fn (Collection $g) => [
+                'produk_id' => $g->pluck('id')->all(),
+                'cukup_jika_digabung' => $g->sum($stok) >= $g->max(fn (Produk $p) => $butuh[$p->id]),
+                'terbanyak_dari_satu_penjual' => $g->max($stok),
+                'terbanyak_jika_digabung' => min($g->sum($stok), $g->max(fn (Produk $p) => $butuh[$p->id])),
+            ])->values();
     }
 }
