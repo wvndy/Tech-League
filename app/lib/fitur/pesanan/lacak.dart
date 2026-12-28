@@ -48,6 +48,7 @@ class LayarLacak extends ConsumerWidget {
       dok: [
         if (p?.status == StatusPesanan.menungguPembayaran) Tombol('Bayar sekarang', kaca: true, onTap: () => context.push('/pesanan/${p!.id}/bayar')),
         if (p?.diantar ?? false) const Tombol('Konfirmasi setelah barang tiba', kaca: true, onTap: null),
+        if (p?.bisaDiulas ?? false) Tombol('Beri ulasan', kaca: true, onTap: () => context.push('/pesanan/${p!.id}/ulasan')),
         if (p?.bisaDiperiksa ?? false) Tombol('Periksa dan konfirmasi', kaca: true, onTap: () => context.push('/pesanan/${p!.id}/terima')),
       ],
       isi: tampilkan(

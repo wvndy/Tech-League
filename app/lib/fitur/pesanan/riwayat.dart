@@ -133,7 +133,14 @@ class _KartuPesanan extends ConsumerWidget {
                       TombolAksi('Laporkan', onTap: () => context.push('$rincian/lapor')),
                     ],
                   ),
-                  StatusPesanan.selesai || StatusPesanan.dibatalkan || StatusPesanan.dikembalikan => TombolAksi('Beli lagi', onTap: () => _beliLagi(context, ref)),
+                  StatusPesanan.selesai || StatusPesanan.dibatalkan || StatusPesanan.dikembalikan => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      TombolAksi('Beli lagi', onTap: () => _beliLagi(context, ref)),
+                      if (p.bisaDiulas) TombolAksi('Beri ulasan', onTap: () => context.push('$rincian/ulasan')),
+                    ],
+                  ),
                   _ => TombolAksi('Lacak', onTap: () => context.push(rincian)),
                 },
               ),

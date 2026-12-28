@@ -11,7 +11,7 @@ const _kode = {
   'dikembalikan': StatusPesanan.dikembalikan,
 };
 
-typedef ItemPesanan = ({String nama, String satuan, double jumlah, int subtotal, String kategori, String? foto});
+typedef ItemPesanan = ({int? id, String? penjual, int? bintang, String nama, String satuan, double jumlah, int subtotal, String kategori, String? foto});
 typedef Pengiriman = ({String penjual, int? penjualId, String? dikirim, String? tiba});
 typedef MetodeBayar = ({String kode, String nama, String keterangan});
 typedef PilihanWaktu = ({String tanggal, String slot, String label});
@@ -19,6 +19,9 @@ typedef PilihanWaktu = ({String tanggal, String slot, String label});
 List<T> _daftar<T>(Object? json, T Function(Map<String, dynamic>) baca) => [for (final j in json! as List) baca(j as Map<String, dynamic>)];
 
 ItemPesanan _item(Map<String, dynamic> i) => (
+  id: i['id'] as int?,
+  penjual: i['penjual'] as String?,
+  bintang: i['bintang'] as int?,
   nama: i['nama'] as String,
   satuan: i['satuan'] as String,
   jumlah: (i['jumlah'] as num).toDouble(),
@@ -73,6 +76,8 @@ class Pesanan {
   String get namaBarang => item.map((i) => i.nama).toSet().join(', ');
 
   /// Barang sudah di tangan pembeli dan belum ada keputusan.
+  /// Barang yang sudah diterima tetapi belum diberi bintang.
+  bool get bisaDiulas => status == StatusPesanan.selesai && item.any((i) => i.id != null && i.bintang == null);
   bool get bisaDiperiksa => status == StatusPesanan.tiba && !dilaporkan;
   bool get ditinjau => status == StatusPesanan.tiba && dilaporkan;
   bool get diantar => const {StatusPesanan.dibayar, StatusPesanan.diproses, StatusPesanan.dikirim}.contains(status);

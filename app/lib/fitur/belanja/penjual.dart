@@ -46,6 +46,19 @@ class LayarPenjual extends ConsumerWidget {
             KisiProduk(p.produk),
             SumberAcuan(p.produk),
           ],
+          if (p.ulasan.isNotEmpty) ...[
+            const JudulBagian('Ulasan pembeli'),
+            Grup(
+              anak: [
+                for (final u in p.ulasan)
+                  Baris(
+                    ikon: 'star',
+                    judul: '${u.bintang} dari 5, ${u.nama}',
+                    keterangan: [u.produk, ?u.label, ?u.isi].join('. '),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

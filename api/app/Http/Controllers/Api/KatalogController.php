@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProdukResource;
 use App\Models\Penjual;
 use App\Models\Produk;
+use App\Models\Ulasan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -27,14 +28,19 @@ class KatalogController extends Controller
         $produk = Produk::tersedia()
             ->with(ProdukResource::RELASI)
             ->when($data['kategori'] ?? null, fn ($q, $kategori) => $q->where('kategori', $kategori))
-            ->when($data['rating_min'] ?? null, fn ($q, $min) => $q->where('rating', '>=', $min))
             ->when($data['cari'] ?? null, function ($q, $cari) {
                 // % dan _ dari pengguna dicari apa adanya, bukan sebagai pola.
                 $pola = '%'.addcslashes($cari, '%_\\').'%';
                 $q->where(fn ($q) => $q->where('nama', 'like', $pola)->orWhereRelation('penjual', 'nama', 'like', $pola));
             })
             ->orderBy('id')
-            ->get();
+            ->get()
+            // Rating dihitung saat diambil, jadi disaring setelahnya.
+            ->when($data['rating_min'] ?? null, fn ($c, $min) => $c->filter(fn (Produk $p) => $p->rating >= $min));
+
+        if (($data['urut'] ?? null) === 'laris') {
+            $produk->loadSum('terjual as jumlah_selesai', 'jumlah');
+        }
 
         $produk = match ($data['urut'] ?? 'hemat') {
             'murah' => $produk->sortBy('harga'),
@@ -67,6 +73,16 @@ class KatalogController extends Controller
                 'jumlah_terjual' => $penjual->jumlah_terjual,
             ],
             'produk' => ProdukResource::collection($produk),
+            'ulasan' => Ulasan::whereNull('disembunyikan_pada')->whereRelation('produk', 'penjual_id', $penjual->id)
+                ->with(['user:id,name', 'produk:id,nama'])->latest('id')->limit(10)->get()
+                ->map(fn (Ulasan $u) => [
+                    'id' => $u->id,
+                    'nama' => $u->user->name,
+                    'produk' => $u->produk->nama,
+                    'bintang' => $u->bintang,
+                    'label' => $u->label,
+                    'isi' => $u->isi,
+                ]),
         ]);
     }
 }

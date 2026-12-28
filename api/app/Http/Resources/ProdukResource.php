@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ProdukResource extends JsonResource
 {
     /** Relasi yang harus dimuat lebih dulu. */
-    public const RELASI = ['acuan', 'penjual.user'];
+    public const RELASI = ['acuan', 'penjual.user', 'penilaian'];
 
     public function toArray(Request $request): array
     {

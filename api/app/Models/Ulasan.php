@@ -15,6 +15,7 @@ class Ulasan extends Model
     {
         return [
             'bintang' => 'integer',
+            'disembunyikan_pada' => 'datetime',
         ];
     }
 

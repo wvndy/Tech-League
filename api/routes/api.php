@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\PengirimanController;
 use App\Http\Controllers\Api\PesananController;
 use App\Http\Controllers\Api\TindakanController;
 use App\Http\Controllers\Api\TokoController;
+use App\Http\Controllers\Api\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/masuk', [AkunController::class, 'masuk'])->middleware('throttle:60,1');
@@ -62,6 +63,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/pesanan/{pesanan}/terima', [PesananController::class, 'terima']);
         Route::post('/pesanan/{pesanan}/lapor', [PesananController::class, 'lapor']);
         Route::post('/pesanan/{pesanan}/beli-lagi', [PesananController::class, 'beliLagi']);
+        Route::post('/pesanan/{pesanan}/ulasan', [UlasanController::class, 'store']);
 
         Route::get('/penawaran', [PenawaranController::class, 'index']);
         Route::post('/penawaran', [PenawaranController::class, 'store']);

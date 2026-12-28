@@ -40,6 +40,7 @@ import '../fitur/pesanan/lacak.dart';
 import '../fitur/pesanan/lapor.dart';
 import '../fitur/pesanan/riwayat.dart';
 import '../fitur/pesanan/terima.dart';
+import '../fitur/pesanan/ulasan.dart';
 import '../fitur/profil/pengaturan.dart';
 import '../fitur/profil/profil.dart';
 import 'peran.dart';
@@ -113,6 +114,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'lapor',
                 builder: (_, state) => LayarLapor(id: _id(state)),
+              ),
+              GoRoute(
+                path: 'ulasan',
+                builder: (_, state) => LayarUlasan(id: _id(state)),
               ),
             ],
           ),

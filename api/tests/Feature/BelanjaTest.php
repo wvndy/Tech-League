@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StatusPesanan;
 use App\Models\Alamat;
 use App\Models\HargaAcuan;
 use App\Models\KeranjangItem;
 use App\Models\Pesanan;
 use App\Models\Produk;
+use App\Models\Ulasan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -76,7 +78,13 @@ class BelanjaTest extends TestCase
         $this->assertCount(3, $nama('cari=bahar'));
         $this->assertSame([], $nama('cari=%25'));
         $this->assertCount(4, $nama('kategori=ikan'));
-        $this->assertNotContains('Telur Ayam Negeri', $nama('rating_min=4.8'));
+        // Rating dan terlaris hanya dari ulasan dan pesanan sungguhan, bukan angka contoh.
+        $this->assertSame([], $nama('rating_min=4.8'));
+        $kembung = $this->produk('Ikan Kembung');
+        $pesanan = Pesanan::create(['kode' => 'JLA-UJI', 'user_id' => User::where('email', 'pembeli@jala.test')->value('id'), 'status' => StatusPesanan::Selesai, 'subtotal' => 114000, 'total' => 114000, 'total_acuan' => 126000]);
+        $item = $pesanan->item()->create(['produk_id' => $kembung->id, 'penjual_id' => $kembung->penjual_id, 'nama' => $kembung->nama, 'satuan' => 'kg', 'jumlah' => 3, 'harga' => 38000, 'harga_acuan' => 42000, 'subtotal' => 114000]);
+        Ulasan::create(['user_id' => $pesanan->user_id, 'pesanan_item_id' => $item->id, 'produk_id' => $kembung->id, 'bintang' => 5]);
+        $this->assertSame(['Ikan Kembung'], $nama('rating_min=4.8'));
         $this->assertSame('Telur Ayam Negeri', $nama('urut=murah')[0]);
         $this->assertSame('Ikan Kembung', $nama('urut=laris')[0]);
         $this->getJson('/api/produk?urut=acak')->assertUnprocessable();
@@ -86,7 +94,8 @@ class BelanjaTest extends TestCase
     {
         DB::enableQueryLog();
         $this->getJson('/api/produk')->assertOk();
-        $this->assertLessThanOrEqual(4, count(DB::getQueryLog()));
+        // Termasuk satu query gabungan untuk ulasan semua produk.
+        $this->assertLessThanOrEqual(5, count(DB::getQueryLog()));
     }
 
     public function test_produk_habis_atau_lewat_masa_layak_tidak_tampil(): void

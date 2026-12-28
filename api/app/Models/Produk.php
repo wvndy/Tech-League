@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusPesanan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,10 +23,49 @@ class Produk extends Model
             'stok' => 'float',
             'panen_pada' => 'datetime',
             'layak_sampai' => 'date',
-            'rating' => 'float',
             'aktif' => 'boolean',
             'is_contoh' => 'boolean',
         ];
+    }
+
+    /**
+     * Rating, jumlah ulasan, dan jumlah terjual dihitung dari ulasan dan pesanan sungguhan,
+     * jadi angka contoh di kolom lama tidak pernah tampil.
+     */
+    public function getRatingAttribute(): ?float
+    {
+        return $this->penilaian ? round((float) $this->penilaian->rata, 1) : null;
+    }
+
+    public function getJumlahUlasanAttribute(): int
+    {
+        return (int) ($this->penilaian->banyak ?? 0);
+    }
+
+    public function getJumlahTerjualAttribute(): float
+    {
+        if (! array_key_exists('jumlah_selesai', $this->attributes)) {
+            $this->loadSum('terjual as jumlah_selesai', 'jumlah');
+        }
+
+        return (float) $this->attributes['jumlah_selesai'];
+    }
+
+    /** Rata-rata dan jumlah ulasan, dimuat sekaligus untuk banyak produk. */
+    public function penilaian(): HasOne
+    {
+        return $this->hasOne(Ulasan::class)->whereNull('disembunyikan_pada')
+            ->selectRaw('produk_id, avg(bintang) as rata, count(*) as banyak')->groupBy('produk_id');
+    }
+
+    public function terjual(): HasMany
+    {
+        return $this->hasMany(PesananItem::class)->whereRelation('pesanan', 'status', StatusPesanan::Selesai);
+    }
+
+    public function ulasan(): HasMany
+    {
+        return $this->hasMany(Ulasan::class)->whereNull('disembunyikan_pada');
     }
 
     public function penjual(): BelongsTo

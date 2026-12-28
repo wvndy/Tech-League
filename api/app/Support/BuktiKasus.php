@@ -18,7 +18,7 @@ class BuktiKasus
     /** @return list<array{0: string, 1: string}> */
     public static function untuk(Kasus $kasus): array
     {
-        $kasus->loadMissing(['produk.penjual.user', 'produk.acuan', 'pesanan.pengiriman.penjual.user']);
+        $kasus->loadMissing(['produk.penjual.user', 'produk.acuan', 'produk.penilaian', 'pesanan.pengiriman.penjual.user']);
 
         return match ($kasus->jenis) {
             JenisKasus::Harga => $kasus->produk ? self::harga($kasus->produk) : [],
@@ -32,7 +32,7 @@ class BuktiKasus
     {
         return [
             ['Akun penjual', self::akun($p->penjual)],
-            ['Riwayat jual', RencanaPesanan::angka($p->penjual->jumlah_terjual).' barang terjual'],
+            ['Riwayat jual', RencanaPesanan::angka($p->penjual->jumlah_terjual).' pesanan selesai'],
             ['Penawaran untuk produk', self::banyak($p->penawaran()->count())],
             ['Pembeli terdampak', self::banyak(self::terjual($p)->distinct()->count('pesanan_id'), 'pesanan')],
         ];

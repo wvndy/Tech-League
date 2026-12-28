@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\URL;
 class KasusResource extends JsonResource
 {
     /** Relasi yang harus dimuat lebih dulu. */
-    public const RELASI = ['produk.acuan', 'produk.penjual.user'];
+    public const RELASI = ['produk.acuan', 'produk.penjual.user', 'produk.penilaian'];
 
     /** Isi lengkap untuk layar 56: bukti, kerja agen, dan usulannya. */
     public bool $lengkap = false;

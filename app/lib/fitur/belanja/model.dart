@@ -56,8 +56,20 @@ class ProfilPenjual {
       rating = ((j['penjual'] as Map)['rating'] as num?)?.toDouble(),
       jumlahUlasan = (j['penjual'] as Map)['jumlah_ulasan'] as int,
       jumlahTerjual = (j['penjual'] as Map)['jumlah_terjual'] as int,
+      ulasan = [
+        for (final u in (j['ulasan'] as List? ?? const []).cast<Map<String, dynamic>>())
+          (
+            id: u['id'] as int,
+            nama: u['nama'] as String,
+            produk: u['produk'] as String,
+            bintang: u['bintang'] as int,
+            label: u['label'] as String?,
+            isi: u['isi'] as String?,
+          ),
+      ],
       produk = daftarProduk(j['produk']);
 
+  final List<({int id, String nama, String produk, int bintang, String? label, String? isi})> ulasan;
   final PenjualRingkas data;
   final double? rating;
   final int jumlahUlasan, jumlahTerjual;

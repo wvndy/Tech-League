@@ -49,7 +49,7 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
       await ref.read(aksiPesananProvider).terima(p, _foto!);
       if (!mounted) return;
       tampilkanPesan(context, 'Pesanan selesai');
-      context.go('/pesanan/${p.id}');
+      context.go('/pesanan/${p.id}/ulasan');
     } on GalatApi catch (e) {
       if (!mounted) return;
       setState(() {
