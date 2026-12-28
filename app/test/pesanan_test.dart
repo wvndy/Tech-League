@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,21 +29,21 @@ Map<String, dynamic> pesanan(String status, {int id = 7, bool dilaporkan = false
     'dibuat': 'Hari ini',
     'tiba': 'Selasa 29 Des, 07.00 sampai 09.00',
     'alamat': 'Jl. Contoh 1, Batam',
-    'kurir': 'Kurir reguler',
+    'kurir': 'Diantar penjual',
     'item': [
       {..._telur, 'kategori': 'pokok', 'foto': null},
     ],
     'subtotal': 137500,
-    'ongkir': 8000,
+    'ongkir': 12000,
     'biaya_layanan': 2000,
-    'total': 147500,
+    'total': 151500,
     'metode': dibayar ? 'DANA' : null,
     'bayar_sebelum': '10.30',
     'dibayar_pada': dibayar ? '28 Des, 10.05' : null,
     'selesai_pada': status == 'selesai' || status == 'dikembalikan' ? '28 Des, 11.00' : null,
     'dilaporkan': dilaporkan,
     'pengiriman': [
-      {'penjual': 'Koperasi Tani Makmur', 'resi': null, 'dikirim_pada': null, 'tiba_pada': null},
+      {'penjual': 'Koperasi Tani Makmur', 'dikirim_pada': status == 'dikirim' || status == 'tiba' ? '13.10' : null, 'tiba_pada': status == 'tiba' ? '15.45' : null},
     ],
     'pilihan_bayar': [
       if (status == 'menunggu_pembayaran') ...[
@@ -54,27 +55,24 @@ Map<String, dynamic> pesanan(String status, {int id = 7, bool dilaporkan = false
 }
 
 Map<String, dynamic> checkout(Map<String, dynamic> isi) {
-  final dingin = isi['kurir'] == 'dingin';
   final sore = isi['slot'] == 'sore';
   return {
     'tanggal': '2026-12-29',
     'slot': sore ? 'sore' : 'pagi',
-    'kurir': dingin ? 'dingin' : 'reguler',
+    'kurir': 'penjual',
     'waktu': 'Selasa 29 Des, ${sore ? '15.00 sampai 17.00' : '07.00 sampai 09.00'}',
     'item': [_telur],
     'subtotal': 137500,
-    'ongkir': dingin ? 12000 : 8000,
+    'ongkir': 12000,
     'biaya_layanan': 2000,
     'hemat': 0,
-    'total': dingin ? 151500 : 147500,
+    'total': 151500,
     'pilihan_waktu': [
       {'tanggal': '2026-12-29', 'slot': 'pagi', 'label': 'Selasa 29 Des, 07.00 sampai 09.00'},
       {'tanggal': '2026-12-29', 'slot': 'sore', 'label': 'Selasa 29 Des, 15.00 sampai 17.00'},
     ],
     'pilihan_kurir': [
-      {'kode': 'dingin', 'nama': 'Kurir pendingin JALA', 'keterangan': 'Diantar terpisah per penjual', 'ongkir': 12000, 'bisa': true},
-      {'kode': 'kargo', 'nama': 'Kargo pendingin gabungan', 'keterangan': 'Kargo gabungan minimal 20 kg.', 'ongkir': 35000, 'bisa': false},
-      {'kode': 'reguler', 'nama': 'Kurir reguler', 'keterangan': 'Tanpa pendingin, per penjual', 'ongkir': 8000, 'bisa': true},
+      {'kode': 'penjual', 'nama': 'Diantar penjual', 'keterangan': 'Tiap penjual mengantar pesanannya sendiri', 'ongkir': 12000, 'bisa': true},
     ],
   };
 }
@@ -137,7 +135,7 @@ void main() {
     await ketuk(t, 'Pesanan');
   }
 
-  testWidgets('checkout sampai dibayar, dengan waktu dan kurir pilihan', (t) async {
+  testWidgets('checkout sampai dibayar, dengan waktu antar pilihan', (t) async {
     server.rute['/pesanan'] = (isi) => isi['total'] == null ? (200, {'data': []}) : (201, {'data': pesanan(status)});
     server.rute['/pesanan/7/bayar'] = (isi) {
       if (isi['metode'] == 'ovo') return (422, {'message': 'OVO belum terhubung, jadi pembayaran tidak diproses.'});
@@ -146,31 +144,29 @@ void main() {
     };
 
     await bukaCheckout(t);
-    expect(find.text('Rp147.500'), findsOneWidget);
+    expect(find.text('Rp151.500'), findsOneWidget);
     expect(find.textContaining('Simulasi'), findsOneWidget);
 
     await ketuk(t, 'Selasa 29 Des');
     await ketuk(t, 'Selasa 29 Des, 15.00 sampai 17.00');
     expect(find.text('Pukul 15.00 sampai 17.00'), findsOneWidget);
 
-    await ketuk(t, 'Kurir reguler');
-    await ketuk(t, 'Kargo pendingin gabungan, Rp35.000');
-    expect(find.text('Pilih pengiriman'), findsOneWidget, reason: 'kurir yang tidak memenuhi syarat tidak bisa dipilih');
-    await ketuk(t, 'Kurir pendingin JALA, Rp12.000');
-    expect(find.text('Rp151.500'), findsOneWidget);
+    // Penjual mengantar sendiri, jadi tidak ada kurir yang bisa dipilih.
+    await ketuk(t, 'Diantar penjual');
+    expect(find.text('Pilih pengiriman'), findsNothing);
 
     await ketuk(t, 'Pilih pembayaran');
-    expect(ke('/pesanan').lastWhere((m) => (m as Map).isNotEmpty), {'tanggal': '2026-12-29', 'slot': 'sore', 'kurir': 'dingin', 'total': 151500});
+    expect(ke('/pesanan').lastWhere((m) => (m as Map).isNotEmpty), {'tanggal': '2026-12-29', 'slot': 'sore', 'total': 151500});
     expect(find.text('Simulasi. Bayar sebelum 10.30.'), findsOneWidget);
 
     await ketuk(t, 'OVO');
-    await ketuk(t, 'Bayar Rp147.500');
+    await ketuk(t, 'Bayar Rp151.500');
     expect(find.textContaining('OVO belum terhubung'), findsOneWidget);
 
     await ketuk(t, 'DANA');
     expect(find.textContaining('OVO belum terhubung'), findsNothing);
-    await ketuk(t, 'Bayar Rp147.500');
-    expect(ke('/pesanan/7/bayar').last, {'metode': 'dana', 'total': 147500});
+    await ketuk(t, 'Bayar Rp151.500');
+    expect(ke('/pesanan/7/bayar').last, {'metode': 'dana', 'total': 151500});
     expect(find.text('Tiba Selasa 29 Des'), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
 
@@ -198,11 +194,7 @@ void main() {
     expect(find.text('Belum ada alamat'), findsOneWidget);
   });
 
-  testWidgets('kurir simulasi dimajukan sampai tiba lalu barang dikonfirmasi dengan foto', (t) async {
-    server.rute['/pesanan/7/simulasi-kurir'] = (_) {
-      status = 'tiba';
-      return (200, {'data': pesanan(status)});
-    };
+  testWidgets('pembeli melihat status antar lalu mengonfirmasi barang dengan foto', (t) async {
     server.rute['/pesanan/7/terima'] = (_) {
       status = 'selesai';
       return (200, {'data': pesanan(status)});
@@ -210,10 +202,13 @@ void main() {
     await bukaPesanan(t, 'dikirim');
     await ketuk(t, 'Lacak');
     expect(find.text('Konfirmasi setelah barang tiba'), findsOneWidget);
-    await ketuk(t, 'Majukan kurir simulasi');
-    expect(ke('/pesanan/7/simulasi-kurir').single, {'dari': 'dikirim'});
+    expect(find.text('Berangkat 13.10'), findsNWidgets(2), reason: 'di garis tahap dan di baris penjual');
+
+    // Penjual menandai sampai, pembeli tinggal menyegarkan.
+    status = 'tiba';
+    await t.fling(find.byType(Scrollable).first, const Offset(0, 600), 1000);
+    await t.pumpAndSettle();
     expect(find.text('Barang sudah tiba'), findsOneWidget);
-    expect(find.text('Majukan kurir simulasi'), findsNothing);
 
     await ketuk(t, 'Periksa dan konfirmasi');
     await ketuk(t, 'Ambil foto dulu');

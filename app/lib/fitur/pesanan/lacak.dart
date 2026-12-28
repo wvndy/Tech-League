@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../inti/api.dart';
 import '../../inti/format.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
-import '../../komponen/lembar.dart';
 import '../../komponen/tahap.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
@@ -16,33 +14,14 @@ import 'model.dart';
 import 'pesanan_ui.dart';
 
 /// Layar 22.
-class LayarLacak extends ConsumerStatefulWidget {
+class LayarLacak extends ConsumerWidget {
   const LayarLacak({super.key, required this.id});
 
   final int id;
 
   @override
-  ConsumerState<LayarLacak> createState() => _LayarLacakState();
-}
-
-class _LayarLacakState extends ConsumerState<LayarLacak> {
-  bool _maju = false;
-
-  Future<void> _majukan(Pesanan p) async {
-    setState(() => _maju = true);
-    try {
-      final baru = await ref.read(aksiPesananProvider).majukanKurir(p);
-      if (mounted) tampilkanPesan(context, 'Simulasi: ${baru.label.toLowerCase()}');
-    } on GalatApi catch (e) {
-      if (mounted) tampilkanPesan(context, e.pesan);
-    } finally {
-      if (mounted) setState(() => _maju = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final data = ref.watch(pesananProvider(widget.id));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(pesananProvider(id));
     final p = data.value;
     final (hari, jam) = p == null ? ('', '') : pisahWaktu(p.tiba);
 
@@ -63,7 +42,7 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
         StatusPesanan.dibayar || StatusPesanan.diproses || StatusPesanan.dikirim => '$jam. ${p!.kode}',
         _ => p!.kode,
       },
-      onSegarkan: () => ref.refresh(pesananProvider(widget.id).future).then((_) {}, onError: (_) {}),
+      onSegarkan: () => ref.refresh(pesananProvider(id).future).then((_) {}, onError: (_) {}),
       dok: [
         if (p?.status == StatusPesanan.menungguPembayaran) Tombol('Bayar sekarang', kaca: true, onTap: () => context.push('/pesanan/${p!.id}/bayar')),
         if (p?.diantar ?? false) const Tombol('Konfirmasi setelah barang tiba', kaca: true, onTap: null),
@@ -71,7 +50,7 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
       ],
       isi: tampilkan(
         data,
-        onCobaLagi: () => ref.invalidate(pesananProvider(widget.id)),
+        onCobaLagi: () => ref.invalidate(pesananProvider(id)),
         tinggi: const [290, 174],
         isi: (p) => [
           if (p.status == StatusPesanan.dibatalkan)
@@ -94,17 +73,18 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
           ),
           Grup(
             anak: [
-              if (p.diantar)
-                Baris(
-                  ikon: 'truck',
-                  judul: _maju ? 'Memajukan kurir' : 'Majukan kurir simulasi',
-                  keterangan: 'Tidak ada kurir sungguhan. Ketuk untuk ke tahap berikutnya.',
-                  onTap: _maju ? null : () => _majukan(p),
-                ),
               if (p.alamat != null) Baris(ikon: 'pin', judul: 'Dikirim ke', keterangan: p.alamat),
               Baris(ikon: 'truck', judul: p.kurir, keterangan: '$hari, ${jam.toLowerCase()}'),
               for (final k in p.pengiriman)
-                Baris(ikon: 'box', judul: k.penjual, keterangan: k.resi == null ? 'Resi dibuat saat barang dikirim' : 'Resi ${k.resi}'),
+                Baris(
+                  ikon: 'box',
+                  judul: k.penjual,
+                  keterangan: k.tiba != null
+                      ? 'Sampai ${k.tiba}'
+                      : k.dikirim != null
+                      ? 'Berangkat ${k.dikirim}'
+                      : 'Belum berangkat',
+                ),
               if (p.metode != null) Baris(ikon: 'wallet', judul: p.metode!, keterangan: 'Pembayaran simulasi, ${p.dibayarPada}'),
             ],
           ),
@@ -125,12 +105,22 @@ class _Tahap extends StatelessWidget {
     final p = pesanan;
     final kini = p.status.index - StatusPesanan.dibayar.index;
     final selesai = p.status == StatusPesanan.selesai;
-    final kiriman = p.pengiriman.firstOrNull;
+    // Beberapa penjual bisa berangkat dan sampai pada jam yang berbeda.
+    String antar(List<String> jam, String kata, String belum) => switch (jam.length) {
+      0 => belum,
+      final n when n < p.pengiriman.length => '$n dari ${p.pengiriman.length} penjual ${kata.toLowerCase()}',
+      _ => '$kata ${jam.last}',
+    };
+    final berangkat = [for (final k in p.pengiriman) ?k.dikirim];
+    final sampai = [for (final k in p.pengiriman) ?k.tiba];
     final tahap = [
       ('Dibayar', 'Dana simulasi ditahan di escrow'),
       ('Dikemas penjual', kini >= 1 ? 'Penjual menyiapkan barang' : 'Menunggu penjual'),
-      ('Di jalan', kiriman?.dikirim == null ? 'Menunggu kurir' : 'Berangkat ${kiriman!.dikirim}'),
-      ('Tiba di alamatmu', kini == 3 ? (p.dilaporkan ? 'Masalah sudah dilaporkan' : 'Periksa barang sebelum konfirmasi') : (kiriman?.tiba ?? 'Menunggu kurir')),
+      ('Di jalan', antar(berangkat, 'Berangkat', 'Menunggu penjual berangkat')),
+      (
+        'Tiba di alamatmu',
+        kini == 3 ? (p.dilaporkan ? 'Masalah sudah dilaporkan' : 'Periksa barang sebelum konfirmasi') : antar(sampai, 'Sampai', 'Menunggu penjual sampai'),
+      ),
       ('Diterima', selesai ? 'Dana simulasi cair ke penjual, ${p.selesaiPada}' : 'Dana cair ke penjual'),
     ];
     return GarisTahap(tahap, kini: selesai ? tahap.length : kini);

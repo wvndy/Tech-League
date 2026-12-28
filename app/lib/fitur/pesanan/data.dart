@@ -9,10 +9,10 @@ import '../belanja/data.dart';
 import 'model.dart';
 
 /// Kosong berarti server yang memilih.
-typedef PilihanCheckout = ({String? tanggal, String? slot, String? kurir});
+typedef PilihanCheckout = ({String? tanggal, String? slot});
 
 final checkoutProvider = FutureProvider.autoDispose.family<Checkout, PilihanCheckout>(
-  (ref, p) async => Checkout.dariJson(await ref.read(apiProvider).ambil('/checkout', {'tanggal': ?p.tanggal, 'slot': ?p.slot, 'kurir': ?p.kurir})),
+  (ref, p) async => Checkout.dariJson(await ref.read(apiProvider).ambil('/checkout', {'tanggal': ?p.tanggal, 'slot': ?p.slot})),
 );
 
 /// [status] berisi "berjalan", "selesai", atau kosong untuk semua.
@@ -55,7 +55,7 @@ class AksiPesanan {
 
   /// Total yang sedang dilihat ikut dikirim, supaya server menolak jika sudah berubah.
   Future<Pesanan> buat(Checkout c) async {
-    final baru = await _kerjakan(() => _api.kirim('/pesanan', {'tanggal': c.tanggal, 'slot': c.slot, 'kurir': c.kurir, 'total': c.total}));
+    final baru = await _kerjakan(() => _api.kirim('/pesanan', {'tanggal': c.tanggal, 'slot': c.slot, 'total': c.total}));
     ref
       ..invalidate(keranjangProvider)
       ..invalidate(katalogProvider)
@@ -65,8 +65,6 @@ class AksiPesanan {
   }
 
   Future<Pesanan> bayar(Pesanan p, String metode) => _kerjakan(() => _api.kirim('/pesanan/${p.id}/bayar', {'metode': metode, 'total': p.total}));
-
-  Future<Pesanan> majukanKurir(Pesanan p) => _kerjakan(() => _api.kirim('/pesanan/${p.id}/simulasi-kurir', {'dari': p.kodeStatus}));
 
   Future<Pesanan> terima(Pesanan p, Uint8List foto) => _kerjakan(() => _api.unggah('/pesanan/${p.id}/terima', {'dingin': '1', 'berat': '1'}, foto));
 

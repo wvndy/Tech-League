@@ -24,7 +24,7 @@ class LayarCheckout extends ConsumerStatefulWidget {
 }
 
 class _LayarCheckoutState extends ConsumerState<LayarCheckout> {
-  PilihanCheckout _pilih = (tanggal: null, slot: null, kurir: null);
+  PilihanCheckout _pilih = (tanggal: null, slot: null);
   Checkout? _terakhir;
   bool _mengirim = false;
   String? _galat;
@@ -35,24 +35,7 @@ class _LayarCheckoutState extends ConsumerState<LayarCheckout> {
       judul: 'Waktu antar',
       isi: (context) => [for (final w in c.pilihanWaktu) Pilihan(judul: w.label, terpilih: w.label == c.waktu, onTap: () => Navigator.pop(context, w))],
     );
-    if (w != null && mounted) setState(() => _pilih = (tanggal: w.tanggal, slot: w.slot, kurir: _pilih.kurir));
-  }
-
-  Future<void> _kurir(Checkout c) async {
-    final kode = await bukaLembar<String>(
-      context,
-      judul: 'Pilih pengiriman',
-      isi: (context) => [
-        for (final k in c.pilihanKurir)
-          Pilihan(
-            judul: '${k.nama}, ${rupiah(k.ongkir)}',
-            keterangan: k.keterangan,
-            terpilih: k.kode == c.kurir,
-            onTap: k.bisa ? () => Navigator.pop(context, k.kode) : null,
-          ),
-      ],
-    );
-    if (kode != null && mounted) setState(() => _pilih = (tanggal: _pilih.tanggal, slot: _pilih.slot, kurir: kode));
+    if (w != null && mounted) setState(() => _pilih = (tanggal: w.tanggal, slot: w.slot));
   }
 
   Future<void> _buat(Checkout c) async {
@@ -93,12 +76,11 @@ class _LayarCheckoutState extends ConsumerState<LayarCheckout> {
       isi: tampilkan(
         c != null ? AsyncData(c) : data,
         onCobaLagi: () {
-          setState(() => _pilih = (tanggal: null, slot: null, kurir: null));
+          setState(() => _pilih = (tanggal: null, slot: null));
           ref.invalidate(checkoutProvider);
         },
         isi: (c) {
           final (hari, jam) = pisahWaktu(c.waktu);
-          final kurir = c.pilihanKurir.firstWhere((k) => k.kode == c.kurir);
           return [
             Grup(
               anak: [
@@ -109,18 +91,12 @@ class _LayarCheckoutState extends ConsumerState<LayarCheckout> {
                   onTap: () => context.push('/alamat'),
                 ),
                 Baris(ikon: 'cal', judul: hari, keterangan: jam, onTap: _mengirim ? null : () => _waktu(c)),
-                Baris(
-                  ikon: 'truck',
-                  judul: kurir.nama,
-                  keterangan: kurir.keterangan,
-                  kanan: Text(rupiah(c.ongkir), style: Teks.isi),
-                  onTap: _mengirim ? null : () => _kurir(c),
-                ),
+                Baris(ikon: 'truck', judul: c.antar.nama, keterangan: c.antar.keterangan, kanan: Text(rupiah(c.ongkir), style: Teks.isi)),
               ],
             ),
             RincianBiaya(item: c.item, ongkir: c.ongkir, biayaLayanan: c.biayaLayanan, total: c.total),
             const Petunjuk('shield', 'Uangmu ditahan di escrow. Penjual menerimanya setelah kamu konfirmasi barang.'),
-            const Petunjuk('alert', 'Simulasi: pembayaran, escrow, dan kurir di aplikasi ini tidak sungguhan.'),
+            const Petunjuk('alert', 'Simulasi: pembayaran dan escrow di aplikasi ini tidak sungguhan.'),
           ];
         },
       ),
