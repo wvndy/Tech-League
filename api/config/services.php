@@ -2,6 +2,12 @@
 
 return [
 
+    'panel_harga' => [
+        'url' => env('PANEL_HARGA_URL', 'https://api-panelhargav2.badanpangan.go.id'),
+        // 10 = Kepulauan Riau.
+        'provinsi' => env('PANEL_HARGA_PROVINSI', 10),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
