@@ -15,6 +15,7 @@ import '../../../komponen/tombol.dart';
 import '../../agen/data.dart';
 import '../../agen/model.dart';
 import '../../belanja/produk_ui.dart';
+import '../../notifikasi/kepala_peran.dart';
 
 /// Bahan listing yang belum sempat terkirim karena tidak ada sinyal.
 typedef DrafOffline = ({String kunci, DateTime dibuat, String teks, Uint8List foto, Uint8List? suara});
@@ -109,6 +110,7 @@ class _LayarDrafOfflineState extends ConsumerState<LayarDrafOffline> {
     final draf = data.value ?? const <DrafOffline>[];
     return Halaman(
       judul: 'Draf offline',
+      aksi: const KepalaPeran(),
       dok: [if (draf.isNotEmpty) Tombol('Kirim sekarang', kaca: true, memuat: _mengirim, onTap: () => _kirim(draf.first))],
       isi: tampilkan(
         data,
@@ -128,7 +130,7 @@ class _LayarDrafOfflineState extends ConsumerState<LayarDrafOffline> {
                       ),
                   ],
                 ),
-                const Petunjuk('wifi', 'Tersimpan di HP ini. Ketuk Kirim sekarang saat sinyal sudah ada.'),
+                const Petunjuk('wifi', 'Tersimpan di HP ini sampai kamu kirim.'),
               ],
       ),
     );

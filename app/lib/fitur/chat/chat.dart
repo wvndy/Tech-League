@@ -13,6 +13,7 @@ import '../../komponen/lembar.dart';
 import '../../komponen/percakapan.dart';
 import '../belanja/produk_ui.dart';
 import '../moderasi/laporkan.dart';
+import '../notifikasi/kepala_peran.dart';
 import 'data.dart';
 
 /// Membuka (atau membuat) obrolan lalu pindah ke layarnya.
@@ -122,6 +123,7 @@ class _LayarChatState extends ConsumerState<LayarChat> {
     final peran = ref.watch(sesiProvider)?.peran;
     return Halaman(
       judul: p?.nama ?? 'Chat',
+      aksi: const KepalaPeran(),
       keterangan: p?.keterangan,
       gulir: _gulir,
       melayang: KotakTulis(teks: _teks, petunjuk: 'Tulis pesan', onKirim: _mengirim || p == null ? null : _kirim),

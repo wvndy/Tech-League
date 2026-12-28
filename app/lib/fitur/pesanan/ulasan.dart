@@ -118,7 +118,7 @@ class _LayarUlasanState extends ConsumerState<LayarUlasan> {
                           onTap: () => setState(() => _bintang = k),
                           child: SizedBox.square(
                             dimension: 48,
-                            child: Center(child: Ikon('star', ukuran: 34, isi: k <= _bintang, warna: k <= _bintang ? w.kuning : w.isian2)),
+                            child: Center(child: Ikon('star', ukuran: 34, penuh: true, warna: k <= _bintang ? w.kuning : w.isian2)),
                           ),
                         ),
                     ],

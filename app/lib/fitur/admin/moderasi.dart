@@ -89,6 +89,7 @@ class _LayarModerasiState extends ConsumerState<LayarModerasi> {
                         ),
                       ],
                     ),
+                  const Petunjuk('shield', 'Pemilik konten diberi tahu alasannya dan bisa menghubungi admin.'),
                 ],
         ),
       ],

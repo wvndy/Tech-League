@@ -57,5 +57,12 @@ void main() {
     await ketuk(t, 'Perbarui sekarang');
     expect(find.text('Panel Harga tidak bisa dihubungi. Harga lama tetap dipakai.'), findsOneWidget);
     await t.pump(const Duration(seconds: 4));
+
+    await t.tap(find.bySemanticsLabel('Kembali'));
+    await t.pumpAndSettle();
+    await _gulirKe(t, 'Laporan bulanan');
+    expect(find.text('Laporan Desember'), findsWidgets);
+    expect(find.text('Rp112.000'), findsOneWidget);
+    expect(find.text('Salin laporan (CSV)'), findsOneWidget);
   });
 }

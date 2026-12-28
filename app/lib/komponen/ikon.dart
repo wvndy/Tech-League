@@ -5,7 +5,7 @@ import '../inti/tema.dart';
 import 'ikon_data.dart';
 
 class Ikon extends StatelessWidget {
-  const Ikon(this.nama, {super.key, this.ukuran = 22, this.warna, this.tebal = 1.8, this.isi = false});
+  const Ikon(this.nama, {super.key, this.ukuran = 22, this.warna, this.tebal = 1.8, this.isi = false, this.penuh = false});
 
   final String nama;
   final double ukuran, tebal;
@@ -14,8 +14,11 @@ class Ikon extends StatelessWidget {
   /// Isian tipis untuk ikon tab yang aktif, seperti di style.css.
   final bool isi;
 
-  static String _diisi(String svg) {
-    const tambah = 'fill="black" fill-opacity=".24" ';
+  /// Isian pejal, untuk bintang penilaian.
+  final bool penuh;
+
+  static String _diisi(String svg, [String pekat = '.24']) {
+    final tambah = 'fill="black" fill-opacity="$pekat" ';
     var hasil = svg.replaceAll('<rect ', '<rect $tambah');
     for (final awal in const ['<path ', '<circle ']) {
       if (hasil.startsWith(awal)) hasil = hasil.replaceFirst(awal, '$awal$tambah');
@@ -25,7 +28,7 @@ class Ikon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SvgPicture.string(
-    '<svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="$tebal" stroke-linecap="round" stroke-linejoin="round">${isi ? _diisi(ikonJala[nama]!) : ikonJala[nama]!}</svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="$tebal" stroke-linecap="round" stroke-linejoin="round">${penuh ? _diisi(ikonJala[nama]!, '1') : isi ? _diisi(ikonJala[nama]!) : ikonJala[nama]!}</svg>',
     width: ukuran,
     height: ukuran,
     excludeFromSemantics: true,

@@ -17,6 +17,7 @@ import '../../komponen/lembar.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
 import '../penjual/statistik.dart';
+import 'kasus.dart';
 
 /// Layar admin 59, 60, dan 62. Semua angka datang dari server apa adanya.
 Future<Map<String, dynamic>> _ambil(Ref ref, String path) async {
@@ -41,6 +42,7 @@ class LayarTransaksi extends ConsumerWidget {
       judul: 'Transaksi',
       akar: true,
       tab: '/admin/transaksi',
+      aksi: const TombolTindakan(),
       onSegarkan: () => ref.refresh(transaksiProvider.future).then((_) {}, onError: (_) {}),
       isi: tampilkan(
         data,
@@ -48,13 +50,14 @@ class LayarTransaksi extends ConsumerWidget {
         tinggi: const [90, 260],
         isi: (j) => [
           const SizedBox(height: 8),
+          Text('Ditahan di escrow, simulasi', style: Teks.sub.copyWith(color: w.tinta2)),
           Text(rupiah(j['ditahan'] as int), style: Teks.lt),
-          Text('Sedang ditahan. Pembayaran masih simulasi.', style: Teks.sub.copyWith(color: w.tinta2)),
+          Text('${j['menunggu']} pesanan menunggu konfirmasi', style: Teks.sub.copyWith(color: w.tinta2)),
           Fakta([
-            ('${j['menunggu']}', 'Menunggu konfirmasi'),
             (rupiah(j['cair_minggu'] as int), 'Cair minggu ini'),
             (rupiah(j['dikembalikan'] as int), 'Dikembalikan'),
           ]),
+          JudulBagian('Terbaru', tautan: 'Audit log', onTap: () => context.push('/admin/audit')),
           if (_daftar(j['terbaru']).isEmpty)
             const Keadaan(ikon: 'wallet', judul: 'Belum ada transaksi', keterangan: 'Pesanan yang sudah dibayar muncul di sini.')
           else
@@ -68,9 +71,13 @@ class LayarTransaksi extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(rupiah(t['total'] as int), style: Teks.sub.copyWith(fontWeight: FontWeight.w600)),
-                        Text(
+                        Label(
                           t['status'] as String,
-                          style: Teks.foot.copyWith(color: t['status'] == 'Sengketa' || t['status'] == 'Tertahan' ? w.merah : w.tinta2),
+                          gaya: switch (t['status']) {
+                            'Sengketa' || 'Tertahan' => GayaLabel.merah,
+                            'Ditahan' => GayaLabel.utama,
+                            _ => GayaLabel.redup,
+                          },
                         ),
                       ],
                     ),
@@ -79,7 +86,6 @@ class LayarTransaksi extends ConsumerWidget {
                   ),
               ],
             ),
-          Grup(anak: [Baris(ikon: 'doc', judul: 'Audit log', onTap: () => context.push('/admin/audit'))]),
         ],
       ),
     );
@@ -115,8 +121,8 @@ class _LayarHargaAcuanState extends ConsumerState<LayarHargaAcuan> {
     final data = ref.watch(hargaAcuanProvider);
     return Halaman(
       judul: 'Harga acuan',
-      keterangan: data.value?['tanggal'] == null ? null : 'Per ${data.value!['tanggal']}',
-      dok: [Tombol('Perbarui sekarang', kaca: true, memuat: _mengambil, onTap: _perbarui)],
+      aksi: const TombolTindakan(),
+      keterangan: data.value?['tanggal'] == null ? null : '${data.value!['sumber']}, per ${data.value!['tanggal']}',
       isi: tampilkan(
         data,
         onCobaLagi: () => ref.invalidate(hargaAcuanProvider),
@@ -130,18 +136,15 @@ class _LayarHargaAcuanState extends ConsumerState<LayarHargaAcuan> {
                 for (final h in _daftar(j['data']))
                   Baris(
                     judul: h['komoditas'] as String,
-                    keterangan: 'Per ${h['satuan']}, ${h['tanggal']}',
-                    kanan: Text(rupiah(h['harga'] as int), style: Teks.hl),
+                    // Tanggal disebut hanya kalau beda dengan tanggal di bawah judul.
+                    keterangan: (j['tanggal'] as String).startsWith(h['tanggal'] as String) ? null : 'Per ${h['tanggal']}',
+                    kanan: Text('${rupiah(h['harga'] as int)}/${h['satuan']}', style: Teks.hl),
                   ),
               ],
             ),
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(
-              'Sumber: ${j['sumber']}. Diambil otomatis pukul 08.00 dan 14.00. Penjual dan admin tidak bisa mengubah angkanya.',
-              style: Teks.foot.copyWith(color: context.w.tinta2),
-            ),
-          ),
+          const SizedBox(height: 14),
+          Tombol('Perbarui sekarang', ikon: 'refresh', gaya: GayaTombol.kedua, memuat: _mengambil, onTap: _perbarui),
+          const Petunjuk('lock', 'Penjual dan admin tidak bisa mengubah harga acuan.'),
         ],
       ),
     );
@@ -162,8 +165,8 @@ class LayarLaporanAdmin extends ConsumerWidget {
     final j = data.value;
     return Halaman(
       judul: j == null ? 'Laporan' : 'Laporan ${j['bulan']}',
+      aksi: const TombolTindakan(),
       onSegarkan: () => ref.refresh(laporanProvider.future).then((_) {}, onError: (_) {}),
-      dok: [if (j != null) Tombol('Salin laporan (CSV)', kaca: true, gaya: GayaTombol.kedua, onTap: () => _salin(context, j['csv'] as String))],
       isi: tampilkan(
         data,
         onCobaLagi: () => ref.invalidate(laporanProvider),
@@ -171,7 +174,7 @@ class LayarLaporanAdmin extends ConsumerWidget {
         isi: (j) => [
           const SizedBox(height: 8),
           Text(rupiah(j['total'] as int), style: Teks.lt),
-          Text(bandingBulan(j['total'] as int, j['lalu'] as int, j['bulan_lalu'] as String), style: Teks.sub.copyWith(color: context.w.tinta2)),
+          BandingBulan(j['total'] as int, j['lalu'] as int, j['bulan_lalu'] as String),
           Batang([for (final b in _daftar(j['bulanan'])) (label: b['label'] as String, nilai: b['nilai'] as int)]),
           Fakta([
             ('${j['penjual_aktif']}', 'Penjual aktif'),
@@ -179,6 +182,8 @@ class LayarLaporanAdmin extends ConsumerWidget {
             (j['di_bawah_acuan'] == null ? 'Belum ada' : '${angka((j['di_bawah_acuan'] as num).toDouble())}%', 'Rata-rata di bawah acuan'),
             (j['sengketa'] == null ? 'Belum ada' : '${angka((j['sengketa'] as num).toDouble())}%', 'Pesanan bersengketa'),
           ]),
+          const SizedBox(height: 16),
+          Tombol('Salin laporan (CSV)', gaya: GayaTombol.kedua, onTap: () => _salin(context, j['csv'] as String)),
         ],
       ),
     );

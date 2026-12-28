@@ -116,6 +116,13 @@ class _LayarRiwayatHargaState extends ConsumerState<LayarRiwayatHarga> {
             if (nilai.isEmpty)
               Text('Belum ada harga acuan dalam 14 hari terakhir', style: redup)
             else ...[
+              Wrap(
+                spacing: 16,
+                children: [
+                  if (r.acuan case final acuan?) _Legenda(w.utama, 'Acuan ${rupiah(acuan)}'),
+                  if (r.harga case final harga?) _Legenda(w.tinta, 'Termurah di JALA ${rupiah(harga)}'),
+                ],
+              ),
               GrafikHarga(nilai, patokan: r.harga),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -127,10 +134,7 @@ class _LayarRiwayatHargaState extends ConsumerState<LayarRiwayatHarga> {
               ]),
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text(
-                  'Garis berwarna: harga acuan. Garis gelap: termurah di JALA. ${r.sumber}',
-                  style: Teks.foot.copyWith(color: w.tinta2),
-                ),
+                child: Text('Sumber: ${r.sumber}', style: Teks.foot.copyWith(color: w.tinta2)),
               ),
             ],
           ];
@@ -138,4 +142,21 @@ class _LayarRiwayatHargaState extends ConsumerState<LayarRiwayatHarga> {
       ),
     );
   }
+}
+
+class _Legenda extends StatelessWidget {
+  const _Legenda(this.warna, this.teks);
+
+  final Color warna;
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 8,
+    children: [
+      Container(width: 14, height: 2, color: warna),
+      Text(teks, style: Teks.foot.copyWith(color: context.w.tinta2)),
+    ],
+  );
 }

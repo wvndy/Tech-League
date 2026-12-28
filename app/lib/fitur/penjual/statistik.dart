@@ -11,6 +11,7 @@ import '../../komponen/batang.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../belanja/produk_ui.dart';
+import '../notifikasi/kepala_peran.dart';
 
 typedef Statistik = ({
   String bulan,
@@ -43,11 +44,29 @@ final statistikProvider = FutureProvider.autoDispose<Statistik>((ref) async {
 });
 
 /// Perbandingan hanya disebut kalau bulan lalu memang ada penjualan.
-String bandingBulan(int total, int lalu, String bulanLalu) {
-  if (lalu == 0) return 'Dari pesanan yang sudah selesai';
-  final persen = ((total - lalu) * 100 / lalu).round();
-  if (persen == 0) return 'Sama dengan $bulanLalu';
-  return '${persen > 0 ? 'Naik' : 'Turun'} ${persen.abs()}% dari $bulanLalu';
+class BandingBulan extends StatelessWidget {
+  const BandingBulan(this.total, this.lalu, this.bulanLalu, {super.key});
+
+  final int total, lalu;
+  final String bulanLalu;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.w;
+    final redup = Teks.sub.copyWith(color: w.tinta2);
+    if (lalu == 0) return Text('Dari pesanan yang sudah selesai', style: redup);
+    final persen = ((total - lalu) * 100 / lalu).round();
+    if (persen == 0) return Text('Sama dengan $bulanLalu', style: redup);
+    return Text.rich(
+      TextSpan(
+        style: redup,
+        children: [
+          TextSpan(text: '${persen > 0 ? 'Naik' : 'Turun'} ${persen.abs()}%', style: TextStyle(color: persen > 0 ? w.hijau : w.merah)),
+          TextSpan(text: ' dari $bulanLalu'),
+        ],
+      ),
+    );
+  }
 }
 
 /// Layar 43.
@@ -56,11 +75,11 @@ class LayarStatistik extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final w = context.w;
     final data = ref.watch(statistikProvider);
     final s = data.value;
     return Halaman(
-      judul: s == null ? 'Statistik' : 'Statistik ${s.bulan}',
+      judul: s == null ? 'Penjualan' : 'Penjualan ${s.bulan}',
+      aksi: const KepalaPeran(),
       onSegarkan: () => ref.refresh(statistikProvider.future).then((_) {}, onError: (_) {}),
       isi: tampilkan(
         data,
@@ -69,17 +88,17 @@ class LayarStatistik extends ConsumerWidget {
         isi: (s) => [
           const SizedBox(height: 8),
           Text(rupiah(s.total), style: Teks.lt),
-          Text(bandingBulan(s.total, s.lalu, s.bulanLalu), style: Teks.sub.copyWith(color: w.tinta2)),
+          BandingBulan(s.total, s.lalu, s.bulanLalu),
           Batang(s.harian),
           Fakta([
-            ('${angka(s.kg)} kg', 'Terjual bulan ini'),
+            ('${angka(s.kg)} kg', 'Terjual'),
             ('${s.pesanan}', 'Pesanan selesai'),
-            s.rating == null ? ('Baru', 'Belum ada ulasan') : ('${angka(s.rating!)} dari 5', 'Penilaian'),
+            s.rating == null ? ('Baru', 'Belum ada ulasan') : ('${angka(s.rating!)} dari 5', 'Rating'),
             s.diBawahAcuan == null
                 ? ('Belum ada', 'Selisih dengan acuan')
                 : ('${angka(s.diBawahAcuan!.abs())}%', 'Rata-rata di ${s.diBawahAcuan! < 0 ? 'atas' : 'bawah'} acuan'),
           ]),
-          if (s.ramai case final ramai?) Grup(anak: [Baris(ikon: 'clock', judul: 'Paling ramai', keterangan: 'Pukul $ramai')]),
+          if (s.ramai case final ramai?) Petunjuk('clock', 'Pembeli paling ramai pukul $ramai.'),
         ],
       ),
     );

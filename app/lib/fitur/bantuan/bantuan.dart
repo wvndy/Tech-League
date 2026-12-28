@@ -10,6 +10,7 @@ import '../../komponen/halaman.dart';
 import '../../komponen/ikon.dart';
 import '../../komponen/lembar.dart';
 import '../chat/chat.dart';
+import '../notifikasi/kepala_peran.dart';
 
 /// Jawaban hanya menyebut hal yang benar-benar dilakukan aplikasi.
 const _tanya = [
@@ -65,6 +66,7 @@ class _LayarBantuanState extends ConsumerState<LayarBantuan> {
     ];
     return Halaman(
       judul: 'Bantuan',
+      aksi: const KepalaPeran(),
       isi: [
         Container(
           height: 48,
