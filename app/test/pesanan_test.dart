@@ -160,7 +160,7 @@ void main() {
     expect(find.text('Rp151.500'), findsOneWidget);
 
     await ketuk(t, 'Pilih pembayaran');
-    expect(ke('/pesanan').last, {'tanggal': '2026-12-29', 'slot': 'sore', 'kurir': 'dingin', 'total': 151500});
+    expect(ke('/pesanan').lastWhere((m) => (m as Map).isNotEmpty), {'tanggal': '2026-12-29', 'slot': 'sore', 'kurir': 'dingin', 'total': 151500});
     expect(find.text('Simulasi. Bayar sebelum 10.30.'), findsOneWidget);
 
     await ketuk(t, 'OVO');

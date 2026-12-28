@@ -94,7 +94,9 @@ class _HalamanState extends State<Halaman> {
     final alas = alasBawah(context);
     final gelap = Theme.of(context).brightness == Brightness.dark;
     final mengetik = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final bawah = (melayang == null ? 0 : (mengetik ? 20 : 116)) + (bilah == null ? 0 : 60) + (dok.isEmpty ? 96.0 : 14.0 + dok.length * 62);
+    // Tombol bawah dan kotak tulis punya ruang sendiri, jadi daftar tidak perlu jarak tambahan untuknya.
+    final tertambat = melayang != null || dok.isNotEmpty;
+    final bawah = tertambat ? 12.0 : (bilah == null ? 96.0 : 156.0);
 
     final kepalaDanIsi = [
       // Di layar utama judul sejajar dengan tombol kanan atas.
@@ -120,7 +122,9 @@ class _HalamanState extends State<Halaman> {
       controller: widget.gulir,
       physics: onSegarkan == null ? null : const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: sampul != null ? EdgeInsets.only(bottom: alas + bawah) : EdgeInsets.fromLTRB(20, aman.top + (akar ? 6 : 58), 20, alas + bawah),
+      padding: sampul != null
+          ? EdgeInsets.only(bottom: tertambat ? bawah : alas + bawah)
+          : EdgeInsets.fromLTRB(20, aman.top + (akar ? 6 : 58), 20, tertambat ? bawah : alas + bawah),
       children: sampul == null
           ? kepalaDanIsi
           : [
@@ -153,8 +157,18 @@ class _HalamanState extends State<Halaman> {
       child: Scaffold(
         body: Stack(
           children: [
-            NotificationListener<ScrollNotification>(onNotification: _digulir, child: gulir),
-            // Isi memudar saat lewat di bawah status bar dan di balik tab bar.
+            Column(
+              children: [
+                Expanded(child: NotificationListener<ScrollNotification>(onNotification: _digulir, child: gulir)),
+                if (melayang != null) Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, mengetik ? 12 : alas + (tab == null ? 0 : 70)), child: melayang),
+                if (dok.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20, 8, 20, alas + 8),
+                    child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: dok),
+                  ),
+              ],
+            ),
+            // Isi memudar saat lewat di bawah status bar.
             Positioned(
               top: 0,
               left: 0,
@@ -164,20 +178,10 @@ class _HalamanState extends State<Halaman> {
                 child: AnimatedOpacity(
                   opacity: _tergulir ? 1 : 0,
                   duration: const Duration(milliseconds: 250),
-                  child: _Pudar(w.latar, atas: true),
+                  child: _Pudar(w.latar),
                 ),
               ),
             ),
-            if (tab != null || dok.isNotEmpty)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: alas + (dok.isEmpty ? 70 : 52 + dok.length * 62),
-                child: IgnorePointer(
-                  child: _Pudar(w.latar, atas: false),
-                ),
-              ),
             if (!akar)
               Positioned(
                 top: aman.top + 4,
@@ -212,14 +216,6 @@ class _HalamanState extends State<Halaman> {
                 bottom: alas + (kecil ? 0 : 70),
                 height: kecil ? 62 : 52,
                 child: bilah,
-              ),
-            if (melayang != null) Positioned(left: 16, right: 16, bottom: mengetik ? 12 : alas + (tab == null ? 0 : 70), child: melayang),
-            if (dok.isNotEmpty)
-              Positioned(
-                left: 20,
-                right: 20,
-                bottom: alas + 8,
-                child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: dok),
               ),
           ],
         ),
@@ -274,19 +270,18 @@ class _Judul extends StatelessWidget {
 }
 
 class _Pudar extends StatelessWidget {
-  const _Pudar(this.warna, {required this.atas});
+  const _Pudar(this.warna);
 
   final Color warna;
-  final bool atas;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       gradient: LinearGradient(
-        begin: atas ? Alignment.topCenter : Alignment.bottomCenter,
-        end: atas ? Alignment.bottomCenter : Alignment.topCenter,
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
         colors: [warna, warna, warna.withValues(alpha: 0)],
-        stops: atas ? const [0, .76, 1] : const [0, .76, 1],
+        stops: const [0, .76, 1],
       ),
     ),
   );
