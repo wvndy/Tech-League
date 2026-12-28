@@ -61,4 +61,15 @@ class RingkasanTest extends TestCase
         $this->sebagai('pembeli');
         $this->getJson('/api/penjual/statistik')->assertForbidden();
     }
+
+    public function test_transaksi_dan_laporan_admin(): void
+    {
+        $this->sebagai('admin');
+
+        $this->getJson('/api/admin/transaksi')->assertOk()
+            ->assertJsonPath('ditahan', 56000)
+            ->assertJsonPath('menunggu', 1)
+            ->assertJsonPath('cair_minggu', 112000)
+            ->assertJsonCount(2, 'terbaru');
+    }
 }

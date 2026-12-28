@@ -6,6 +6,7 @@ import '../fitur/admin/audit.dart';
 import '../fitur/admin/detail_kasus.dart';
 import '../fitur/admin/kasus.dart';
 import '../fitur/admin/moderasi.dart';
+import '../fitur/admin/ringkasan.dart';
 import '../fitur/penjual/statistik.dart';
 import '../fitur/admin/tindakan.dart';
 import '../fitur/agen/agen.dart';
@@ -161,6 +162,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       _tab('/admin/moderasi', (_) => const LayarModerasi()),
       _tab('/admin/ai', (_) => const LayarTindakan(tab: true)),
+      _tab('/admin/transaksi', (_) => const LayarTransaksi()),
       _tab('/profil', (_) => const LayarProfil()),
       GoRoute(path: '/notifikasi', builder: (_, _) => const LayarNotifikasi()),
       GoRoute(path: '/chat', builder: (_, _) => const LayarDaftarChat()),

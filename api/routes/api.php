@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminRingkasanController;
 use App\Http\Controllers\Api\AgentRunController;
 use App\Http\Controllers\Api\AkunController;
 use App\Http\Controllers\Api\AlamatController;
@@ -112,6 +113,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/tindakan', [TindakanController::class, 'index']);
         Route::post('/tindakan/jalankan', [TindakanController::class, 'jalankan']);
         Route::get('/audit', [TindakanController::class, 'audit']);
+        Route::get('/transaksi', [AdminRingkasanController::class, 'transaksi']);
         Route::get('/moderasi', [ModerasiController::class, 'index']);
         Route::post('/moderasi', [ModerasiController::class, 'putus']);
     });
