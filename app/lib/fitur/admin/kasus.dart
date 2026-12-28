@@ -33,6 +33,7 @@ class LayarKasus extends ConsumerWidget {
       },
       akar: true,
       tab: '/admin',
+      aksi: const TombolTindakan(),
       onSegarkan: () => ref.refresh(ringkasanAdminProvider.future).then((_) {}, onError: (_) {}),
       isi: tampilkan(
         data,
@@ -113,5 +114,16 @@ class _KartuTindakan extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Kanan atas layar admin: tindakan agen yang menunggu diperiksa.
+class TombolTindakan extends ConsumerWidget {
+  const TombolTindakan({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final banyak = ref.watch(ringkasanAdminProvider).value?.tindakan ?? 0;
+    return TombolLencana('spark', label: banyak == 0 ? 'Tindakan' : 'Tindakan, $banyak menunggu', angka: banyak, onTap: () => context.push('/admin/tindakan'));
   }
 }

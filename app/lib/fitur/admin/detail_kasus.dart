@@ -16,6 +16,7 @@ import '../belanja/model.dart';
 import '../belanja/produk_ui.dart';
 import 'data.dart';
 import 'model.dart';
+import 'kasus.dart';
 
 /// Layar 56.
 class LayarDetailKasus extends ConsumerStatefulWidget {
@@ -70,6 +71,7 @@ class _LayarDetailKasusState extends ConsumerState<LayarDetailKasus> {
     final bebas = d != null && !d.agenBekerja && !_mengirim;
 
     return Halaman(
+      aksi: const TombolTindakan(),
       judul: d?.kasus.judul ?? 'Detail kasus',
       keterangan: d?.kasus.ringkasan,
       onSegarkan: () => ref.refresh(sumber.future).then((_) {}, onError: (_) {}),
