@@ -41,17 +41,20 @@ class AmbilHargaAcuan extends Command
 
         foreach (self::PADANAN as $diPanel => $komoditas) {
             // Angka daerah didahulukan. Nol berarti daerah itu tidak melapor hari itu.
-            $sumber = ($daerah['harga'][$diPanel] ?? 0) > 0 ? $daerah : $nasional;
-            $harga = $sumber['harga'][$diPanel] ?? 0;
-            if ($harga <= 0) {
-                continue;
-            }
+            // Harga kemarin ikut disimpan, supaya riwayat harga punya isi sejak awal.
+            foreach (['kemarin' => 'tanggal_kemarin', 'harga' => 'tanggal'] as $kolom => $tanggal) {
+                $sumber = ($daerah[$kolom][$diPanel] ?? 0) > 0 ? $daerah : $nasional;
+                $harga = $sumber[$kolom][$diPanel] ?? 0;
+                if ($harga <= 0 || $sumber[$tanggal] === null) {
+                    continue;
+                }
 
-            HargaAcuan::updateOrCreate(
-                ['komoditas' => $komoditas, 'tanggal' => $sumber['tanggal']],
-                ['harga' => $harga, 'satuan' => 'kg', 'sumber' => 'Panel Harga Badan Pangan Nasional, '.$sumber['wilayah'], 'is_contoh' => false],
-            );
-            $tersimpan++;
+                HargaAcuan::updateOrCreate(
+                    ['komoditas' => $komoditas, 'tanggal' => $sumber[$tanggal]],
+                    ['harga' => $harga, 'satuan' => 'kg', 'sumber' => 'Panel Harga Badan Pangan Nasional, '.$sumber['wilayah'], 'is_contoh' => false],
+                );
+                $tersimpan += (int) ($kolom === 'harga');
+            }
         }
 
         if ($tersimpan === 0) {
@@ -65,7 +68,7 @@ class AmbilHargaAcuan extends Command
         return self::SUCCESS;
     }
 
-    /** @return ?array{tanggal: CarbonImmutable, wilayah: string, harga: array<string, int>} */
+    /** @return ?array{tanggal: CarbonImmutable, tanggal_kemarin: ?CarbonImmutable, wilayah: string, harga: array<string, int>, kemarin: array<string, int>} */
     private function ambil(?int $provinsi): ?array
     {
         try {
@@ -74,21 +77,32 @@ class AmbilHargaAcuan extends Command
                 ->json();
 
             $info = $jawab['request_data'][0];
-            [$hari, $bulan, $tahun] = explode(' ', $info['today']);
-            $ke = array_search($bulan, self::BULAN, true);
-            if ($ke === false) {
+            $tanggal = $this->tanggal($info['today']);
+            if ($tanggal === null) {
                 return null;
             }
+            $kolom = fn (string $k) => collect($jawab['data'])->mapWithKeys(fn (array $b) => [$b['name'] => (int) round((float) ($b[$k] ?? 0))])->all();
 
             return [
-                'tanggal' => CarbonImmutable::create((int) $tahun, $ke + 1, (int) $hari),
+                'tanggal' => $tanggal,
+                'tanggal_kemarin' => isset($info['yesterday']) ? $this->tanggal($info['yesterday']) : null,
                 'wilayah' => $provinsi ? $info['nasional'] : 'rata-rata nasional',
-                'harga' => collect($jawab['data'])->mapWithKeys(fn (array $b) => [$b['name'] => (int) round((float) $b['today'])])->all(),
+                'harga' => $kolom('today'),
+                'kemarin' => $kolom('yesterday'),
             ];
         } catch (Throwable $e) {
             report($e);
 
             return null;
         }
+    }
+
+    /** "28 Desember 2026" menjadi tanggal. */
+    private function tanggal(string $teks): ?CarbonImmutable
+    {
+        [$hari, $bulan, $tahun] = explode(' ', $teks);
+        $ke = array_search($bulan, self::BULAN, true);
+
+        return $ke === false ? null : CarbonImmutable::create((int) $tahun, $ke + 1, (int) $hari);
     }
 }

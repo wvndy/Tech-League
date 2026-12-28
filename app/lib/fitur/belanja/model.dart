@@ -15,6 +15,7 @@ class Produk {
     : id = j['id'] as int,
       nama = j['nama'] as String,
       kategori = j['kategori'] as String,
+      komoditas = j['komoditas'] as String?,
       satuan = j['satuan'] as String,
       harga = j['harga'] as int,
       stok = (j['stok'] as num).toDouble(),
@@ -34,6 +35,7 @@ class Produk {
 
   final int id, harga, jumlahUlasan, sisaHari;
   final String nama, kategori, satuan, panen, layakSampai;
+  final String? komoditas;
   final double stok;
   final bool tersedia;
   final String? foto, catatan;

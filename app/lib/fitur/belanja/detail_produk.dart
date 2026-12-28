@@ -96,6 +96,8 @@ class _LayarDetailProdukState extends ConsumerState<LayarDetailProduk> {
             ),
             if (p.tersedia && p.stok >= minTawar)
               Baris(ikon: 'tag', judul: 'Ajukan penawaran', keterangan: 'Untuk pembelian $minTawar ${p.satuan} ke atas', onTap: () => bukaTawaran(context, p)),
+            if (p.komoditas case final komoditas?)
+              Baris(ikon: 'chart', judul: 'Riwayat harga', onTap: () => context.push(Uri(path: '/harga', queryParameters: {'komoditas': komoditas}).toString())),
           ],
         ),
         Align(alignment: Alignment.centerLeft, child: Tautan('Laporkan listing', onTap: () => laporkanKonten(context, ref, 'produk', p.id))),

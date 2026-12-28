@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AgentRunController;
 use App\Http\Controllers\Api\AkunController;
 use App\Http\Controllers\Api\AlamatController;
 use App\Http\Controllers\Api\ApprovalController;
+use App\Http\Controllers\Api\HargaController;
 use App\Http\Controllers\Api\KasusController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
@@ -52,6 +53,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/keranjang', [KeranjangController::class, 'index']);
         Route::put('/keranjang/{produk}', [KeranjangController::class, 'atur']);
+
+        Route::get('/harga/riwayat', [HargaController::class, 'riwayat']);
+        Route::post('/harga/pengingat', [HargaController::class, 'pengingat']);
 
         Route::get('/alamat', [AlamatController::class, 'index']);
         Route::post('/alamat', [AlamatController::class, 'store']);

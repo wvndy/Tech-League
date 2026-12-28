@@ -24,6 +24,7 @@ import '../fitur/belanja/katalog.dart';
 import '../fitur/belanja/keranjang.dart';
 import '../fitur/belanja/penjual.dart';
 import '../fitur/chat/chat.dart';
+import '../fitur/harga/riwayat_harga.dart';
 import '../fitur/notifikasi/notifikasi.dart';
 import '../fitur/penjual/detail_penawaran.dart';
 import '../fitur/penjual/kirim_resi.dart';
@@ -164,6 +165,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/chat', builder: (_, _) => const LayarDaftarChat()),
       GoRoute(path: '/bantuan', builder: (_, _) => const LayarBantuan()),
       GoRoute(path: '/garansi', builder: (_, _) => const LayarGaransi()),
+      GoRoute(path: '/harga', builder: (_, state) => LayarRiwayatHarga(komoditas: state.uri.queryParameters['komoditas'] ?? '')),
       GoRoute(
         path: r'/chat/:id(\d+)',
         builder: (_, state) => LayarChat(id: _id(state)),

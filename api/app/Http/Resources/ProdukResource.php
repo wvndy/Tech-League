@@ -18,6 +18,7 @@ class ProdukResource extends JsonResource
             'id' => $this->id,
             'nama' => $this->nama,
             'kategori' => $this->kategori,
+            'komoditas' => $this->komoditas,
             'satuan' => $this->satuan,
             'harga' => $this->harga,
             'stok' => $this->stok,

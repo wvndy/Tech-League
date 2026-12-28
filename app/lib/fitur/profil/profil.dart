@@ -57,6 +57,7 @@ class LayarProfil extends ConsumerWidget {
               Grup(
                 anak: [
                   Baris(ikon: 'cart', judul: 'Keranjang', onTap: () => context.push('/keranjang')),
+                  Baris(ikon: 'chart', judul: 'Riwayat harga', onTap: () => context.push('/harga')),
                   Baris(ikon: 'shield', judul: 'Garansi segar', onTap: () => context.push('/garansi')),
                 ],
               ),
