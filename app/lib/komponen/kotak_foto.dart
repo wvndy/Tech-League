@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../inti/tema.dart';
 import 'ikon.dart';
+import 'kaca.dart';
 import 'tombol.dart';
 
 /// Tempat foto yang diambil pengguna. Diketuk untuk mengambil atau mengulang.
@@ -35,10 +36,12 @@ class KotakFoto extends StatelessWidget {
                         right: 10,
                         bottom: 10,
                         child: ExcludeSemantics(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                            decoration: BoxDecoration(color: w.permukaan, borderRadius: BorderRadius.circular(20)),
-                            child: Text('Ambil ulang', style: Teks.sub.copyWith(fontWeight: FontWeight.w600)),
+                          child: KacaJala(
+                            radius: 20,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                              child: Text('Ambil ulang', style: Teks.sub.copyWith(fontWeight: FontWeight.w600)),
+                            ),
                           ),
                         ),
                       ),

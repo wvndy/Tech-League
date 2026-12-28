@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jala/inti/format.dart';
 import 'package:jala/inti/peran.dart';
 import 'package:jala/inti/tema.dart';
+import 'package:jala/komponen/kaca.dart';
 
 import 'alat_uji.dart';
 
@@ -72,11 +73,11 @@ void main() {
 
   testWidgets('mode gelap dan kurangi transparansi berfungsi dan tersimpan', (t) async {
     await bukaProfil(t);
-    expect(find.byType(BackdropFilter), findsWidgets);
+    expect(find.byType(LensaKaca), findsWidgets);
     await ketuk(t, 'Pengaturan');
     await ketuk(t, 'Gelap');
     await ketuk(t, 'Kurangi transparansi');
-    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(LensaKaca), findsNothing);
     expect(simpan.isi['gelap'], '1');
     expect(simpan.isi['solid'], '1');
 

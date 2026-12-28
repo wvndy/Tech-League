@@ -23,7 +23,7 @@ Future<T?> bukaLembar<T>(BuildContext context, {required String judul, required 
         radius: 43,
         warna: w.lembar,
         warnaSolid: w.latar,
-        blur: 30,
+        tebal: true,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
           child: Column(

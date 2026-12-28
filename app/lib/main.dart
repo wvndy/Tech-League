@@ -5,9 +5,11 @@ import 'inti/penyimpanan.dart';
 import 'inti/router.dart';
 import 'inti/setelan.dart';
 import 'inti/tema.dart';
+import 'komponen/kaca.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await muatKaca();
   var awal = const <String, String>{};
   try {
     awal = await const Penyimpanan().bacaSemua();
