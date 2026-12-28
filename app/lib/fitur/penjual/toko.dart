@@ -32,6 +32,7 @@ class LayarToko extends ConsumerWidget {
       judul: data.hasValue ? '$sapa, ${data.requireValue.nama}' : sapa,
       akar: true,
       tab: '/toko',
+      aksi: const TombolPenawaran(),
       onSegarkan: () => ref.refresh(tokoProvider.future).then((_) {}, onError: (_) {}),
       isi: tampilkan(
         data,

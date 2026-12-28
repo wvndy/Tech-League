@@ -6,6 +6,9 @@ import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../belanja/produk_ui.dart';
 import 'model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../komponen/tombol.dart';
+import 'data.dart';
 
 /// Pilihan di atas layar 38 dan 40.
 class SegmenPesanan extends StatelessWidget {
@@ -72,5 +75,16 @@ class BarisKiriman extends StatelessWidget {
       kanan: Text(rupiah(k.total), style: Teks.hl),
       onTap: () => context.push('/toko/pengiriman/${k.id}'),
     );
+  }
+}
+
+/// Kanan atas layar penjual: penawaran yang menunggu jawaban.
+class TombolPenawaran extends ConsumerWidget {
+  const TombolPenawaran({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final banyak = ref.watch(tokoProvider).value?.penawaran?.banyak ?? 0;
+    return TombolLencana('tag', label: banyak == 0 ? 'Penawaran' : 'Penawaran, $banyak menunggu', angka: banyak, onTap: () => context.go('/toko/penawaran'));
   }
 }

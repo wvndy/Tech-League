@@ -24,6 +24,7 @@ class _LayarPesananMasukState extends ConsumerState<LayarPesananMasuk> {
     final sumber = daftarKirimanProvider(_status);
     return Halaman(
       judul: 'Pesanan',
+      aksi: const TombolPenawaran(),
       akar: true,
       tab: '/toko/pesanan',
       onSegarkan: () => ref.refresh(sumber.future).then((_) {}, onError: (_) {}),

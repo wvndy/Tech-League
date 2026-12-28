@@ -18,6 +18,7 @@ import '../../agen/data.dart';
 import '../../agen/model.dart';
 import '../../belanja/produk_ui.dart';
 import 'bahan.dart';
+import '../penjual_ui.dart';
 
 /// Layar 36. Produk baru tersimpan setelah "Terbitkan" ditekan.
 class LayarDrafListing extends ConsumerStatefulWidget {
@@ -83,6 +84,7 @@ class _LayarDrafListingState extends ConsumerState<LayarDrafListing> {
     final harga = _harga ?? l.harga;
     void ubahHarga(int v) => setState(() => _harga = v);
     return Halaman(
+      aksi: const TombolPenawaran(),
       judul: 'Periksa draf listing',
       dok: [
         if (galat != null) KotakGalat(galat),

@@ -16,6 +16,7 @@ import '../belanja/model.dart';
 import '../belanja/produk_ui.dart';
 import 'data.dart';
 import 'penawaran.dart';
+import 'penjual_ui.dart';
 
 /// Layar 39. Mengubah satu rekomendasi agen, atau menjawab langsung tanpa agen.
 class LayarDetailPenawaran extends ConsumerStatefulWidget {
@@ -83,6 +84,7 @@ class _LayarDetailPenawaranState extends ConsumerState<LayarDetailPenawaran> {
     }
 
     return Halaman(
+      aksi: const TombolPenawaran(),
       judul: o.pembeli,
       keterangan: '${o.kaliBelanja} kali belanja${o.rating == null ? '' : ', rating ${angka(o.rating!)}'}',
       dok: [if (menunggu) Tombol(rekom != null ? 'Simpan ke rekomendasi' : 'Kirim jawaban ini', kaca: true, memuat: _mengirim, onTap: simpan)],

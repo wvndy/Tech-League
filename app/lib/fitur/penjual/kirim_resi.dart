@@ -13,6 +13,7 @@ import '../akun/formulir.dart';
 import '../belanja/produk_ui.dart';
 import 'data.dart';
 import 'model.dart';
+import 'penjual_ui.dart';
 
 /// Layar 41.
 class LayarKirimResi extends ConsumerStatefulWidget {
@@ -49,6 +50,7 @@ class _LayarKirimResiState extends KeadaanFormulir<LayarKirimResi> {
     final k = data.value;
     final perlu = k?.perluDikirim ?? false;
     return Halaman(
+      aksi: const TombolPenawaran(),
       judul: k == null ? 'Kirim pesanan' : 'Kirim ke ${k.pembeli}',
       keterangan: k?.kode,
       onSegarkan: () => ref.refresh(sumber.future).then((_) {}, onError: (_) {}),
