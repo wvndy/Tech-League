@@ -28,6 +28,7 @@ class AgentRun extends Model
             'status' => StatusRun::class,
             'pertanyaan' => 'array',
             'riwayat' => 'array',
+            'temuan' => 'array',
         ];
     }
 

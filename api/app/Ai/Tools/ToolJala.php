@@ -46,6 +46,13 @@ abstract class ToolJala implements Tool
         return ['produk_id' => $schema->array()->items($schema->integer())->description('Id dari cari_produk atau lihat_katalog.')->required()];
     }
 
+    /** Barang yang ditemukan disimpan di run, untuk ditampilkan sebagai daftar di aplikasi. */
+    protected function temukan(array $id): void
+    {
+        $semua = array_values(array_unique([...($this->run->temuan ?? []), ...$id]));
+        $this->run->update(['temuan' => array_slice($semua, 0, self::MAKS) ?: null]);
+    }
+
     /** @return Collection<int, Produk> */
     protected function produk(Request $request): Collection
     {

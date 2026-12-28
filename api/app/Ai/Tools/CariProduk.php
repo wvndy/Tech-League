@@ -40,6 +40,7 @@ class CariProduk extends ToolJala
         // "Cabai rawit" cocok dua kata, jadi "Cabai Merah" yang cocok satu kata tidak ikut.
         $terbaik = $produk->max($cocok);
         $produk = $produk->filter(fn (Produk $p) => $cocok($p) === $terbaik)->sortBy('harga')->take(self::HASIL)->values();
+        $this->temukan($produk->pluck('id')->all());
 
         $nama = $this->teks($kunci);
         $this->perhatian = $produk->isEmpty();

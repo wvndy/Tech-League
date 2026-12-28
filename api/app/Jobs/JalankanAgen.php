@@ -31,6 +31,8 @@ class JalankanAgen implements ShouldQueue
         if ($this->run->status !== StatusRun::Berjalan) {
             return;
         }
+        // Daftar temuan hanya milik giliran ini.
+        $this->run->update(['temuan' => null]);
         $this->run->touch();
         $mulai = microtime(true);
         try {

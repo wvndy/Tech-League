@@ -342,6 +342,30 @@ class AgenBelanjaTest extends TestCase
         Http::assertSentCount(6);
     }
 
+    public function test_bertanya_ada_apa_saja_menampilkan_seluruh_katalog_dalam_satu_panggilan(): void
+    {
+        $semua = Produk::tersedia()->count();
+        $this->gemini($this->panggil(['lihat_katalog', ['kategori' => 'semua']]), $this->teks('Ini semua yang ada.'));
+
+        $run = $this->mulai('apa aja yang ada?')->assertCreated()->assertJsonPath('data.status', 'butuh_jawaban')
+            ->assertJsonCount($semua, 'data.temuan')->assertJsonPath('data.draf', null)->json('data');
+        $this->assertStringContainsString("{$semua} barang", $run['langkah'][0]['ringkasan']);
+        $this->assertArrayHasKey('harga', $run['temuan'][0]);
+        Http::assertSentCount(2);
+    }
+
+    public function test_seluruh_katalog_bisa_langsung_dijadikan_draf(): void
+    {
+        // Satu penjual per jenis barang, supaya tidak perlu ditanya soal memecah penjual.
+        $semua = Produk::tersedia()->get()->unique('komoditas')->mapWithKeys(fn (Produk $p) => [$p->id => 1])->all();
+        $this->assertGreaterThan(5, count($semua));
+        $this->gemini($this->panggil(['cek_masa_layak', ['produk_id' => array_keys($semua), 'tanggal_kirim' => today()->addDay()->toDateString()]]),
+            $this->panggil($this->usul($semua, today()->addDay()->toDateString())));
+
+        $this->mulai('pesan semua satu-satu besok')->assertCreated()->assertJsonPath('data.status', 'menunggu_persetujuan')
+            ->assertJsonCount(count($semua), 'data.draf.item')->assertJsonPath('data.temuan', []);
+    }
+
     public function test_batas_waktu_kerja_enam_puluh_detik(): void
     {
         Http::fake();

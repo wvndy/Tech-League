@@ -25,6 +25,7 @@ class AgentRunResource extends JsonResource
 
     private const JUDUL = [
         'cari_produk' => 'Mencari di katalog',
+        'lihat_katalog' => 'Melihat semua barang',
         'cek_stok' => 'Memeriksa stok',
         'cek_masa_layak' => 'Memeriksa masa layak',
         'harga_acuan_bapanas' => 'Membandingkan harga',
@@ -66,10 +67,22 @@ class AgentRunResource extends JsonResource
             'pertanyaan' => collect($this->pertanyaan['daftar'] ?? [])->map(fn ($t) => ['teks' => $t['teks'], 'pilihan' => $t['pilihan']]),
             'alasan_gagal' => $this->alasan_gagal,
             'produk_id' => $this->produk_id,
+            // Hanya saat belum ada draf: draf sudah memuat barangnya sendiri.
+            'temuan' => $draf?->status === StatusApproval::Menunggu ? [] : $this->temuan(),
             'draf' => $draf?->aksi === UsulkanPesanan::AKSI ? $this->draf($draf) : null,
             'jawaban' => $draf?->aksi === UsulkanJawaban::AKSI ? ['id' => $draf->id, ...$draf->payload] : null,
             'listing' => $draf?->aksi === UsulkanListing::AKSI ? ['id' => $draf->id, ...Arr::except($draf->payload, ['isi', 'panen_pada'])] : null,
         ];
+    }
+
+    private function temuan(): Collection|array
+    {
+        if (! $this->temuan) {
+            return [];
+        }
+        $produk = Produk::tersedia()->whereKey($this->temuan)->with(ProdukResource::RELASI)->get()->keyBy('id');
+
+        return collect($this->temuan)->map(fn ($id) => $produk->get($id))->filter()->values()->mapInto(ProdukResource::class);
     }
 
     private function draf(Approval $draf): array
