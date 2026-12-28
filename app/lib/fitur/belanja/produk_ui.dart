@@ -243,21 +243,35 @@ class RakProduk extends StatelessWidget {
 }
 
 /// Sumber dan tanggal harga acuan. Wajib ada di layar yang menampilkan garis acuan.
+/// Harga resmi dan harga contoh bisa tampil bersama, jadi setiap sumber ditulis beserta barangnya.
 class SumberAcuan extends StatelessWidget {
-  SumberAcuan(Iterable<Produk> produk, {super.key}) : acuan = produk.map((p) => p.acuan).nonNulls.firstOrNull;
+  SumberAcuan(Iterable<Produk> produk, {super.key, this.garis = true}) : _sumber = _kelompok(produk);
 
-  const SumberAcuan.dari(this.acuan, {super.key});
+  SumberAcuan.dari(Acuan acuan, {super.key}) : garis = true, _sumber = {(acuan.sumber, acuan.tanggal): const {}};
 
-  final Acuan? acuan;
+  /// Salah jika layarnya menyebut acuan tanpa menggambar garisnya.
+  final bool garis;
+  final Map<(String, String), Set<String>> _sumber;
+
+  static Map<(String, String), Set<String>> _kelompok(Iterable<Produk> produk) {
+    final hasil = <(String, String), Set<String>>{};
+    for (final p in produk) {
+      if (p.acuan case final a?) hasil.putIfAbsent((a.sumber, a.tanggal), () => {}).add(p.nama);
+    }
+    return hasil;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final acuan = this.acuan;
-    if (acuan == null) return const SizedBox.shrink();
+    if (_sumber.isEmpty) return const SizedBox.shrink();
+    final awal = garis ? 'Tanda tegak pada garis adalah harga acuan' : 'Harga acuan';
+    final (sumber, tanggal) = _sumber.keys.first;
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: Text(
-        'Tanda tegak pada garis adalah harga acuan per ${acuan.tanggal}. Sumber: ${acuan.sumber}.',
+        _sumber.length == 1
+            ? '$awal per $tanggal. Sumber: $sumber.'
+            : ['$awal.', for (final MapEntry(key: (s, t), value: nama) in _sumber.entries) '${nama.join(', ')}: $s, $t.'].join('\n'),
         style: Teks.foot.copyWith(color: context.w.tinta2),
       ),
     );
@@ -269,8 +283,7 @@ class BilahKeranjang extends ConsumerWidget {
   const BilahKeranjang({super.key});
 
   /// Kosong berarti tidak ada bilah, supaya halaman tidak memberi ruang untuknya.
-  static Widget? untuk(WidgetRef ref) =>
-      ref.watch(keranjangProvider.select((k) => k.value?.item.isNotEmpty ?? false)) ? const BilahKeranjang() : null;
+  static Widget? untuk(WidgetRef ref) => ref.watch(keranjangProvider.select((k) => k.value?.item.isNotEmpty ?? false)) ? const BilahKeranjang() : null;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

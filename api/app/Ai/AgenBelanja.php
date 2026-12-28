@@ -38,6 +38,7 @@ class AgenBelanja extends AgenJala
         2. Periksa cek_stok, cek_masa_layak, dan harga_acuan_bapanas untuk produk yang cocok.
         3. Pilih penjual yang stoknya cukup dan masih layak saat dikirim. Jika setara, pilih yang lebih murah.
         4. Jika tidak ada satu penjual yang cukup untuk satu jenis barang, panggil tanya_pengguna dengan topik pecah_penjual. Jangan memecah sendiri.
+           Jika cek_stok menyebut cukup_jika_digabung = true, pilihan pertama harus mengambil dari beberapa penjual itu, misalnya "Ya, dari dua penjual". Pilihan mengurangi jumlah memakai angka terbanyak_dari_satu_penjual. Jika menyebut stok penjual, pakai angka stok dari cek_stok.
         5. Jika jumlah atau tanggal kirim belum jelas, panggil tanya_pengguna. Jangan menebak.
         6. Jika sudah jelas, panggil usulkan_pesanan.
 

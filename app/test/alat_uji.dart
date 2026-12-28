@@ -102,6 +102,7 @@ Map<String, dynamic> produkUji(
   String kategori = 'ikan',
   String penjual = 'H. Bahar',
   bool tersedia = true,
+  String sumber = 'Data contoh',
 }) => {
   'id': id,
   'nama': nama,
@@ -117,7 +118,7 @@ Map<String, dynamic> produkUji(
   'catatan': 'Catatan penjual',
   'rating': 4.9,
   'jumlah_ulasan': 312,
-  'acuan': acuan == null ? null : {'harga': acuan, 'sumber': 'Data contoh', 'tanggal': '27 Des 2026', 'is_contoh': true},
+  'acuan': acuan == null ? null : {'harga': acuan, 'sumber': sumber, 'tanggal': '27 Des 2026', 'is_contoh': sumber == 'Data contoh'},
   'penjual': {'id': penjual.length, 'nama': penjual, 'peran': 'nelayan', 'lokasi': 'Barelang, Batam'},
 };
 

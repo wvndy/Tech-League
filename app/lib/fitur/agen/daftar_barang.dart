@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../inti/format.dart';
 import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
+import '../../komponen/garis_acuan.dart';
 import '../../komponen/ikon.dart';
 import '../../komponen/pengatur_jumlah.dart';
 import '../../komponen/tombol.dart';
@@ -38,6 +39,7 @@ class DaftarBarang extends ConsumerWidget {
             ),
           Grup(anak: [for (final p in daftar) _Barang(p)]),
         ],
+        SumberAcuan(produk),
         if (keranjang != null && keranjang.item.isNotEmpty) _Ringkas(keranjang),
       ],
     );
@@ -81,6 +83,13 @@ class _Barang extends ConsumerWidget {
                           children: [TextSpan(text: '/${p.satuan}', style: redup)],
                         ),
                       ),
+                      if (p.acuan case final acuan?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5, bottom: 3),
+                          child: GarisAcuan(harga: p.harga, acuan: acuan.harga),
+                        )
+                      else
+                        Text('Belum ada harga acuan', style: redup),
                     ],
                   ),
                 ),

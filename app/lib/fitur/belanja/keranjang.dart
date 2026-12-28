@@ -59,11 +59,9 @@ class LayarKeranjang extends ConsumerWidget {
                 ],
                 Petunjuk(
                   'tag',
-                  k.hemat > 0
-                      ? 'Kamu hemat ${rupiah(k.hemat)} dari harga acuan. Ongkos kirim dihitung di checkout.'
-                      : 'Ongkos kirim dihitung di checkout.',
+                  k.hemat > 0 ? 'Kamu hemat ${rupiah(k.hemat)} dari harga acuan. Ongkos kirim dihitung di checkout.' : 'Ongkos kirim dihitung di checkout.',
                 ),
-                SumberAcuan(k.item.map((i) => i.produk)),
+                SumberAcuan(k.item.map((i) => i.produk), garis: false),
               ],
       ),
     );

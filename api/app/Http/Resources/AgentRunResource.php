@@ -7,6 +7,7 @@ use App\Ai\Tools\UsulkanListing;
 use App\Ai\Tools\UsulkanPesanan;
 use App\Enums\Kurir;
 use App\Enums\StatusApproval;
+use App\Enums\StatusRun;
 use App\Models\AgentRun;
 use App\Models\Approval;
 use App\Models\Produk;
@@ -67,17 +68,20 @@ class AgentRunResource extends JsonResource
             'pertanyaan' => collect($this->pertanyaan['daftar'] ?? [])->map(fn ($t) => ['teks' => $t['teks'], 'pilihan' => $t['pilihan']]),
             'alasan_gagal' => $this->alasan_gagal,
             'produk_id' => $this->produk_id,
-            // Hanya saat belum ada draf: draf sudah memuat barangnya sendiri.
-            'temuan' => $draf?->status === StatusApproval::Menunggu ? [] : $this->temuan(),
+            'temuan' => $this->temuan(),
             'draf' => $draf?->aksi === UsulkanPesanan::AKSI ? $this->draf($draf) : null,
             'jawaban' => $draf?->aksi === UsulkanJawaban::AKSI ? ['id' => $draf->id, ...$draf->payload] : null,
             'listing' => $draf?->aksi === UsulkanListing::AKSI ? ['id' => $draf->id, ...Arr::except($draf->payload, ['isi', 'panen_pada'])] : null,
         ];
     }
 
+    /**
+     * Hanya saat agen selesai menjawab dengan teks. Saat agen bertanya, menyusun draf, atau pesanannya
+     * sudah dibuat, tombol keranjang di chat bisa membuat orang membeli dua kali.
+     */
     private function temuan(): Collection|array
     {
-        if (! $this->temuan) {
+        if (! $this->temuan || $this->status !== StatusRun::ButuhJawaban || ($this->pertanyaan['lewat_tool'] ?? true)) {
             return [];
         }
         $produk = Produk::tersedia()->whereKey($this->temuan)->with(ProdukResource::RELASI)->get()->keyBy('id');
