@@ -58,21 +58,27 @@ class BilahStok extends StatelessWidget {
 }
 
 class BarisKiriman extends StatelessWidget {
-  const BarisKiriman(this.kiriman, {super.key});
+  const BarisKiriman(this.kiriman, {super.key, this.ringkas = false});
 
   final Kiriman kiriman;
+
+  /// Di beranda toko: satu keterangan dengan panah, tanpa harga.
+  final bool ringkas;
 
   @override
   Widget build(BuildContext context) {
     final k = kiriman;
+    final barang = [for (final i in k.item) '${i.nama}, ${angka(i.jumlah)} ${i.satuan}'];
+    final jadwal = k.resi == null ? k.kirim : 'Resi ${k.resi}';
     return Baris(
       depan: ClipRRect(
         borderRadius: BorderRadius.circular(15),
         child: FotoProduk.dari(foto: k.item.first.foto, kategori: k.item.first.kategori, ukuran: 52),
       ),
       judul: k.pembeli,
-      keterangan: '${k.item.map((i) => '${i.nama}, ${angka(i.jumlah)} ${i.satuan}').join('\n')}\n${k.resi == null ? k.kirim : 'Resi ${k.resi}'}',
-      kanan: Text(rupiah(k.total), style: Teks.hl),
+      keterangan: ringkas ? '${barang.join('; ')}. $jadwal' : '${barang.join('\n')}\n$jadwal',
+      kanan: ringkas ? null : Text(rupiah(k.total), style: Teks.hl),
+      panah: ringkas,
       onTap: () => context.push('/toko/pengiriman/${k.id}'),
     );
   }

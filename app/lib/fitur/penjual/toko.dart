@@ -47,7 +47,7 @@ class LayarToko extends ConsumerWidget {
           if (t.kirim.isEmpty)
             Text('Tidak ada yang perlu dikemas.', style: Teks.sub.copyWith(color: context.w.tinta2))
           else
-            Grup(anak: [for (final k in t.kirim) BarisKiriman(k)]),
+            Grup(anak: [for (final k in t.kirim) BarisKiriman(k, ringkas: true)]),
           JudulBagian('Stok', tautan: 'Kelola', onTap: () => context.go('/toko/produk')),
           if (t.produk.isEmpty)
             Text('Belum ada produk di tokomu.', style: Teks.sub.copyWith(color: context.w.tinta2))
@@ -64,7 +64,7 @@ class LayarToko extends ConsumerWidget {
               ],
             ),
           const SizedBox(height: 12),
-          Tombol('Buat listing', gaya: GayaTombol.kedua, onTap: () => context.go('/toko/listing')),
+          Tombol('Buat listing', ikon: 'plus', gaya: GayaTombol.kedua, onTap: () => context.go('/toko/listing')),
           const JudulBagian('Uangmu'),
           Text(rupiah(t.cair), style: Teks.besar),
           Text(

@@ -72,12 +72,11 @@ class _LayarKirimResiState extends KeadaanFormulir<LayarKirimResi> {
                   keterangan: '${angka(i.jumlah)} ${i.satuan}',
                   kanan: Text(rupiah(i.subtotal), style: Teks.hl),
                 ),
-              Baris(ikon: 'truck', judul: k.kurir, keterangan: k.kirim),
             ],
           ),
           GarisTahap([
             ('Dibayar pembeli', 'Dana simulasi ditahan di escrow, ${k.dibayarPada}'),
-            ('Kemas dan isi resi', k.resi == null ? 'Menunggu kamu kirim' : 'Resi ${k.resi}, ${k.dikirimPada}'),
+            ('Kemas dan isi resi', k.resi == null ? '${k.kurir}, ${k.kirim}' : 'Resi ${k.resi}, ${k.dikirimPada}'),
             ('Diterima pembeli', k.selesai ? 'Dana simulasi sudah cair' : 'Dana simulasi cair setelah pembeli konfirmasi'),
           ], kini: k.selesai ? 3 : (k.perluDikirim ? 1 : 2)),
           if (k.perluDikirim)

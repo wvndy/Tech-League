@@ -15,6 +15,7 @@ import '../akun/formulir.dart';
 import '../belanja/model.dart';
 import '../belanja/produk_ui.dart';
 import 'data.dart';
+import 'penjual_ui.dart';
 
 /// Layar 37.
 class LayarProdukSaya extends ConsumerWidget {
@@ -25,7 +26,7 @@ class LayarProdukSaya extends ConsumerWidget {
     judul: 'Produk',
     akar: true,
     tab: '/toko/produk',
-    aksi: TombolBulat('plus', label: 'Buat listing', onTap: () => context.go('/toko/listing')),
+    aksi: const TombolPenawaran(),
     onSegarkan: () => ref.refresh(produkSayaProvider.future).then((_) {}, onError: (_) {}),
     isi: tampilkan(
       ref.watch(produkSayaProvider),
@@ -59,6 +60,8 @@ class LayarProdukSaya extends ConsumerWidget {
                     ),
                 ],
               ),
+              const SizedBox(height: 14),
+              Tombol('Buat listing', ikon: 'plus', onTap: () => context.go('/toko/listing')),
               SumberAcuan(daftar),
             ],
     ),

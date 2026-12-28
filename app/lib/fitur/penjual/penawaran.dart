@@ -226,14 +226,16 @@ class _BarisTawaran extends StatelessWidget {
       bawah: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (p.acuan case final acuan?) ...[
+          if (p.acuan case final acuan?)
             Padding(
               padding: const EdgeInsets.only(top: 5, bottom: 2),
               child: GarisAcuan(harga: o.harga, acuan: acuan.harga),
             ),
+          // Alasan agen menggantikan keterangan persen, supaya tidak dobel.
+          if (saran?.alasan case final alasan?)
+            Text(alasan, style: Teks.foot)
+          else if (p.acuan case final acuan?)
             Text(GarisAcuan.banding(o.harga, acuan.harga), style: Teks.foot.copyWith(color: context.w.tinta2)),
-          ],
-          if (saran?.alasan case final alasan?) Text(alasan, style: Teks.foot),
         ],
       ),
       kanan: labelTawaran(o, saran),
