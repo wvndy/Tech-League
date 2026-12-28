@@ -64,6 +64,7 @@ class LayarProfil extends ConsumerWidget {
             Grup(
               anak: [
                 Baris(ikon: 'user', judul: 'Data diri', onTap: () => _dataDiri(context, value)),
+                if (ref.watch(sesiProvider)?.peran.penjual ?? false) Baris(ikon: 'chart', judul: 'Statistik', onTap: () => context.push('/statistik')),
                 // Hanya penjual yang punya ongkos antar.
                 if (value['ongkir'] case final int ongkir)
                   Baris(

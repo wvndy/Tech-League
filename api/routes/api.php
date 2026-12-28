@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\PenawaranController;
 use App\Http\Controllers\Api\PenawaranPenjualController;
 use App\Http\Controllers\Api\PengirimanController;
 use App\Http\Controllers\Api\PesananController;
+use App\Http\Controllers\Api\StatistikController;
 use App\Http\Controllers\Api\TindakanController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\UlasanController;
@@ -90,6 +91,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/pengiriman/{pengiriman}/kirim', [PengirimanController::class, 'kirim']);
         Route::post('/pengiriman/{pengiriman}/tiba', [PengirimanController::class, 'tiba']);
         Route::put('/ongkir', [TokoController::class, 'ongkir']);
+        Route::get('/statistik', StatistikController::class);
 
         Route::get('/penawaran', [PenawaranPenjualController::class, 'index']);
         Route::post('/penawaran/nilai', [AgentRunController::class, 'nilai']);
