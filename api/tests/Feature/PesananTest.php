@@ -79,23 +79,21 @@ class PesananTest extends TestCase
         $telur = $this->isi('Telur Ayam Negeri', 5);
 
         $c = $this->getJson('/api/checkout')->assertOk()->json();
-        $this->assertSame([137500, 8000, 2000, 147500, 'reguler'], [$c['subtotal'], $c['ongkir'], $c['biaya_layanan'], $c['total'], $c['kurir']]);
+        $this->assertSame([137500, 12000, 2000, 151500, 'penjual'], [$c['subtotal'], $c['ongkir'], $c['biaya_layanan'], $c['total'], $c['kurir']]);
         $this->assertSame(today()->addDay()->toDateString(), $c['tanggal']);
         $this->assertSame($c['waktu'], $c['pilihan_waktu'][0]['label']);
-        $this->assertSame(['dingin' => true, 'kargo' => false, 'reguler' => true], array_column($c['pilihan_kurir'], 'bisa', 'kode'));
-
-        $this->getJson('/api/checkout?kurir=dingin')->assertOk()->assertJsonPath('total', 151500);
+        $this->assertSame(['penjual' => true], array_column($c['pilihan_kurir'], 'bisa', 'kode'));
         $this->assertSame([0, $telur->stok], [Pesanan::count(), $telur->fresh()->stok]);
     }
 
-    public function test_ikan_wajib_pendingin_dan_kargo_minimal_20_kg(): void
+    public function test_ongkos_antar_dijumlahkan_per_penjual_sesuai_setelan_toko(): void
     {
-        $this->isi('Ikan Kembung', 2);
+        $telur = $this->isi('Telur Ayam Negeri', 5);
+        $ikan = $this->isi('Ikan Kembung', 2);
+        $telur->penjual->update(['ongkir' => 9000]);
+        $ikan->penjual->update(['ongkir' => 15000]);
 
-        $this->getJson('/api/checkout')->assertOk()->assertJsonPath('kurir', 'dingin');
-        $this->getJson('/api/checkout?kurir=reguler')->assertUnprocessable()->assertJsonPath('message', 'Ikan dan sayur wajib memakai pendingin.');
-        $this->pesan(['kurir' => 'kargo'])->assertUnprocessable();
-        $this->assertSame(0, Pesanan::count());
+        $this->getJson('/api/checkout')->assertOk()->assertJsonPath('ongkir', 24000)->assertJsonPath('kurir', 'penjual');
     }
 
     public function test_keranjang_kosong_dan_tanpa_alamat_ditolak(): void
@@ -176,20 +174,6 @@ class PesananTest extends TestCase
 
     // ----- pengiriman dan penerimaan -----
 
-    public function test_kurir_simulasi_maju_satu_tahap_per_ketukan(): void
-    {
-        $p = $this->pesananBaru();
-        $maju = fn (string $dari) => $this->postJson("/api/pesanan/{$p->id}/simulasi-kurir", ['dari' => $dari]);
-
-        $maju('menunggu_pembayaran')->assertConflict();
-        $this->bayar($p)->assertOk();
-        $maju('dibayar')->assertOk()->assertJsonPath('data.status', 'diproses')->assertJsonPath('data.pengiriman.0.resi', null);
-        $maju('dibayar')->assertOk()->assertJsonPath('data.status', 'diproses');
-        $this->assertStringStartsWith('SIM-', $maju('diproses')->assertOk()->assertJsonPath('data.status', 'dikirim')->json('data.pengiriman.0.resi'));
-        $maju('dikirim')->assertOk()->assertJsonPath('data.status', 'tiba');
-        $maju('tiba')->assertConflict();
-    }
-
     public function test_barang_diterima_harus_sudah_tiba_berfoto_dan_sesuai(): void
     {
         $p = $this->pesananBaru();
@@ -237,7 +221,6 @@ class PesananTest extends TestCase
         $this->actingAs(User::factory()->create(['peran' => 'pembeli']), 'sanctum');
         $this->getJson("/api/pesanan/{$p->id}")->assertForbidden();
         $this->bayar($p)->assertForbidden();
-        $this->postJson("/api/pesanan/{$p->id}/simulasi-kurir", ['dari' => 'tiba'])->assertForbidden();
         $this->terima($p)->assertForbidden();
         $this->postJson("/api/pesanan/{$p->id}/beli-lagi")->assertForbidden();
         $this->assertSame([], $this->getJson('/api/pesanan')->assertOk()->json('data'));

@@ -88,7 +88,7 @@ class DatabaseSeeder extends Seeder
             ...DataContoh::tertahan(),
             'user_id' => User::where('name', 'Warung Bu Sari')->firstOrFail()->id,
             'alamat_kirim' => 'Pasar Botania, Batam Center, Batam 29433',
-            'kurir' => Kurir::Dingin,
+            'kurir' => Kurir::Penjual,
             'metode_bayar' => MetodeBayar::Dana,
             'subtotal' => 400000, 'ongkir' => 12000, 'biaya_layanan' => 2000, 'total' => 414000, 'total_acuan' => 425000,
         ]);

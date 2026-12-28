@@ -21,11 +21,10 @@ class RencanaPesanan
 
     /**
      * @param  list<array{produk_id: int, jumlah: float}>  $item
-     * @param  ?Kurir  $kurir  kosong berarti server yang memilih
      * @param  array<int, int>  $hargaSepakat  harga dari penawaran yang disetujui penjual, per id produk
      * @param  bool  $kunci  kunci baris produk, hanya di dalam transaksi
      */
-    public static function susun(array $item, string $tanggal, string $slot, ?Kurir $kurir = null, bool $kunci = false, array $hargaSepakat = []): array
+    public static function susun(array $item, string $tanggal, string $slot, bool $kunci = false, array $hargaSepakat = []): array
     {
         $kirim = CarbonImmutable::parse($tanggal)->startOfDay();
         if ($kirim->lte(today()) || $kirim->gt(today()->addDays(self::MAKS_HARI))) {
@@ -80,16 +79,10 @@ class RencanaPesanan
             throw new RencanaDitolak(implode(' ', $masalah) ?: 'Belum ada barang di draf.');
         }
 
-        $penjual = count(array_unique(array_column($baris, 'penjual_id')));
-        // Ikan dan sayur wajib memakai pendingin.
-        $dingin = $produk->contains(fn (Produk $p) => $p->kategori !== 'pokok');
-        $kg = array_sum(array_map(fn ($b) => $b['jumlah'] * $produk[$b['produk_id']]->isi_kg, $baris));
-        $kurir ??= $dingin ? Kurir::Dingin : Kurir::Reguler;
-        if ($salah = $kurir->masalah($dingin, $kg)) {
-            throw new RencanaDitolak($salah);
-        }
         $subtotal = array_sum(array_column($baris, 'subtotal'));
-        $ongkir = $kurir->ongkir($penjual);
+        // Tiap penjual mengantar sendiri, jadi ongkosnya dijumlahkan per penjual.
+        $ongkir = $produk->pluck('penjual')->unique('id')->sum('ongkir');
+        $kurir = Kurir::Penjual;
         [$mulai, $selesai] = self::SLOT[$slot];
 
         return [
@@ -98,13 +91,8 @@ class RencanaPesanan
             'kirim_mulai' => $kirim->setTimeFromTimeString($mulai)->toDateTimeString(),
             'kirim_selesai' => $kirim->setTimeFromTimeString($selesai)->toDateTimeString(),
             'kurir' => $kurir->value,
-            'pilihan_kurir' => array_map(fn (Kurir $k) => [
-                'kode' => $k->value,
-                'nama' => $k->label(),
-                'keterangan' => $k->masalah($dingin, $kg) ?? $k->keterangan(),
-                'ongkir' => $k->ongkir($penjual),
-                'bisa' => $k->masalah($dingin, $kg) === null,
-            ], Kurir::cases()),
+            // Hanya satu cara antar. Bentuk daftar dipertahankan untuk aplikasi versi lama.
+            'pilihan_kurir' => [['kode' => $kurir->value, 'nama' => $kurir->label(), 'keterangan' => $kurir->keterangan(), 'ongkir' => $ongkir, 'bisa' => true]],
             'layak_sampai' => $produk->min('layak_sampai')->toDateString(),
             'item' => $baris,
             'subtotal' => $subtotal,

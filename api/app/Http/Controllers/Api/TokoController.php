@@ -47,7 +47,7 @@ class TokoController extends Controller
                 'stok_bebas' => JawabanPenawaran::stokBebas($ditawar['produk']),
             ] : null,
             'kirim' => PengirimanResource::collection(
-                Pengiriman::untukToko($user)->perluDikirim()->with(PengirimanResource::RELASI)->oldest('id')->limit(5)->get(),
+                Pengiriman::untukToko($user)->belumSampai()->with(PengirimanResource::RELASI)->oldest('id')->limit(5)->get(),
             ),
             'produk' => ProdukResource::collection($produk),
             'uang' => [
@@ -82,6 +82,18 @@ class TokoController extends Controller
         });
 
         return new ProdukResource($produk->refresh()->load(ProdukResource::RELASI));
+    }
+
+    /** Ongkos antar toko ini. Berlaku untuk pesanan berikutnya. */
+    public function ongkir(Request $request): JsonResponse
+    {
+        $data = $request->validate(
+            ['ongkir' => ['required', 'integer', 'min:0', 'max:200000']],
+            ['ongkir.*' => 'Ongkos antar antara Rp0 dan Rp200.000.'],
+        );
+        $request->user()->penjual()->firstOrFail()->update($data);
+
+        return response()->json($data);
     }
 
     /** @return Collection<int, Produk> */

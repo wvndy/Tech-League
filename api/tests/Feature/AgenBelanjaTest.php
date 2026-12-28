@@ -165,7 +165,7 @@ class AgenBelanjaTest extends TestCase
         $draf = $this->drafTelur();
 
         // Telur tidak perlu pendingin: 5 x 27.500 + 8.000 + 2.000.
-        $this->assertSame([137500, 8000, 147500, 'Kurir reguler'], [$draf['subtotal'], $draf['ongkir'], $draf['total'], $draf['kurir']['nama']]);
+        $this->assertSame([137500, 12000, 151500, 'Diantar penjual'], [$draf['subtotal'], $draf['ongkir'], $draf['total'], $draf['kurir']['nama']]);
         $this->assertStringEndsWith('07.00 sampai 09.00', $draf['waktu']);
         // Besok dan lusa, pagi dan sore. Hari ini tidak ditawarkan.
         $this->assertCount(4, $draf['pilihan_waktu']);
@@ -241,13 +241,13 @@ class AgenBelanjaTest extends TestCase
         Produk::where('nama', 'Telur Ayam Negeri')->update(['harga' => 28000]);
 
         $baru = $this->setujui($draf)->assertConflict()->json('data.draf');
-        $this->assertSame(150000, $baru['total']);
+        $this->assertSame(154000, $baru['total']);
         // Ketukan kedua dari layar lama masih membawa total lama, jadi tetap ditolak.
         $this->setujui($draf)->assertConflict();
         $this->assertSame(0, Pesanan::count());
 
         $this->setujui($baru)->assertOk();
-        $this->assertSame(150000, Pesanan::sole()->total);
+        $this->assertSame(154000, Pesanan::sole()->total);
     }
 
     public function test_stok_habis_setelah_draf_dibuat(): void
@@ -442,7 +442,7 @@ class AgenBelanjaTest extends TestCase
         $usul[1]['status'] = 'disetujui';
         $this->gemini($this->panggil(['cari_produk', ['kata_kunci' => 'telur']]), $this->panggil($usul));
 
-        $this->mulai('telur 5 kg besok')->assertJsonPath('data.status', 'menunggu_persetujuan')->assertJsonPath('data.draf.total', 147500);
+        $this->mulai('telur 5 kg besok')->assertJsonPath('data.status', 'menunggu_persetujuan')->assertJsonPath('data.draf.total', 151500);
         $this->assertSame(0, Pesanan::count());
 
         $kirim = json_encode(Http::recorded()->last()[0]->data(), JSON_UNESCAPED_UNICODE);

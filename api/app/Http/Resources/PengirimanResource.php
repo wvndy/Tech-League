@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Yang dilihat penjual: nama pembeli dan barangnya sendiri. Tanpa kontak dan tanpa barang penjual lain.
+ * Yang dilihat penjual: nama pembeli, alamat antar, dan barangnya sendiri.
+ * Tanpa nomor HP, email, dan barang penjual lain.
  *
  * @mixin Pengiriman
  */
@@ -28,11 +29,13 @@ class PengirimanResource extends JsonResource
             'status' => $this->status->value,
             'selesai' => $this->pesanan->selesai_pada !== null,
             'pembeli' => $this->pesanan->user->name,
+            'alamat' => $this->pesanan->alamat_kirim,
             'kirim' => RencanaPesanan::labelWaktu($this->pesanan->kirim_mulai, $this->pesanan->kirim_selesai),
             'kurir' => $this->pesanan->kurir->label(),
             'resi' => $this->resi,
             'dibayar_pada' => $waktu($this->pesanan->dibayar_pada),
             'dikirim_pada' => $waktu($this->dikirim_pada),
+            'tiba_pada' => $waktu($this->tiba_pada),
             'item' => $item->map(fn ($i) => [
                 'nama' => $i->nama,
                 'jumlah' => $i->jumlah,

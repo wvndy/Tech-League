@@ -194,6 +194,7 @@ class AkunController extends Controller
             'peran' => $user->peran->value,
             'is_demo' => $user->is_demo,
             'terverifikasi' => $user->hp_terverifikasi_pada !== null,
+            'ongkir' => $user->peran->penjual() ? $user->penjual()->value('ongkir') : null,
         ];
     }
 }

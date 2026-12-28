@@ -341,40 +341,53 @@ class PenjualTest extends TestCase
         $this->assertSame(25.5, $this->rawit->fresh()->stok);
     }
 
-    public function test_pesanan_dikirim_setelah_semua_penjual_mengisi_resi(): void
+    public function test_penjual_mengantar_sendiri_sampai_pesanan_tiba(): void
     {
         $pesanan = $this->pesananDuaPenjual();
+        $kirim = fn (int $id) => $this->postJson("/api/penjual/pengiriman/{$id}/kirim");
+        $tiba = fn (int $id) => $this->postJson("/api/penjual/pengiriman/{$id}/tiba");
 
         $this->sebagai('petani');
         $k = $this->getJson('/api/penjual/pengiriman?status=perlu')->assertOk()->assertJsonCount(1, 'data')->json('data.0');
         $this->assertSame(['Warung Apip', 1, 'Cabai Rawit', 112000], [$k['pembeli'], count($k['item']), $k['item'][0]['nama'], $k['total']]);
+        // Alamat dibutuhkan untuk mengantar, nomor HP tidak diberikan.
+        $this->assertNotEmpty($k['alamat']);
         $this->assertStringNotContainsString('0812', json_encode($k));
-        $kirim = fn (int $id, string $resi) => $this->postJson("/api/penjual/pengiriman/{$id}/kirim", ['resi' => $resi]);
-        $kirim($k['id'], 'pendek')->assertUnprocessable();
-        $kirim($k['id'], 'jnk-88120994')->assertOk()->assertJsonPath('data.resi', 'JNK-88120994');
-        $kirim($k['id'], 'JNK-00000000')->assertConflict();
+
+        $tiba($k['id'])->assertConflict();
+        $kirim($k['id'])->assertOk()->assertJsonPath('data.status', 'dikirim');
+        $kirim($k['id'])->assertConflict();
         $this->assertSame(StatusPesanan::Diproses, $pesanan->fresh()->status);
 
         $this->sebagai('koperasi');
-        $kirim($k['id'], 'JNK-11111111')->assertForbidden();
+        $kirim($k['id'])->assertForbidden();
+        $tiba($k['id'])->assertForbidden();
         $lain = $this->getJson('/api/penjual/pengiriman?status=perlu')->json('data.0.id');
-        $kirim($lain, 'JNK-22222222')->assertOk();
+        $kirim($lain)->assertOk();
         $this->assertSame(StatusPesanan::Dikirim, $pesanan->fresh()->status);
-        $this->getJson('/api/penjual/pengiriman?status=terkirim')->assertJsonCount(1, 'data');
+        $tiba($lain)->assertOk();
+        // Satu penjual belum sampai, jadi pembeli belum bisa mengonfirmasi.
+        $this->assertSame(StatusPesanan::Dikirim, $pesanan->fresh()->status);
+
+        $this->sebagai('petani');
+        $tiba($k['id'])->assertOk()->assertJsonPath('data.status', 'tiba');
+        $tiba($k['id'])->assertConflict();
+        $this->assertSame(StatusPesanan::Tiba, $pesanan->fresh()->status);
+        $this->assertSame(0, $pesanan->pengiriman()->where('status', '!=', StatusPengiriman::Tiba)->count());
     }
 
-    public function test_kurir_simulasi_tidak_menimpa_resi_penjual(): void
+    public function test_ongkos_antar_diatur_penjual_dan_tampil_di_profil(): void
     {
-        $pesanan = $this->pesananDuaPenjual();
         $this->sebagai('petani');
-        $id = $this->getJson('/api/penjual/pengiriman?status=perlu')->json('data.0.id');
-        $this->postJson("/api/penjual/pengiriman/{$id}/kirim", ['resi' => 'JNK-88120994'])->assertOk();
+        $this->getJson('/api/saya')->assertJsonPath('user.ongkir', 12000);
+        $this->putJson('/api/penjual/ongkir', ['ongkir' => -1])->assertUnprocessable();
+        $this->putJson('/api/penjual/ongkir', ['ongkir' => 500000])->assertUnprocessable();
+        $this->putJson('/api/penjual/ongkir', ['ongkir' => 7500])->assertOk();
+        $this->getJson('/api/saya')->assertJsonPath('user.ongkir', 7500);
 
         $this->sebagai('pembeli');
-        $resi = $this->postJson("/api/pesanan/{$pesanan->id}/simulasi-kurir", ['dari' => 'diproses'])->assertOk()->json('data.pengiriman.*.resi');
-        $this->assertContains('JNK-88120994', $resi);
-        $this->assertCount(1, array_filter($resi, fn ($r) => str_starts_with($r, 'SIM-')));
-        $this->assertSame(0, $pesanan->pengiriman()->where('status', StatusPengiriman::Menunggu)->count());
+        $this->putJson('/api/penjual/ongkir', ['ongkir' => 0])->assertForbidden();
+        $this->getJson('/api/saya')->assertJsonPath('user.ongkir', null);
     }
 
     public function test_pesanan_belum_dibayar_tidak_terlihat_penjual(): void

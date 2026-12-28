@@ -50,7 +50,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/pesanan', [PesananController::class, 'store']);
         Route::get('/pesanan/{pesanan}', [PesananController::class, 'show']);
         Route::post('/pesanan/{pesanan}/bayar', [PesananController::class, 'bayar']);
-        Route::post('/pesanan/{pesanan}/simulasi-kurir', [PesananController::class, 'simulasiKurir']);
         Route::post('/pesanan/{pesanan}/terima', [PesananController::class, 'terima']);
         Route::post('/pesanan/{pesanan}/lapor', [PesananController::class, 'lapor']);
         Route::post('/pesanan/{pesanan}/beli-lagi', [PesananController::class, 'beliLagi']);
@@ -70,6 +69,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/pengiriman', [PengirimanController::class, 'index']);
         Route::get('/pengiriman/{pengiriman}', [PengirimanController::class, 'show']);
         Route::post('/pengiriman/{pengiriman}/kirim', [PengirimanController::class, 'kirim']);
+        Route::post('/pengiriman/{pengiriman}/tiba', [PengirimanController::class, 'tiba']);
+        Route::put('/ongkir', [TokoController::class, 'ongkir']);
 
         Route::get('/penawaran', [PenawaranPenjualController::class, 'index']);
         Route::post('/penawaran/nilai', [AgentRunController::class, 'nilai']);

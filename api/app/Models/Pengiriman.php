@@ -29,10 +29,11 @@ class Pengiriman extends Model
         $query->whereRelation('penjual', 'user_id', $user->id)->whereHas('pesanan', fn ($q) => $q->whereNotNull('dibayar_pada'));
     }
 
-    /** Dibayar tetapi belum dikirim. Pesanan yang dananya sudah dikembalikan tidak ikut. */
-    public function scopePerluDikirim(Builder $query): void
+    /** Masih harus diantar atau sedang di jalan. Pesanan yang dananya sudah dikembalikan tidak ikut. */
+    public function scopeBelumSampai(Builder $query): void
     {
-        $query->where('status', StatusPengiriman::Menunggu)->whereHas('pesanan', fn ($q) => $q->whereIn('status', [StatusPesanan::Dibayar, StatusPesanan::Diproses]));
+        $query->whereIn('status', [StatusPengiriman::Menunggu, StatusPengiriman::Dikirim])
+            ->whereHas('pesanan', fn ($q) => $q->whereIn('status', [StatusPesanan::Dibayar, StatusPesanan::Diproses, StatusPesanan::Dikirim]));
     }
 
     public function pesanan(): BelongsTo

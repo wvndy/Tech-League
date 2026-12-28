@@ -23,8 +23,8 @@ class PengirimanController extends Controller
 
         return PengirimanResource::collection(
             Pengiriman::untukToko($request->user())
-                ->when($terkirim, fn ($q) => $q->where('status', '!=', StatusPengiriman::Menunggu)->latest('dikirim_pada'))
-                ->when(! $terkirim, fn ($q) => $q->perluDikirim()->oldest('id'))
+                ->when($terkirim, fn ($q) => $q->where('status', StatusPengiriman::Tiba)->latest('tiba_pada'))
+                ->when(! $terkirim, fn ($q) => $q->belumSampai()->oldest('id'))
                 ->with(PengirimanResource::RELASI)->limit(50)->get(),
         );
     }
@@ -37,26 +37,47 @@ class PengirimanController extends Controller
         return new PengirimanResource($pengiriman->load(PengirimanResource::RELASI));
     }
 
+    /** Penjual berangkat mengantar. */
     public function kirim(Request $request, Pengiriman $pengiriman): PengirimanResource
     {
-        Gate::authorize('update', $pengiriman);
-        $resi = $request->validate(
-            ['resi' => ['required', 'string', 'min:8', 'max:40', 'regex:/^[A-Za-z0-9-]+$/']],
-            ['resi.*' => 'Nomor resi minimal 8 karakter, hanya huruf, angka, dan tanda hubung.'],
-        )['resi'];
-
-        DB::transaction(function () use ($request, $pengiriman, $resi) {
-            // Pesanan dikunci lebih dulu, karena beberapa penjual bisa mengirim bersamaan.
-            $pesanan = Pesanan::lockForUpdate()->findOrFail($pengiriman->pesanan_id);
-            $kiriman = $pesanan->pengiriman()->findOrFail($pengiriman->id);
+        return $this->ubah($pengiriman, function (Pesanan $pesanan, Pengiriman $kiriman) use ($request) {
             abort_unless(
                 $kiriman->status === StatusPengiriman::Menunggu && in_array($pesanan->status, [StatusPesanan::Dibayar, StatusPesanan::Diproses], true),
-                409, 'Pesanan ini sudah dikirim atau tidak bisa dikirim lagi.',
+                409, 'Pesanan ini sudah diantar atau tidak bisa diantar lagi.',
             );
-            $kiriman->update(['status' => StatusPengiriman::Dikirim, 'resi' => strtoupper($resi), 'dikirim_pada' => now()]);
-            $masihAda = $pesanan->pengiriman()->where('status', StatusPengiriman::Menunggu)->exists();
-            $pesanan->update(['status' => $masihAda ? StatusPesanan::Diproses : StatusPesanan::Dikirim]);
-            AuditLog::catat($request->user(), 'pengiriman.dikirim', "Resi {$kiriman->resi} untuk {$pesanan->kode}", $kiriman);
+            $kiriman->update(['status' => StatusPengiriman::Dikirim, 'dikirim_pada' => now()]);
+            AuditLog::catat($request->user(), 'pengiriman.dikirim', "Penjual berangkat mengantar {$pesanan->kode}", $kiriman);
+        });
+    }
+
+    /** Barang sudah diserahkan. Pembeli baru bisa memeriksa setelah semua penjual sampai. */
+    public function tiba(Request $request, Pengiriman $pengiriman): PengirimanResource
+    {
+        return $this->ubah($pengiriman, function (Pesanan $pesanan, Pengiriman $kiriman) use ($request) {
+            abort_unless(
+                $kiriman->status === StatusPengiriman::Dikirim && in_array($pesanan->status, [StatusPesanan::Diproses, StatusPesanan::Dikirim], true),
+                409, 'Tandai berangkat dulu, atau pesanan ini sudah sampai.',
+            );
+            $kiriman->update(['status' => StatusPengiriman::Tiba, 'tiba_pada' => now()]);
+            AuditLog::catat($request->user(), 'pengiriman.tiba', "Penjual sampai mengantar {$pesanan->kode}", $kiriman);
+        });
+    }
+
+    /** Pesanan dikunci lebih dulu, karena beberapa penjual bisa mengubah statusnya bersamaan. */
+    private function ubah(Pengiriman $pengiriman, callable $kerja): PengirimanResource
+    {
+        Gate::authorize('update', $pengiriman);
+
+        DB::transaction(function () use ($pengiriman, $kerja) {
+            $pesanan = Pesanan::lockForUpdate()->findOrFail($pengiriman->pesanan_id);
+            $kerja($pesanan, $pesanan->pengiriman()->findOrFail($pengiriman->id));
+
+            $status = $pesanan->pengiriman()->pluck('status');
+            $pesanan->update(['status' => match (true) {
+                $status->every(fn (StatusPengiriman $s) => $s === StatusPengiriman::Tiba) => StatusPesanan::Tiba,
+                ! $status->contains(StatusPengiriman::Menunggu) => StatusPesanan::Dikirim,
+                default => StatusPesanan::Diproses,
+            }]);
         });
 
         return new PengirimanResource($pengiriman->refresh()->load(PengirimanResource::RELASI));

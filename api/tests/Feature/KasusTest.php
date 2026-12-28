@@ -254,7 +254,7 @@ class KasusTest extends TestCase
         $this->actingAs($kakap->penjual->user, 'sanctum');
         $this->getJson('/api/penjual/beranda')->assertJsonCount(0, 'kirim')->assertJsonPath('uang', ['cair' => 0, 'ditahan' => 0])->assertJsonCount(1, 'pemberitahuan');
         $this->getJson('/api/penjual/pengiriman?status=perlu')->assertJsonCount(0, 'data');
-        $this->postJson('/api/penjual/pengiriman/'.$pesanan->pengiriman->first()->id.'/kirim', ['resi' => 'JNE-12345678'])->assertConflict();
+        $this->postJson('/api/penjual/pengiriman/'.$pesanan->pengiriman->first()->id.'/kirim')->assertConflict();
     }
 
     public function test_dana_tidak_dikembalikan_jika_penjual_keburu_mengirim(): void
@@ -263,7 +263,7 @@ class KasusTest extends TestCase
         $this->tindak('pengiriman', 'kembalikan_dana');
         $id = $this->idTindakan('kembalikan_dana');
         $this->actingAs($pesanan->item->first()->produk->penjual->user, 'sanctum');
-        $this->postJson('/api/penjual/pengiriman/'.$pesanan->pengiriman->first()->id.'/kirim', ['resi' => 'JNE-12345678'])->assertOk();
+        $this->postJson('/api/penjual/pengiriman/'.$pesanan->pengiriman->first()->id.'/kirim')->assertOk();
 
         $this->sebagai('admin');
         $this->jalankan([$id], [$id])->assertConflict();

@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\JenisKasus;
-use App\Enums\Kurir;
 use App\Enums\MetodeBayar;
 use App\Enums\StatusKasus;
-use App\Enums\StatusPengiriman;
 use App\Enums\StatusPesanan;
 use App\Exceptions\RencanaDitolak;
 use App\Http\Controllers\Controller;
@@ -28,7 +26,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** Dari keranjang sampai barang diterima. Pembayaran dan kurir adalah simulasi. */
+/** Dari keranjang sampai barang diterima. Pembayaran masih simulasi. */
 class PesananController extends Controller
 {
     private const TAWARAN_HARI = 3;
@@ -119,37 +117,6 @@ class PesananController extends Controller
 
             $pesanan->update(['status' => StatusPesanan::Dibayar, 'metode_bayar' => $metode, 'dibayar_pada' => now(), 'alamat_kirim' => $alamat]);
             AuditLog::catat($request->user(), 'pesanan.dibayar', "Pembayaran simulasi {$pesanan->kode} lewat {$metode->label()}", $pesanan, ['total' => $pesanan->total]);
-        });
-    }
-
-    /** Pengganti kurir sungguhan: memajukan pesanan satu tahap, dari dibayar sampai tiba. */
-    public function simulasiKurir(Request $request, Pesanan $pesanan): PesananResource
-    {
-        // Tahap yang dilihat pengguna, supaya ketukan ganda tidak melompati satu tahap.
-        $dari = $request->validate(['dari' => ['required', Rule::enum(StatusPesanan::class)]])['dari'];
-
-        return $this->ubah($pesanan, function (Pesanan $pesanan) use ($dari) {
-            if ($pesanan->status->value !== $dari) {
-                return;
-            }
-            $baru = match ($pesanan->status) {
-                StatusPesanan::Dibayar => StatusPesanan::Diproses,
-                StatusPesanan::Diproses => StatusPesanan::Dikirim,
-                StatusPesanan::Dikirim => StatusPesanan::Tiba,
-                default => abort(409, 'Pesanan ini tidak sedang diantar.'),
-            };
-            foreach ($pesanan->pengiriman()->get() as $k) {
-                match ($baru) {
-                    // Penjual yang sudah mengisi resi sendiri tidak ditimpa.
-                    StatusPesanan::Dikirim => $k->status === StatusPengiriman::Menunggu
-                        ? $k->update(['status' => StatusPengiriman::Dikirim, 'dikirim_pada' => now(), 'resi' => 'SIM-'.Str::upper(Str::random(8))])
-                        : null,
-                    StatusPesanan::Tiba => $k->update(['status' => StatusPengiriman::Tiba, 'tiba_pada' => now()]),
-                    default => null,
-                };
-            }
-            $pesanan->update(['status' => $baru]);
-            AuditLog::catat(null, 'pesanan.simulasi_kurir', "Kurir simulasi: {$pesanan->kode} {$baru->label()}", $pesanan);
         });
     }
 
@@ -259,7 +226,6 @@ class PesananController extends Controller
         return $request->validate([
             'tanggal' => [$ada, 'date_format:Y-m-d'],
             'slot' => [$ada, Rule::in(array_keys(RencanaPesanan::SLOT))],
-            'kurir' => ['nullable', Rule::enum(Kurir::class)],
         ]);
     }
 
@@ -273,7 +239,6 @@ class PesananController extends Controller
                 $item->map->only(['produk_id', 'jumlah'])->all(),
                 $pilih['tanggal'] ?? today()->addDay()->toDateString(),
                 $pilih['slot'] ?? 'pagi',
-                isset($pilih['kurir']) ? Kurir::from($pilih['kurir']) : null,
                 $kunci,
                 $item->mapWithKeys(fn (KeranjangItem $i) => [$i->produk_id => $i->kesepakatan()?->hargaSepakat()])->filter()->all(),
             );
