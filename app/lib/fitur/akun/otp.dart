@@ -11,7 +11,7 @@ import '../../komponen/lembar.dart';
 import '../../komponen/tombol.dart';
 import 'formulir.dart';
 
-/// Layar 05. Kode dibuat dan diperiksa server. Pengiriman WhatsApp hanya simulasi.
+/// Layar 05. Kode dibuat server, dikirim ke email, lalu diperiksa server.
 class LayarOtp extends ConsumerStatefulWidget {
   const LayarOtp({super.key});
 
@@ -45,22 +45,13 @@ class _LayarOtpState extends KeadaanFormulir<LayarOtp> {
     });
   }
 
-  void _isiKode() {
-    setState(() => galat = {});
-    final kode = ref.read(otpProvider)!.kodeDemo;
-    _kode.value = TextEditingValue(
-      text: kode,
-      selection: TextSelection.collapsed(offset: kode.length),
-    );
-  }
-
   Future<void> _kirimUlang() => kirim(() async {
     final jawab = await ref.read(apiProvider).kirim('/otp/kirim-ulang', {'verifikasi_id': ref.read(otpProvider)!.id});
     ref.read(otpProvider.notifier).terima(jawab);
     if (!mounted) return;
     _kode.clear();
     setState(() => galat = {});
-    tampilkanPesan(context, 'Kode baru dibuat');
+    tampilkanPesan(context, 'Kode baru dikirim');
   });
 
   @override
@@ -69,28 +60,10 @@ class _LayarOtpState extends KeadaanFormulir<LayarOtp> {
     final otp = ref.watch(otpProvider)!;
     final salah = galat['kode'] ?? galatUmum;
     return Halaman(
-      judul: 'Masukkan kode',
-      keterangan: 'Untuk nomor ${otp.hp}.',
+      judul: 'Cek emailmu',
+      keterangan: 'Kode 6 angka dikirim ke ${otp.email}.',
       isi: [
-        Container(
-          margin: const EdgeInsets.only(top: 16),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          decoration: BoxDecoration(color: w.kuningLembut, borderRadius: BorderRadius.circular(22)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Simulasi, tidak dikirim ke WhatsApp. Ini kodemu:',
-                style: Teks.sub.copyWith(color: w.kuningTinta, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              Text(otp.kodeDemo, style: Teks.besar.copyWith(letterSpacing: 6)),
-              const SizedBox(height: 12),
-              Tombol('Isi kode', gaya: GayaTombol.kedua, onTap: memuat ? null : _isiKode),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         SizedBox(
           height: 60,
           child: Stack(
@@ -152,6 +125,7 @@ class _LayarOtpState extends KeadaanFormulir<LayarOtp> {
           alignment: Alignment.centerLeft,
           child: Tautan('Kirim ulang kode', onTap: memuat ? null : _kirimUlang),
         ),
+        const Petunjuk('alert', 'Email belum masuk? Cek folder Spam atau Promosi.'),
         const Petunjuk('shield', 'Jangan berikan kode ini ke siapa pun, termasuk yang mengaku admin JALA.'),
       ],
       dok: [Tombol('Verifikasi', kaca: true, memuat: memuat, onTap: _verifikasi)],

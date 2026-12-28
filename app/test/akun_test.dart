@@ -66,7 +66,7 @@ void main() {
     expect(find.textContaining('Tidak bisa terhubung ke server'), findsOneWidget);
   });
 
-  testWidgets('daftar memeriksa kolom, lalu OTP demo membuka profil', (t) async {
+  testWidgets('daftar memeriksa kolom, lalu kode dari email membuka profil', (t) async {
     server.rute['/daftar'] = (_) => (201, otp);
     server.rute['/otp/verifikasi'] = (isi) => isi['kode'] == '123456'
         ? (200, akun())
@@ -94,25 +94,30 @@ void main() {
     }
     await ketuk(t, 'Kirim kode verifikasi');
     expect(server.masuk.single.$2['peran'], 'pembeli');
-    expect(find.textContaining('tidak dikirim ke WhatsApp'), findsOneWidget);
-    expect(find.text('123456'), findsOneWidget);
+    expect(find.text('Kode 6 angka dikirim ke ra•••@jala.test.'), findsOneWidget);
+    // Kode hanya ada di email.
+    expect(find.text('123456'), findsNothing);
 
     await t.enterText(find.byType(TextField), '000000');
     await ketuk(t, 'Verifikasi');
     expect(find.text('Kode salah atau sudah tidak berlaku.'), findsOneWidget);
 
-    await ketuk(t, 'Isi kode');
+    server.rute['/otp/kirim-ulang'] = (_) => (429, {'message': 'Tunggu 40 detik sebelum meminta kode lagi.'});
+    await ketuk(t, 'Kirim ulang kode');
+    expect(find.text('Tunggu 40 detik sebelum meminta kode lagi.'), findsOneWidget);
+
+    await t.enterText(find.byType(TextField), '123456');
     await ketuk(t, 'Verifikasi');
     await ketuk(t, 'Profil');
     expect(find.text('Pembeli. Akun demo'), findsOneWidget);
   });
 
   testWidgets('akun belum terverifikasi dibawa ke OTP saat masuk', (t) async {
-    server.rute['/masuk'] = (_) => (403, {'message': 'Nomor HP belum diverifikasi.', ...otp});
+    server.rute['/masuk'] = (_) => (403, {'message': 'Akunmu belum diverifikasi.', ...otp});
     await bukaAplikasi(t, server, simpan);
     await ketuk(t, 'Sudah punya akun');
     await masuk(t);
-    expect(find.text('Masukkan kode'), findsOneWidget);
+    expect(find.text('Cek emailmu'), findsOneWidget);
   });
 
   testWidgets('lupa sandi mengirim email lalu kembali ke Masuk', (t) async {

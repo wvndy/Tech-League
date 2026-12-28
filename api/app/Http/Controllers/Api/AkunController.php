@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\Peran;
 use App\Http\Controllers\Controller;
+use App\Mail\KodeVerifikasi;
 use App\Models\AuditLog;
 use App\Models\KodeOtp;
 use App\Models\User;
@@ -12,10 +13,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class AkunController extends Controller
 {
@@ -52,6 +55,13 @@ class AkunController extends Controller
     {
         $data = $request->validate(['verifikasi_id' => ['required', 'uuid']]);
         $user = KodeOtp::findOrFail($data['verifikasi_id'])->user;
+
+        // Satu email per menit, supaya kotak masuk orang tidak bisa dibanjiri.
+        $kunci = 'otp-ulang:'.$user->id;
+        if (RateLimiter::tooManyAttempts($kunci, 1)) {
+            abort(429, 'Tunggu '.RateLimiter::availableIn($kunci).' detik sebelum meminta kode lagi.');
+        }
+        RateLimiter::hit($kunci, 60);
 
         return response()->json($this->kirimOtp($user));
     }
@@ -114,7 +124,7 @@ class AkunController extends Controller
         RateLimiter::clear($kunci);
 
         if (! $user->hp_terverifikasi_pada) {
-            return response()->json(['message' => 'Nomor HP belum diverifikasi.', ...$this->kirimOtp($user)], 403);
+            return response()->json(['message' => 'Akunmu belum diverifikasi.', ...$this->kirimOtp($user)], 403);
         }
 
         return response()->json($this->sesi($user));
@@ -143,23 +153,28 @@ class AkunController extends Controller
         return response()->json(['message' => 'Jika email itu terdaftar, tautan sudah dikirim. Berlaku 30 menit.']);
     }
 
-    /** Simulasi: kode tidak dikirim ke WhatsApp, melainkan dikembalikan agar tampil di layar demo. */
+    /**
+     * Kode dikirim ke email pendaftar. Kolom hp_terverifikasi_pada dipakai sebagai
+     * tanda akun terverifikasi. Kode lama baru dibuang setelah email baru terkirim.
+     */
     private function kirimOtp(User $user): array
     {
         $kode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $lama = $user->hasMany(KodeOtp::class)->pluck('id');
+        $otp = $user->hasMany(KodeOtp::class)->create(['kode' => $kode, 'kedaluwarsa_pada' => now()->addMinutes(10)]);
 
-        $otp = DB::transaction(function () use ($user, $kode) {
-            $user->hasMany(KodeOtp::class)->delete();
+        try {
+            Mail::to($user->email)->send(new KodeVerifikasi($user->name, $kode));
+        } catch (Throwable $e) {
+            report($e);
+            $otp->delete();
+            abort(503, 'Email kode belum bisa dikirim. Coba masuk lagi sebentar lagi untuk meminta kode baru.');
+        }
 
-            return $user->hasMany(KodeOtp::class)->create(['kode' => $kode, 'kedaluwarsa_pada' => now()->addMinutes(10)]);
-        });
+        KodeOtp::whereKey($lama)->delete();
+        [$depan, $domain] = explode('@', $user->email, 2);
 
-        return [
-            'verifikasi_id' => $otp->id,
-            'simulasi' => true,
-            'kode_demo' => $kode,
-            'no_hp' => substr($user->no_hp, 0, 4).' •••• '.substr($user->no_hp, -4),
-        ];
+        return ['verifikasi_id' => $otp->id, 'email' => mb_substr($depan, 0, 2).'•••@'.$domain];
     }
 
     private function sesi(User $user): array

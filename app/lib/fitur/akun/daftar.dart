@@ -65,7 +65,7 @@ class _LayarDaftarState extends KeadaanFormulir<LayarDaftar> {
       Grup(
         anak: [
           Kolom(label: 'Nama lengkap', isi: _nama, contoh: 'Nama atau nama warung', galat: galat['name'], isiOtomatis: AutofillHints.name),
-          Kolom(label: 'Nomor WhatsApp', isi: _hp, contoh: '08', jenis: TextInputType.phone, galat: galat['no_hp'], isiOtomatis: AutofillHints.telephoneNumber),
+          Kolom(label: 'Nomor HP', isi: _hp, contoh: '08', jenis: TextInputType.phone, galat: galat['no_hp'], isiOtomatis: AutofillHints.telephoneNumber),
           Kolom(
             label: 'Email',
             isi: _email,
@@ -86,7 +86,7 @@ class _LayarDaftarState extends KeadaanFormulir<LayarDaftar> {
         ],
       ),
       if (galatUmum != null) KotakGalat(galatUmum!),
-      const Petunjuk('lock', 'Datamu dipakai untuk transaksi dan pengiriman saja.'),
+      const Petunjuk('lock', 'Kode verifikasi dikirim ke emailmu. Datamu dipakai untuk transaksi dan pengiriman saja.'),
     ],
     dok: [Tombol(memuat ? 'Membuat akun' : 'Kirim kode verifikasi', kaca: true, memuat: memuat, onTap: _daftar)],
   );

@@ -69,7 +69,7 @@ Map<String, dynamic> akun([String peran = 'pembeli']) => {
   'user': {'id': 1, 'nama': 'Warung Apip', 'email': '$peran@jala.test', 'no_hp': '081200000001', 'peran': peran, 'is_demo': true, 'terverifikasi': true},
 };
 
-const otp = {'verifikasi_id': 'id-otp', 'simulasi': true, 'kode_demo': '123456', 'no_hp': '0812 •••• 0009'};
+const otp = {'verifikasi_id': 'id-otp', 'email': 'ra•••@jala.test'};
 
 Future<void> bukaAplikasi(WidgetTester t, ServerUji server, PenyimpananUji simpan, {Uint8List? foto, Perekam? perekam}) async {
   t.view.physicalSize = const Size(393 * 3, 852 * 3);

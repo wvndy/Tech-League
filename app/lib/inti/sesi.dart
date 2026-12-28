@@ -5,7 +5,7 @@ import 'penyimpanan.dart';
 import 'peran.dart';
 
 typedef Sesi = ({String token, Peran peran});
-typedef DataOtp = ({String id, String hp, String kodeDemo});
+typedef DataOtp = ({String id, String email});
 
 final sesiProvider = NotifierProvider<PengaturSesi, Sesi?>(PengaturSesi.new);
 
@@ -25,7 +25,7 @@ class PengaturOtp extends Notifier<DataOtp?> {
   @override
   DataOtp? build() => null;
 
-  void terima(Map<String, dynamic> data) => state = (id: data['verifikasi_id'] as String, hp: data['no_hp'] as String, kodeDemo: data['kode_demo'] as String);
+  void terima(Map<String, dynamic> data) => state = (id: data['verifikasi_id'] as String, email: data['email'] as String);
 }
 
 class PengaturSesi extends Notifier<Sesi?> {

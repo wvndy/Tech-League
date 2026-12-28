@@ -84,7 +84,7 @@ class LayarProfil extends ConsumerWidget {
     isi: (_) => [
       Grup(
         anak: [
-          for (final (label, isi) in [('Nama', user['nama']), ('WhatsApp', user['no_hp']), ('Email', user['email'])]) Baris(judul: '$isi', keterangan: label),
+          for (final (label, isi) in [('Nama', user['nama']), ('Nomor HP', user['no_hp']), ('Email', user['email'])]) Baris(judul: '$isi', keterangan: label),
         ],
       ),
     ],
@@ -132,7 +132,7 @@ class _Kepala extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(nama, style: Teks.t3),
-                Text(user['is_demo'] == true ? '$peran. Akun demo' : '$peran. Nomor HP terverifikasi', style: Teks.sub.copyWith(color: w.tinta2)),
+                Text(user['is_demo'] == true ? '$peran. Akun demo' : '$peran. Email terverifikasi', style: Teks.sub.copyWith(color: w.tinta2)),
               ],
             ),
           ),

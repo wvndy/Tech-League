@@ -2,18 +2,33 @@
 
 namespace Tests\Feature;
 
+use App\Mail\KodeVerifikasi;
 use App\Models\KodeOtp;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 class AkunTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Mail::fake();
+    }
+
+    /** Kode pada email terakhir yang dikirim. */
+    private function kode(): string
+    {
+        return Mail::sent(KodeVerifikasi::class)->last()->kode;
+    }
 
     private function data(array $ubah = []): array
     {
@@ -22,11 +37,13 @@ class AkunTest extends TestCase
 
     public function test_daftar_lalu_verifikasi_otp_memberi_token(): void
     {
-        $daftar = $this->postJson('/api/daftar', $this->data())->assertCreated()->assertJsonPath('simulasi', true)->json();
+        $daftar = $this->postJson('/api/daftar', $this->data())->assertCreated()
+            ->assertJsonMissingPath('kode_demo')->assertJsonPath('email', 'ra•••@jala.test')->json();
+        Mail::assertSent(KodeVerifikasi::class, fn (KodeVerifikasi $m) => $m->hasTo('rahma@jala.test'));
         $this->assertNull(User::sole()->hp_terverifikasi_pada);
         $this->assertSame('081200009999', User::sole()->no_hp);
 
-        $token = $this->postJson('/api/otp/verifikasi', ['verifikasi_id' => $daftar['verifikasi_id'], 'kode' => $daftar['kode_demo']])
+        $token = $this->postJson('/api/otp/verifikasi', ['verifikasi_id' => $daftar['verifikasi_id'], 'kode' => $this->kode()])
             ->assertOk()->assertJsonPath('user.peran', 'petani')->json('token');
 
         $this->withToken($token)->getJson('/api/saya')->assertOk()->assertJsonPath('user.terverifikasi', true);
@@ -37,14 +54,14 @@ class AkunTest extends TestCase
     public function test_kode_otp_terkunci_setelah_lima_kali_salah(): void
     {
         $daftar = $this->postJson('/api/daftar', $this->data())->json();
-        $salah = $daftar['kode_demo'] === '000000' ? '111111' : '000000';
+        $salah = $this->kode() === '000000' ? '111111' : '000000';
 
         for ($i = 0; $i < 5; $i++) {
             $this->postJson('/api/otp/verifikasi', ['verifikasi_id' => $daftar['verifikasi_id'], 'kode' => $salah])->assertUnprocessable();
         }
 
         $this->assertSame(5, KodeOtp::sole()->percobaan);
-        $this->postJson('/api/otp/verifikasi', ['verifikasi_id' => $daftar['verifikasi_id'], 'kode' => $daftar['kode_demo']])->assertUnprocessable();
+        $this->postJson('/api/otp/verifikasi', ['verifikasi_id' => $daftar['verifikasi_id'], 'kode' => $this->kode()])->assertUnprocessable();
     }
 
     public function test_kode_otp_kedaluwarsa_ditolak(): void
@@ -52,7 +69,7 @@ class AkunTest extends TestCase
         $daftar = $this->postJson('/api/daftar', $this->data())->json();
         $this->travel(11)->minutes();
 
-        $this->postJson('/api/otp/verifikasi', ['verifikasi_id' => $daftar['verifikasi_id'], 'kode' => $daftar['kode_demo']])
+        $this->postJson('/api/otp/verifikasi', ['verifikasi_id' => $daftar['verifikasi_id'], 'kode' => $this->kode()])
             ->assertUnprocessable()->assertJsonValidationErrorFor('kode');
     }
 
@@ -98,7 +115,35 @@ class AkunTest extends TestCase
         $user = User::factory()->unverified()->create();
 
         $this->postJson('/api/masuk', ['login' => $user->email, 'password' => 'password'])
-            ->assertForbidden()->assertJsonStructure(['verifikasi_id', 'kode_demo'])->assertJsonMissingPath('token');
+            ->assertForbidden()->assertJsonStructure(['verifikasi_id', 'email'])->assertJsonMissingPath('token')->assertJsonMissingPath('kode_demo');
+        Mail::assertSentCount(1);
+    }
+
+    public function test_kirim_ulang_dibatasi_satu_per_menit_dan_kode_lama_diganti(): void
+    {
+        $daftar = $this->postJson('/api/daftar', $this->data())->json();
+        $baru = $this->postJson('/api/otp/kirim-ulang', ['verifikasi_id' => $daftar['verifikasi_id']])->assertOk()->json();
+
+        $this->assertDatabaseCount('kode_otp', 1);
+        $this->postJson('/api/otp/kirim-ulang', ['verifikasi_id' => $baru['verifikasi_id']])->assertTooManyRequests();
+        Mail::assertSentCount(2);
+    }
+
+    public function test_email_gagal_terkirim_dijawab_503_tanpa_menyisakan_kode(): void
+    {
+        Mail::shouldReceive('to->send')->andThrow(new RuntimeException('smtp mati'));
+
+        $this->postJson('/api/daftar', $this->data())->assertServiceUnavailable();
+        $this->assertDatabaseCount('kode_otp', 0);
+    }
+
+    public function test_email_kode_memuat_kode_tanpa_tautan_dari_nama(): void
+    {
+        $email = new KodeVerifikasi('Bu Rahma http://jahat.test', '482913');
+
+        $email->assertSeeInHtml('482913');
+        $email->assertSeeInText('482913');
+        $email->assertDontSeeInHtml('jahat.test');
     }
 
     public function test_keluar_mematikan_token(): void
