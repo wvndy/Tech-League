@@ -53,7 +53,13 @@ class LayarProfil extends ConsumerWidget {
         ...switch (profil) {
           AsyncValue(:final value?) => [
             _Kepala(value),
-            if (pembeli) Grup(anak: [Baris(ikon: 'cart', judul: 'Keranjang', onTap: () => context.push('/keranjang'))]),
+            if (pembeli)
+              Grup(
+                anak: [
+                  Baris(ikon: 'cart', judul: 'Keranjang', onTap: () => context.push('/keranjang')),
+                  Baris(ikon: 'shield', judul: 'Garansi segar', onTap: () => context.push('/garansi')),
+                ],
+              ),
             Grup(
               anak: [
                 Baris(ikon: 'user', judul: 'Data diri', onTap: () => _dataDiri(context, value)),
