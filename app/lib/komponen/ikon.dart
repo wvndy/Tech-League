@@ -5,15 +5,27 @@ import '../inti/tema.dart';
 import 'ikon_data.dart';
 
 class Ikon extends StatelessWidget {
-  const Ikon(this.nama, {super.key, this.ukuran = 22, this.warna, this.tebal = 1.8});
+  const Ikon(this.nama, {super.key, this.ukuran = 22, this.warna, this.tebal = 1.8, this.isi = false});
 
   final String nama;
   final double ukuran, tebal;
   final Color? warna;
 
+  /// Isian tipis untuk ikon tab yang aktif, seperti di style.css.
+  final bool isi;
+
+  static String _diisi(String svg) {
+    const tambah = 'fill="black" fill-opacity=".24" ';
+    var hasil = svg.replaceAll('<rect ', '<rect $tambah');
+    for (final awal in const ['<path ', '<circle ']) {
+      if (hasil.startsWith(awal)) hasil = hasil.replaceFirst(awal, '$awal$tambah');
+    }
+    return hasil;
+  }
+
   @override
   Widget build(BuildContext context) => SvgPicture.string(
-    '<svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="$tebal" stroke-linecap="round" stroke-linejoin="round">${ikonJala[nama]!}</svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="$tebal" stroke-linecap="round" stroke-linejoin="round">${isi ? _diisi(ikonJala[nama]!) : ikonJala[nama]!}</svg>',
     width: ukuran,
     height: ukuran,
     excludeFromSemantics: true,
