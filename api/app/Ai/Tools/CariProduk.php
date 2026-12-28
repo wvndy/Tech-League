@@ -8,9 +8,11 @@ use Laravel\Ai\Tools\Request;
 
 class CariProduk extends ToolJala
 {
+    private const HASIL = 8;
+
     public function description(): string
     {
-        return 'Cari satu jenis barang di katalog JALA. Hasilnya paling banyak 5 produk. Stok dan masa layak diperiksa dengan tool lain.';
+        return 'Cari satu jenis barang di katalog JALA. Hasilnya paling banyak 8 produk. Stok dan masa layak diperiksa dengan tool lain.';
     }
 
     public function schema(JsonSchema $schema): array
@@ -37,7 +39,7 @@ class CariProduk extends ToolJala
 
         // "Cabai rawit" cocok dua kata, jadi "Cabai Merah" yang cocok satu kata tidak ikut.
         $terbaik = $produk->max($cocok);
-        $produk = $produk->filter(fn (Produk $p) => $cocok($p) === $terbaik)->sortBy('harga')->take(self::MAKS)->values();
+        $produk = $produk->filter(fn (Produk $p) => $cocok($p) === $terbaik)->sortBy('harga')->take(self::HASIL)->values();
 
         $nama = $this->teks($kunci);
         $this->perhatian = $produk->isEmpty();

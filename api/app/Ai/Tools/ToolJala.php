@@ -14,7 +14,8 @@ use Laravel\Ai\Tools\Request;
 /** Dasar semua tool belanja. Hasil untuk model dibuat pendek, ringkasan untuk pengguna dicatat terpisah. */
 abstract class ToolJala implements Tool
 {
-    public const MAKS = 5;
+    /** Paling banyak barang dalam satu panggilan tool. Cukup untuk seluruh katalog saat ini. */
+    public const MAKS = 40;
 
     /** Kalimat untuk layar 12. Diisi saat tool selesai, dari hasil database. */
     public ?string $ringkasan = null;
@@ -42,7 +43,7 @@ abstract class ToolJala implements Tool
 
     protected function skemaProduk(JsonSchema $schema): array
     {
-        return ['produk_id' => $schema->array()->items($schema->integer())->description('Id dari cari_produk, paling banyak 5.')->required()];
+        return ['produk_id' => $schema->array()->items($schema->integer())->description('Id dari cari_produk atau lihat_katalog.')->required()];
     }
 
     /** @return Collection<int, Produk> */

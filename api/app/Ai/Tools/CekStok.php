@@ -19,7 +19,7 @@ class CekStok extends ToolJala
         return ['item' => $schema->array()->items($schema->object([
             'produk_id' => $schema->integer()->required(),
             'jumlah' => $schema->number()->description('Jumlah yang dibutuhkan, dalam satuan jual produk.')->required(),
-        ]))->description('Paling banyak 5 produk.')->required()];
+        ]))->description('Semua barang yang perlu dicek.')->required()];
     }
 
     public function handle(Request $request): string

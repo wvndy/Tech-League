@@ -431,14 +431,14 @@ class AgenBelanjaTest extends TestCase
         $this->assertTrue(Http::recorded()->every(fn ($r) => $r[0]->hasHeader('x-goog-api-key', 'kunci-uji') && $r[0]->data()['store'] === false));
     }
 
-    public function test_hasil_cari_paling_banyak_lima(): void
+    public function test_hasil_cari_paling_banyak_delapan(): void
     {
         $contoh = Produk::where('nama', 'Ikan Kembung')->first();
-        foreach (range(1, 8) as $n) {
+        foreach (range(1, 12) as $n) {
             $contoh->replicate()->fill(['nama' => "Ikan Kembung {$n}"])->save();
         }
         $this->gemini($this->panggil(['cari_produk', ['kata_kunci' => 'ikan kembung']]), $this->teks('Oke.'));
-        $this->mulai('kembung')->assertJsonPath('data.langkah.0.ringkasan', 'ikan kembung: 5 produk dari 1 penjual');
+        $this->mulai('kembung')->assertJsonPath('data.langkah.0.ringkasan', 'ikan kembung: 8 produk dari 1 penjual');
     }
 
     public function test_masukan_model_yang_rusak_tidak_menjatuhkan_run(): void
