@@ -7,6 +7,8 @@ use App\Models\HargaAcuan;
 use App\Models\PengingatHarga;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /** Riwayat harga acuan asli dan pengingat saat harga di JALA turun. Baris contoh tidak pernah ikut. */
 class HargaController extends Controller
@@ -28,10 +30,18 @@ class HargaController extends Controller
             'komoditas' => $komoditas,
             'harga' => $komoditas === null ? null : PengingatHarga::termurah($komoditas),
             'acuan' => $terbaru?->harga,
-            'sumber' => $terbaru?->sumber,
+            'sumber' => $this->sumber($riwayat->pluck('sumber'), $terbaru?->sumber),
             'riwayat' => $riwayat->map(fn (HargaAcuan $h) => ['tanggal' => $h->tanggal->translatedFormat('j M'), 'harga' => $h->harga]),
             'diingatkan' => PengingatHarga::where('user_id', $request->user()->id)->where('komoditas', $komoditas)->exists(),
         ]);
+    }
+
+    /** Grafik bisa memuat hari dari Kepri dan hari dari rata-rata nasional. Semuanya disebut. */
+    private function sumber(Collection $dipakai, ?string $terbaru): ?string
+    {
+        $wilayah = $dipakai->map(fn (string $s) => Str::afterLast($s, ', '))->unique();
+
+        return $wilayah->count() < 2 ? $terbaru : Str::beforeLast($terbaru, ', ').', '.$wilayah->implode(' dan ');
     }
 
     public function pengingat(Request $request): JsonResponse

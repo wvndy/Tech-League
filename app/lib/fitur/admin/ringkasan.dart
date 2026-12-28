@@ -92,6 +92,16 @@ class LayarTransaksi extends ConsumerWidget {
   }
 }
 
+/// Wilayah angkanya, ditambah tanggal kalau beda dengan tanggal di bawah judul.
+String? _asal(Map<String, dynamic> h, String terbaru) {
+  final wilayah = h['wilayah'] as String?;
+  final bagian = [
+    if (wilayah != null && wilayah.isNotEmpty) '${wilayah[0].toUpperCase()}${wilayah.substring(1)}',
+    if (!terbaru.startsWith(h['tanggal'] as String)) 'per ${h['tanggal']}',
+  ];
+  return bagian.isEmpty ? null : bagian.join(', ');
+}
+
 class LayarHargaAcuan extends ConsumerStatefulWidget {
   const LayarHargaAcuan({super.key});
 
@@ -136,8 +146,7 @@ class _LayarHargaAcuanState extends ConsumerState<LayarHargaAcuan> {
                 for (final h in _daftar(j['data']))
                   Baris(
                     judul: h['komoditas'] as String,
-                    // Tanggal disebut hanya kalau beda dengan tanggal di bawah judul.
-                    keterangan: (j['tanggal'] as String).startsWith(h['tanggal'] as String) ? null : 'Per ${h['tanggal']}',
+                    keterangan: _asal(h, j['tanggal'] as String),
                     kanan: Text('${rupiah(h['harga'] as int)}/${h['satuan']}', style: Teks.hl),
                   ),
               ],

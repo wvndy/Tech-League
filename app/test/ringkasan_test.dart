@@ -65,4 +65,27 @@ void main() {
     expect(find.text('Rp112.000'), findsOneWidget);
     expect(find.text('Salin laporan (CSV)'), findsOneWidget);
   });
+
+  testWidgets('tiap harga acuan menyebut wilayah angkanya', (t) async {
+    final server = ServerUji();
+    server.rute['/saya'] = (_) => (200, {'user': akun('admin')['user']});
+    server.rute['/admin/kasus'] = (_) => (200, {'data': [], 'diarahkan': [], 'tindakan': 0, 'ringkas': {}});
+    server.rute['/admin/harga'] = (_) => (
+      200,
+      {
+        'sumber': 'Panel Harga Badan Pangan Nasional',
+        'tanggal': '28 Des 2026',
+        'data': [
+          {'komoditas': 'Cabai Rawit', 'harga': 88000, 'satuan': 'kg', 'tanggal': '28 Des', 'wilayah': 'Kepulauan Riau'},
+          {'komoditas': 'Cabai Merah Besar', 'harga': 51000, 'satuan': 'kg', 'tanggal': '27 Des', 'wilayah': 'rata-rata nasional'},
+        ],
+      },
+    );
+    await bukaAplikasi(t, server, PenyimpananUji({'token': 'token-admin', 'peran': 'admin'}));
+
+    await ketuk(t, 'Profil');
+    await _gulirKe(t, 'Harga acuan');
+    expect(find.text('Kepulauan Riau'), findsOneWidget);
+    expect(find.text('Rata-rata nasional, per 27 Des'), findsOneWidget);
+  });
 }

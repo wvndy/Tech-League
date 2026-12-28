@@ -13,6 +13,7 @@ use App\Models\Produk;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
 
 /** Transaksi, harga acuan, dan laporan bulanan untuk admin. Semuanya dibaca dari isi database. */
 class AdminRingkasanController extends Controller
@@ -66,6 +67,8 @@ class AdminRingkasanController extends Controller
                 'harga' => $h->harga,
                 'satuan' => $h->satuan,
                 'tanggal' => $h->tanggal->translatedFormat('j M'),
+                // Kepulauan Riau, atau rata-rata nasional kalau daerah tidak melapor hari itu.
+                'wilayah' => Str::afterLast($h->sumber, ', '),
             ]),
         ]);
     }

@@ -87,7 +87,7 @@ class RingkasanTest extends TestCase
             'request_data' => [['nasional' => 'Kepulauan Riau', 'today' => '28 Desember 2026']],
             'data' => [['name' => 'Ikan Kembung', 'today' => 38833]],
         ])]);
-        $this->postJson('/api/admin/harga/perbarui')->assertOk()->assertJsonPath('data.0.harga', 38833);
+        $this->postJson('/api/admin/harga/perbarui')->assertOk()->assertJsonPath('data.0.harga', 38833)->assertJsonPath('data.0.wilayah', 'Kepulauan Riau');
 
         $this->sebagai('pembeli');
         $this->postJson('/api/admin/harga/perbarui')->assertForbidden();

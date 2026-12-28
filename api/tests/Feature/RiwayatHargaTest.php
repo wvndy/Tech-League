@@ -62,4 +62,17 @@ class RiwayatHargaTest extends TestCase
         $this->postJson('/api/harga/pengingat', ['komoditas' => 'Cabai Rawit', 'nyala' => false])->assertOk();
         $this->getJson('/api/harga/riwayat?komoditas=Cabai%20Rawit')->assertJsonPath('diingatkan', false);
     }
+
+    public function test_sumber_menyebut_semua_wilayah_yang_dipakai_grafik(): void
+    {
+        $this->travelTo('2026-12-28 09:00');
+        foreach ([1 => 'Kepulauan Riau', 0 => 'rata-rata nasional'] as $lalu => $wilayah) {
+            HargaAcuan::updateOrCreate(
+                ['komoditas' => 'Cabai Rawit', 'tanggal' => today()->subDays($lalu)],
+                ['satuan' => 'kg', 'harga' => 88000, 'sumber' => "Panel Harga, {$wilayah}", 'is_contoh' => false],
+            );
+        }
+
+        $this->getJson('/api/harga/riwayat?komoditas=Cabai%20Rawit')->assertJsonPath('sumber', 'Panel Harga, Kepulauan Riau dan rata-rata nasional');
+    }
 }
