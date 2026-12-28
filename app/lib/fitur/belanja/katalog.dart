@@ -74,6 +74,7 @@ class _LayarKatalogState extends ConsumerState<LayarKatalog> {
       judul: 'Katalog',
       akar: true,
       tab: '/katalog',
+      bilah: BilahKeranjang.untuk(ref),
       aksi: const TombolKeranjang(),
       onSegarkan: () => ref.refresh(sumber.future).then((_) {}, onError: (_) {}),
       isi: [

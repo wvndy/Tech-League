@@ -22,6 +22,7 @@ class LayarPenjual extends ConsumerWidget {
       judul: p?.data.nama ?? 'Penjual',
       keterangan: p == null ? null : '${p.data.peran}, ${p.data.lokasi}.',
       tab: '/katalog',
+      bilah: BilahKeranjang.untuk(ref),
       aksi: const TombolKeranjang(),
       onSegarkan: () => ref.refresh(penjualProvider(id).future).then((_) {}, onError: (_) {}),
       isi: tampilkan(

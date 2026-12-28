@@ -7,6 +7,7 @@ import '../../inti/format.dart';
 import '../../inti/tema.dart';
 import '../../komponen/garis_acuan.dart';
 import '../../komponen/ikon.dart';
+import '../../komponen/kaca.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/pengatur_jumlah.dart';
@@ -258,6 +259,68 @@ class SumberAcuan extends StatelessWidget {
       child: Text(
         'Tanda tegak pada garis adalah harga acuan per ${acuan.tanggal}. Sumber: ${acuan.sumber}.',
         style: Teks.foot.copyWith(color: context.w.tinta2),
+      ),
+    );
+  }
+}
+
+/// Ringkasan keranjang di atas tab bar. Muncul hanya kalau keranjang berisi.
+class BilahKeranjang extends ConsumerWidget {
+  const BilahKeranjang({super.key});
+
+  /// Kosong berarti tidak ada bilah, supaya halaman tidak memberi ruang untuknya.
+  static Widget? untuk(WidgetRef ref) =>
+      ref.watch(keranjangProvider.select((k) => k.value?.item.isNotEmpty ?? false)) ? const BilahKeranjang() : null;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isi = ref.watch(keranjangProvider).value;
+    if (isi == null) return const SizedBox.shrink();
+    final w = context.w;
+    return KacaJala(
+      radius: 31,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 4, 4, 4),
+        child: Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(rupiah(isi.subtotal), style: Teks.hl),
+                    Text('${isi.item.length} produk', style: Teks.foot.copyWith(color: w.tinta2)),
+                  ],
+                ),
+              ),
+            ),
+            Tekan(
+              onTap: () => context.push('/keranjang'),
+              child: SizedBox(
+                height: 44,
+                child: Center(
+                  widthFactor: 1,
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(color: w.utama, borderRadius: BorderRadius.circular(18)),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        'Keranjang',
+                        style: Teks.sub.copyWith(color: w.diUtama, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

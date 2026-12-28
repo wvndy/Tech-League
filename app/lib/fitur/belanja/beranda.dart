@@ -37,6 +37,7 @@ class LayarBeranda extends ConsumerWidget {
       judul: 'Butuh apa\nhari ini?',
       akar: true,
       tab: '/beranda',
+      bilah: BilahKeranjang.untuk(ref),
       aksi: const TombolKeranjang(),
       onSegarkan: () async {
         muatUlang();
