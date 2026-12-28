@@ -151,16 +151,19 @@ class PenawaranSaya extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const JudulBagian('Penawaranmu'),
-        Grup(anak: [for (final t in daftar) _BarisTawaran(t, key: ValueKey(t.id))]),
-        SumberAcuan(daftar.map((t) => t.produk)),
-        const JudulBagian('Pesananmu'),
+        for (final t in daftar) Grup(key: ValueKey(t.id), anak: [_BarisTawaran(t)]),
+        // Garis harga hanya muncul di tawar balik, jadi sumbernya juga.
+        SumberAcuan([
+          for (final t in daftar)
+            if (t.status == 'balik') t.produk,
+        ]),
       ],
     );
   }
 }
 
 class _BarisTawaran extends ConsumerStatefulWidget {
-  const _BarisTawaran(this.tawaran, {super.key});
+  const _BarisTawaran(this.tawaran);
 
   final Tawaran tawaran;
 
@@ -188,22 +191,17 @@ class _BarisTawaranState extends ConsumerState<_BarisTawaran> {
     final t = widget.tawaran, p = t.produk;
     final harga = t.hargaBalik ?? t.harga;
     VoidCallback? aksi(String tindakan, String pesan) => _sibuk ? null : () => _jawab(tindakan, pesan);
+    final kaki = Teks.foot.copyWith(color: context.w.tinta2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Baris(
           depan: ClipRRect(borderRadius: BorderRadius.circular(15), child: FotoProduk(p, ukuran: 52)),
           judul: p.nama,
-          keterangan: '${angka(t.jumlah)} ${p.satuan}, kamu menawar ${rupiah(t.harga)}/${p.satuan}. ${p.penjual.nama}',
-          bawah: p.acuan == null
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.only(top: 5),
-                  child: GarisAcuan(harga: harga, acuan: p.acuan!.harga),
-                ),
+          keterangan: '${angka(t.jumlah)} ${p.satuan}, kamu tawar ${rupiah(t.harga)}/${p.satuan}',
           kanan: switch (t.status) {
-            'menunggu' => const Label('Menunggu', gaya: GayaLabel.redup),
-            'balik' => Label(rupiah(harga), gaya: GayaLabel.kuning),
+            'menunggu' => const Label('Menunggu penjual', gaya: GayaLabel.redup),
+            'balik' => const Label('Ditawar balik', gaya: GayaLabel.kuning),
             'sepakat' => const Label('Sepakat'),
             'tolak' => const Label('Ditolak', gaya: GayaLabel.merah),
             _ => const Label('Kedaluwarsa', gaya: GayaLabel.redup),
@@ -214,35 +212,39 @@ class _BarisTawaranState extends ConsumerState<_BarisTawaran> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
               children: [
-                Text('Penjual menawar balik ${rupiah(harga)}/${p.satuan}.', style: Teks.sub),
+                if (p.acuan case final acuan?) GarisAcuan(harga: harga, acuan: acuan.harga, besar: true),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  spacing: 12,
+                  children: [
+                    Flexible(child: Text('${p.penjual.nama} minta ${rupiah(harga)}', style: kaki)),
+                    if (p.acuan case final acuan?) Flexible(child: Text('Acuan ${rupiah(acuan.harga)}', style: kaki)),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Row(
                   spacing: 8,
                   children: [
                     Expanded(
                       child: Tombol('Tolak', gaya: GayaTombol.kedua, onTap: aksi('tolak', 'Tawar balik ditolak')),
                     ),
-                    Expanded(child: Tombol('Terima', onTap: aksi('terima', '${p.nama} masuk keranjang dengan harga sepakat'))),
+                    Expanded(
+                      child: Tombol('Terima ${rupiah((harga * t.jumlah).round())}', onTap: aksi('terima', '${p.nama} masuk keranjang dengan harga sepakat')),
+                    ),
                   ],
                 ),
               ],
             ),
           )
-        else if (t.status == 'menunggu')
+        else if (t.status == 'menunggu' || t.status == 'sepakat')
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Tautan('Batalkan', onTap: aksi('batal', 'Penawaran dibatalkan')),
-            ),
-          )
-        else if (t.status == 'sepakat')
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Tautan('Buka keranjang', onTap: () => context.push('/keranjang')),
+              child: t.status == 'menunggu'
+                  ? TombolAksi('Batalkan', onTap: aksi('batal', 'Penawaran dibatalkan'))
+                  : TombolAksi('Buka keranjang', onTap: () => context.push('/keranjang')),
             ),
           ),
       ],

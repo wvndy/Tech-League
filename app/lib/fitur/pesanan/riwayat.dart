@@ -30,6 +30,7 @@ class _LayarRiwayatState extends ConsumerState<LayarRiwayat> {
   @override
   Widget build(BuildContext context) {
     final sumber = daftarPesananProvider(_status);
+    final penawaran = _status != 'selesai';
     return Halaman(
       judul: 'Pesanan',
       akar: true,
@@ -45,7 +46,6 @@ class _LayarRiwayatState extends ConsumerState<LayarRiwayat> {
           terpilih: _status,
           onPilih: (v) => setState(() => _status = v),
         ),
-        if (_status == null) const PenawaranSaya(),
         ...tampilkan(
           ref.watch(sumber),
           onCobaLagi: () => ref.invalidate(sumber),
@@ -62,6 +62,7 @@ class _LayarRiwayatState extends ConsumerState<LayarRiwayat> {
                 ]
               : [for (final p in daftar) _KartuPesanan(p, key: ValueKey(p.id))],
         ),
+        if (penawaran) const PenawaranSaya(),
       ],
     );
   }
@@ -111,6 +112,7 @@ class _KartuPesanan extends ConsumerWidget {
                         children: [
                           Text(p.namaBarang, style: Teks.hl),
                           Text('${p.dibuat}, ${rupiah(p.total)}', style: Teks.sub.copyWith(color: w.tinta2)),
+                          if (p.status == StatusPesanan.dikembalikan) Text('Dana kembali ${rupiah(p.total)}', style: Teks.sub.copyWith(color: w.tinta2)),
                         ],
                       ),
                     ),
@@ -121,18 +123,18 @@ class _KartuPesanan extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: switch (p.status) {
-                  _ when p.ditinjau => _Aksi('Lihat laporan', onTap: () => context.push(rincian)),
-                  StatusPesanan.menungguPembayaran => _Aksi('Bayar', utama: true, onTap: () => context.push('$rincian/bayar')),
+                  _ when p.ditinjau => TombolAksi('Lihat laporan', onTap: () => context.push(rincian)),
+                  StatusPesanan.menungguPembayaran => TombolAksi('Bayar', utama: true, onTap: () => context.push('$rincian/bayar')),
                   StatusPesanan.tiba => Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _Aksi('Konfirmasi', utama: true, onTap: () => context.push('$rincian/terima')),
-                      _Aksi('Laporkan', onTap: () => context.push('$rincian/lapor')),
+                      TombolAksi('Konfirmasi', utama: true, onTap: () => context.push('$rincian/terima')),
+                      TombolAksi('Laporkan', onTap: () => context.push('$rincian/lapor')),
                     ],
                   ),
-                  StatusPesanan.selesai || StatusPesanan.dibatalkan || StatusPesanan.dikembalikan => _Aksi('Beli lagi', onTap: () => _beliLagi(context, ref)),
-                  _ => _Aksi('Lacak', onTap: () => context.push(rincian)),
+                  StatusPesanan.selesai || StatusPesanan.dibatalkan || StatusPesanan.dikembalikan => TombolAksi('Beli lagi', onTap: () => _beliLagi(context, ref)),
+                  _ => TombolAksi('Lacak', onTap: () => context.push(rincian)),
                 },
               ),
             ],
@@ -141,26 +143,4 @@ class _KartuPesanan extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _Aksi extends StatelessWidget {
-  const _Aksi(this.label, {required this.onTap, this.utama = false});
-
-  final String label;
-  final bool utama;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tekan(
-    onTap: onTap,
-    child: Container(
-      constraints: const BoxConstraints(minHeight: 44),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-      decoration: BoxDecoration(color: utama ? context.w.utama : context.w.isian, borderRadius: BorderRadius.circular(22)),
-      child: Text(
-        label,
-        style: Teks.sub.copyWith(fontWeight: FontWeight.w600, color: utama ? context.w.diUtama : null),
-      ),
-    ),
-  );
 }

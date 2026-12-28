@@ -376,7 +376,7 @@ void main() {
     await buka(t, 'pembeli');
     await ketuk(t, 'Pesanan');
     expect(find.text('Penawaranmu'), findsOneWidget);
-    await ketuk(t, 'Terima');
+    await ketuk(t, 'Terima Rp1.590.000');
     expect(find.text('Sepakat'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
     await ketuk(t, 'Buka keranjang');
