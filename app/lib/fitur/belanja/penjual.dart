@@ -7,6 +7,7 @@ import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/tombol.dart';
 import '../chat/chat.dart';
+import '../moderasi/laporkan.dart';
 import 'data.dart';
 import 'produk_ui.dart';
 
@@ -55,6 +56,8 @@ class LayarPenjual extends ConsumerWidget {
                     ikon: 'star',
                     judul: '${u.bintang} dari 5, ${u.nama}',
                     keterangan: [u.produk, ?u.label, ?u.isi].join('. '),
+                    panah: false,
+                    onTap: () => laporkanKonten(context, ref, 'ulasan', u.id),
                   ),
               ],
             ),

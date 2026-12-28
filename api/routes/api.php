@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\KasusController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\LaporanKontenController;
+use App\Http\Controllers\Api\ModerasiController;
 use App\Http\Controllers\Api\ObrolanController;
 use App\Http\Controllers\Api\PemberitahuanController;
 use App\Http\Controllers\Api\PenawaranController;
@@ -35,6 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/keluar', [AkunController::class, 'keluar']);
     Route::get('/pemberitahuan', [PemberitahuanController::class, 'index']);
     Route::post('/pemberitahuan/dibaca', [PemberitahuanController::class, 'dibaca']);
+
+    Route::post('/lapor-konten', [LaporanKontenController::class, 'store'])->middleware('throttle:20,1');
 
     Route::get('/obrolan', [ObrolanController::class, 'index']);
     Route::post('/obrolan', [ObrolanController::class, 'buka']);
@@ -102,6 +106,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/tindakan', [TindakanController::class, 'index']);
         Route::post('/tindakan/jalankan', [TindakanController::class, 'jalankan']);
         Route::get('/audit', [TindakanController::class, 'audit']);
+        Route::get('/moderasi', [ModerasiController::class, 'index']);
+        Route::post('/moderasi', [ModerasiController::class, 'putus']);
     });
 
     // Pemilik run dan draf diperiksa Policy, apa pun perannya.

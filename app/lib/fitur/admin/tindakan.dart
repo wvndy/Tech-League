@@ -16,7 +16,10 @@ import 'model.dart';
 
 /// Layar 57. Server menolak tindakan berisiko yang belum dikonfirmasi terpisah.
 class LayarTindakan extends ConsumerStatefulWidget {
-  const LayarTindakan({super.key});
+  const LayarTindakan({super.key, this.tab = false});
+
+  /// Benar saat dibuka dari tab AI, jadi tanpa tombol kembali.
+  final bool tab;
 
   @override
   ConsumerState<LayarTindakan> createState() => _LayarTindakanState();
@@ -93,6 +96,8 @@ class _LayarTindakanState extends ConsumerState<LayarTindakan> {
 
     return Halaman(
       judul: semua.isEmpty ? 'Tindakan' : 'Periksa ${semua.length} tindakan',
+      akar: widget.tab,
+      tab: widget.tab ? '/admin/ai' : null,
       keterangan: semua.isEmpty ? null : 'Hapus centang yang tidak perlu dijalankan.',
       onSegarkan: () => ref.refresh(tindakanProvider.future).then((_) {}, onError: (_) {}),
       dok: [

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../inti/api.dart';
+import '../../inti/peran.dart';
+import '../../inti/sesi.dart';
 import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
@@ -10,6 +12,7 @@ import '../../komponen/keadaan.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/percakapan.dart';
 import '../belanja/produk_ui.dart';
+import '../moderasi/laporkan.dart';
 import 'data.dart';
 
 /// Membuka (atau membuat) obrolan lalu pindah ke layarnya.
@@ -116,6 +119,7 @@ class _LayarChatState extends ConsumerState<LayarChat> {
     });
     final data = ref.watch(sumber);
     final p = data.value;
+    final peran = ref.watch(sesiProvider)?.peran;
     return Halaman(
       judul: p?.nama ?? 'Chat',
       keterangan: p?.keterangan,
@@ -126,7 +130,15 @@ class _LayarChatState extends ConsumerState<LayarChat> {
         onCobaLagi: () => ref.invalidate(sumber),
         tinggi: const [64, 64],
         isi: (p) => [
-          for (final m in p.pesan) m.saya ? GelembungSaya(m.isi) : GelembungLawan(m.isi),
+          for (final m in p.pesan)
+            if (m.saya)
+              GelembungSaya(m.isi)
+            else
+              // Ketuk pesan lawan bicara untuk melaporkannya.
+              GestureDetector(
+                onTap: m.disembunyikan || peran == Peran.admin ? null : () => laporkanKonten(context, ref, 'chat', m.id),
+                child: GelembungLawan(m.isi),
+              ),
         ],
       ),
     );

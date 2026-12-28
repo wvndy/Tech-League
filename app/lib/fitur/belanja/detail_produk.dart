@@ -10,6 +10,7 @@ import '../../komponen/halaman.dart';
 import '../../komponen/pengatur_jumlah.dart';
 import '../../komponen/tombol.dart';
 import '../tawar/tawar.dart';
+import '../moderasi/laporkan.dart';
 import 'data.dart';
 import 'model.dart';
 import 'produk_ui.dart';
@@ -97,6 +98,7 @@ class _LayarDetailProdukState extends ConsumerState<LayarDetailProduk> {
               Baris(ikon: 'tag', judul: 'Ajukan penawaran', keterangan: 'Untuk pembelian $minTawar ${p.satuan} ke atas', onTap: () => bukaTawaran(context, p)),
           ],
         ),
+        Align(alignment: Alignment.centerLeft, child: Tautan('Laporkan listing', onTap: () => laporkanKonten(context, ref, 'produk', p.id))),
       ],
       dok: [
         if (!p.tersedia)

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../fitur/admin/audit.dart';
 import '../fitur/admin/detail_kasus.dart';
 import '../fitur/admin/kasus.dart';
+import '../fitur/admin/moderasi.dart';
 import '../fitur/admin/tindakan.dart';
 import '../fitur/agen/agen.dart';
 import '../fitur/agen/draf.dart';
@@ -156,6 +157,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'audit', builder: (_, _) => const LayarAudit()),
         ],
       ),
+      _tab('/admin/moderasi', (_) => const LayarModerasi()),
+      _tab('/admin/ai', (_) => const LayarTindakan(tab: true)),
       _tab('/profil', (_) => const LayarProfil()),
       GoRoute(path: '/notifikasi', builder: (_, _) => const LayarNotifikasi()),
       GoRoute(path: '/chat', builder: (_, _) => const LayarDaftarChat()),
