@@ -1,20 +1,16 @@
-/// Lima peran JALA beserta teks layar 02 dan akun demonya.
+/// Lima peran JALA beserta teks layar 02.
 enum Peran {
-  pembeli('Pembeli', 'Belanja untuk warung atau dapur', 'cart', '0812 0000 0001'),
-  petani('Petani', 'Jual hasil panen', 'leaf', '0812 0000 0002'),
-  nelayan('Nelayan', 'Jual hasil tangkapan', 'fish', '0812 0000 0003'),
-  koperasi('Koperasi', 'Kelola hasil anggota binaan', 'users', '0812 0000 0004'),
-  admin('Admin', 'Awasi harga dan transaksi', 'shield', '0812 0000 0005');
+  pembeli('Pembeli', 'Belanja untuk warung atau dapur', 'cart'),
+  petani('Petani', 'Jual hasil panen', 'leaf'),
+  nelayan('Nelayan', 'Jual hasil tangkapan', 'fish'),
+  koperasi('Koperasi', 'Kelola hasil anggota binaan', 'users'),
+  admin('Admin', 'Awasi harga dan transaksi', 'shield');
 
-  const Peran(this.label, this.keterangan, this.ikon, this.hpDemo);
+  const Peran(this.label, this.keterangan, this.ikon);
 
-  final String label, keterangan, ikon, hpDemo;
+  final String label, keterangan, ikon;
 
   bool get penjual => this == petani || this == nelayan || this == koperasi;
-
-  /// Akun demo dibuat oleh seeder backend dan memang untuk umum.
-  String get emailDemo => '$name@jala.test';
-  static const sandiDemo = 'contoh1234';
 }
 
 typedef TabJala = ({String ikon, String label, String rute});

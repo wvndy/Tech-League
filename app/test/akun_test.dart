@@ -14,8 +14,14 @@ void main() {
     server.rute['/saya'] = (_) => (200, {'user': akun()['user']});
   });
 
+  Future<void> masuk(WidgetTester t, [String email = 'pembeli@jala.test']) async {
+    await t.enterText(find.byType(TextField).at(0), email);
+    await t.enterText(find.byType(TextField).at(1), 'contoh1234');
+    await ketuk(t, 'Masuk');
+  }
+
   for (final peran in Peran.values) {
-    testWidgets('akun demo ${peran.name} bisa masuk dari splash sampai profil', (t) async {
+    testWidgets('akun ${peran.name} bisa masuk dari splash sampai profil', (t) async {
       server.rute['/masuk'] = (_) => (200, akun(peran.name));
       server.rute['/saya'] = (_) => (200, {'user': akun(peran.name)['user']});
       await bukaAplikasi(t, server, simpan);
@@ -23,7 +29,9 @@ void main() {
       await ketuk(t, peran.label);
       await ketuk(t, 'Lanjut sebagai ${peran.label}');
       expect(find.text('Buat akun baru'), peran == Peran.admin ? findsNothing : findsOneWidget);
-      await ketuk(t, 'Masuk');
+      // Tidak ada akun yang terisi sendiri.
+      expect(t.widgetList<TextField>(find.byType(TextField)).map((k) => k.controller!.text), everyElement(isEmpty));
+      await masuk(t, '${peran.name}@jala.test');
       await ketuk(t, 'Profil');
 
       expect(find.text('${peran.label}. Akun demo'), findsOneWidget);
@@ -45,7 +53,7 @@ void main() {
     );
     await bukaAplikasi(t, server, simpan);
     await ketuk(t, 'Sudah punya akun');
-    await ketuk(t, 'Masuk');
+    await masuk(t);
     expect(find.text('Email, nomor HP, atau kata sandi salah.'), findsOneWidget);
     expect(simpan.isi, isEmpty);
   });
@@ -54,7 +62,7 @@ void main() {
     server.mati = true;
     await bukaAplikasi(t, server, simpan);
     await ketuk(t, 'Sudah punya akun');
-    await ketuk(t, 'Masuk');
+    await masuk(t);
     expect(find.textContaining('Tidak bisa terhubung ke server'), findsOneWidget);
   });
 
@@ -103,7 +111,7 @@ void main() {
     server.rute['/masuk'] = (_) => (403, {'message': 'Nomor HP belum diverifikasi.', ...otp});
     await bukaAplikasi(t, server, simpan);
     await ketuk(t, 'Sudah punya akun');
-    await ketuk(t, 'Masuk');
+    await masuk(t);
     expect(find.text('Masukkan kode'), findsOneWidget);
   });
 

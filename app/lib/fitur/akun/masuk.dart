@@ -21,9 +21,9 @@ class LayarMasuk extends ConsumerStatefulWidget {
 
 class _LayarMasukState extends KeadaanFormulir<LayarMasuk> {
   late final Peran _peran = ref.read(peranPilihanProvider);
-  late final _email = TextEditingController(text: _peran.emailDemo);
-  late final _hp = TextEditingController(text: _peran.hpDemo);
-  final _sandi = TextEditingController(text: Peran.sandiDemo);
+  late final _email = TextEditingController();
+  late final _hp = TextEditingController();
+  final _sandi = TextEditingController();
   bool _pakaiHp = false;
 
   @override
@@ -43,7 +43,7 @@ class _LayarMasukState extends KeadaanFormulir<LayarMasuk> {
         await ref.read(sesiProvider.notifier).mulai(jawab);
       },
       tangani: (e) {
-        // Akun benar, tetapi nomor HP belum diverifikasi.
+        // Akun benar, tetapi belum diverifikasi.
         if (e.kode != 403 || e.data['verifikasi_id'] == null) return false;
         ref.read(otpProvider.notifier).terima(e.data);
         context.push('/otp');
@@ -89,7 +89,6 @@ class _LayarMasukState extends KeadaanFormulir<LayarMasuk> {
           child: Tautan('Lupa kata sandi?', onTap: () => context.push('/lupa-sandi')),
         ),
       ),
-      Petunjuk('user', 'Terisi akun demo ${_peran.label}. Ganti jika kamu punya akun sendiri.'),
     ],
     dok: [
       Tombol(memuat ? 'Memeriksa' : 'Masuk', kaca: true, memuat: memuat, onTap: _masuk),
