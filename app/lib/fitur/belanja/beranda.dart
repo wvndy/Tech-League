@@ -11,6 +11,7 @@ import '../../komponen/tombol.dart';
 import '../pesanan/data.dart';
 import '../pesanan/model.dart';
 import 'data.dart';
+import 'model.dart';
 import 'produk_ui.dart';
 
 const _hemat = (cari: '', kategori: null, ratingTinggi: false, urut: 'hemat');
@@ -85,7 +86,7 @@ class _TulisKebutuhan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.w;
-    final redup = Teks.sub.copyWith(color: w.tinta2);
+    final redup = Teks.foot.copyWith(color: w.tinta2);
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: Tekan(
@@ -152,6 +153,9 @@ class _PesananBerjalan extends ConsumerWidget {
             _ => '${p.label}. Tiba ${pisahWaktu(p.tiba).$1}',
           },
           keterangan: p.namaBarang,
+          bawah: p.status == StatusPesanan.menungguPembayaran
+              ? null
+              : _Kemajuan((p.status.index - StatusPesanan.dibayar.index + 1) / 5),
           onTap: () => context.push('/pesanan/${p.id}'),
         ),
       ],
@@ -159,8 +163,30 @@ class _PesananBerjalan extends ConsumerWidget {
   }
 }
 
+/// Seberapa jauh pesanan sudah berjalan dari lima tahapnya.
+class _Kemajuan extends StatelessWidget {
+  const _Kemajuan(this.bagian);
+
+  final double bagian;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: LinearProgressIndicator(value: bagian.clamp(0, 1), minHeight: 8, backgroundColor: context.w.isian2, color: context.w.utama),
+    ),
+  );
+}
+
 class _AlamatUtama extends ConsumerWidget {
   const _AlamatUtama();
+
+  /// Nama alamat dan kawasannya, misalnya "Warung Apip, Batam Center".
+  static String _ringkas(Alamat a) {
+    final bagian = a.alamat.split(', ');
+    return bagian.length < 3 ? a.nama : '${a.nama}, ${bagian[bagian.length - 2]}';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -180,7 +206,7 @@ class _AlamatUtama extends ConsumerWidget {
               Ikon('pin', ukuran: 17, warna: warna),
               Flexible(
                 child: Text(
-                  utama?.nama ?? (daftar != null && daftar.isEmpty ? 'Tambah alamat' : 'Alamat'),
+                  utama != null ? _ringkas(utama) : (daftar != null && daftar.isEmpty ? 'Tambah alamat' : 'Alamat'),
                   style: Teks.sub.copyWith(color: warna, fontWeight: FontWeight.w600),
                 ),
               ),
