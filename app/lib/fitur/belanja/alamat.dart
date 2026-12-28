@@ -54,7 +54,6 @@ class LayarAlamat extends ConsumerWidget {
             if (tersimpan == true && context.mounted) tampilkanPesan(context, 'Alamat tersimpan');
           },
         ),
-        if (daftar.length > 1) const Petunjuk('pin', 'Ketuk alamat untuk menjadikannya alamat utama.'),
       ],
     ),
   );

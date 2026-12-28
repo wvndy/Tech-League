@@ -154,7 +154,6 @@ class _LayarBuatListingState extends ConsumerState<LayarBuatListing> {
 
     return Halaman(
       judul: 'Listing baru',
-      keterangan: 'Foto dan ceritakan. Agen yang mengetik.',
       akar: true,
       tab: '/toko/listing',
       aksi: run == null || mengirim || bekerja ? null : TombolBulat('refresh', label: 'Mulai dari awal', onTap: _ulang),

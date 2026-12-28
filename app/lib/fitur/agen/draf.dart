@@ -29,7 +29,7 @@ class LayarDraf extends ConsumerWidget {
           Keadaan(
             ikon: 'spark',
             judul: 'Tidak ada draf yang menunggu',
-            keterangan: 'Tulis kebutuhanmu, lalu agen menyusun drafnya.',
+            keterangan: '',
             tombol: 'Buka JALA AI',
             onTap: () => context.go('/ai'),
           ),

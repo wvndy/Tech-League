@@ -17,7 +17,6 @@ class LayarPilihPeran extends ConsumerWidget {
     final pilihan = ref.watch(peranPilihanProvider);
     return Halaman(
       judul: 'Kamu masuk sebagai apa?',
-      keterangan: 'Satu akun untuk satu peran.',
       isi: [
         const SizedBox(height: 8),
         for (final p in Peran.values)

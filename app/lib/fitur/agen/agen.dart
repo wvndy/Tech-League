@@ -101,11 +101,7 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
         onKirim: sibuk ? null : _kirim,
       ),
       isi: [
-        const SizedBox(height: 14),
-        const Text(
-          'Tulis kebutuhanmu dengan bahasa sehari-hari. Aku cari penjual, cek stok dan harga, lalu susun drafnya. Kamu yang menyetujui dan membayar.',
-          style: Teks.isi,
-        ),
+        if (run == null) const _PesanAgen('Mau belanja apa?'),
         if (run != null) ..._percakapan(context, run),
         if (galat != null) KotakGalat(galat),
       ],

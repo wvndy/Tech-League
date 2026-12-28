@@ -204,8 +204,7 @@ class _LayarPenawaranState extends ConsumerState<LayarPenawaran> {
             Tautan('Tolak rekomendasi', onTap: sibuk ? null : () => agen.tolak(rekom.id)),
           ],
         ),
-      ] else if (t.adaYangMenunggu && run?.status != StatusRun.butuhJawaban && !bekerja)
-        const Petunjuk('tag', 'Ketuk satu penawaran untuk menjawabnya sendiri, tanpa agen.'),
+      ],
     ];
   }
 }

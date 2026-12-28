@@ -44,11 +44,6 @@ class LayarSplash extends StatelessWidget {
                       const LogoJala(),
                       const SizedBox(height: 18),
                       Semantics(header: true, child: const Text('Harga pangan yang bisa kamu periksa.', style: Teks.lt)),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Beli langsung dari petani dan nelayan. Setiap harga dibandingkan dengan acuan Bapanas.',
-                        style: Teks.isi.copyWith(color: context.w.tinta2),
-                      ),
                       const SizedBox(height: 22),
                       Tombol('Mulai', onTap: () => context.push('/peran')),
                       Center(child: Tautan('Sudah punya akun', onTap: () => context.push('/masuk'))),

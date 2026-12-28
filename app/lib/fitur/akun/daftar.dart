@@ -86,7 +86,6 @@ class _LayarDaftarState extends KeadaanFormulir<LayarDaftar> {
         ],
       ),
       if (galatUmum != null) KotakGalat(galatUmum!),
-      const Petunjuk('lock', 'Kode verifikasi dikirim ke emailmu. Datamu dipakai untuk transaksi dan pengiriman saja.'),
     ],
     dok: [Tombol(memuat ? 'Membuat akun' : 'Kirim kode verifikasi', kaca: true, memuat: memuat, onTap: _daftar)],
   );

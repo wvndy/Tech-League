@@ -86,7 +86,6 @@ class _TulisKebutuhan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.w;
-    final redup = Teks.foot.copyWith(color: w.tinta2);
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: Tekan(
@@ -102,14 +101,10 @@ class _TulisKebutuhan extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 46),
-                child: Text('“20 kg kakap dan 10 kg cabai rawit untuk Jumat”', style: Teks.isi.copyWith(color: w.tinta2)),
-              ),
               Row(
                 spacing: 12,
                 children: [
-                  Expanded(child: Text('Agen menyusun, kamu menyetujui', style: redup)),
+                  Expanded(child: Text('Mau belanja apa?', style: Teks.isi.copyWith(color: w.tinta2))),
                   Container(
                     constraints: const BoxConstraints(minHeight: 40),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

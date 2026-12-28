@@ -24,7 +24,7 @@ class Keadaan extends StatelessWidget {
         const SizedBox(height: 14),
         Text(judul, style: Teks.t2, textAlign: TextAlign.center),
         const SizedBox(height: 6),
-        Text(
+        if (keterangan.isNotEmpty) Text(
           keterangan,
           style: Teks.sub.copyWith(color: context.w.tinta2),
           textAlign: TextAlign.center,

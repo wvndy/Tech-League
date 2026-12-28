@@ -36,7 +36,7 @@ class LayarProdukSaya extends ConsumerWidget {
               Keadaan(
                 ikon: 'leaf',
                 judul: 'Belum ada produk',
-                keterangan: 'Foto dan ceritakan barangmu. Agen yang menyusun listingnya.',
+                keterangan: '',
                 tombol: 'Buat listing',
                 onTap: () => context.go('/toko/listing'),
               ),
