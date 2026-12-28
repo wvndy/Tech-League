@@ -55,7 +55,7 @@ class PeriksaKasus extends Command
         return self::SUCCESS;
     }
 
-    /** Sudah dibayar, jadwal kirimnya lewat, tetapi belum ada resi. */
+    /** Sudah dibayar, jadwal antarnya lewat, tetapi penjual belum berangkat. */
     private function tertahan(): Collection
     {
         return Pesanan::whereIn('status', [StatusPesanan::Dibayar, StatusPesanan::Diproses])
@@ -71,7 +71,7 @@ class PeriksaKasus extends Command
         $selesaiHariIni = Kasus::where('status', StatusKasus::Selesai)->where('updated_at', '>=', today())->get()->keyBy($kunci);
         $temuan = $temuan->keyBy($kunci);
 
-        // Sebabnya sudah hilang, misalnya penjual sudah mengisi resi.
+        // Sebabnya sudah hilang, misalnya penjual sudah berangkat.
         $terbuka->diffKeys($temuan)->each(function (Kasus $k) {
             $k->tutupUsulan(null);
             $k->update(['status' => StatusKasus::Selesai]);

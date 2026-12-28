@@ -29,7 +29,7 @@ enum Tindakan: string
             self::NonaktifkanProduk => 'Nonaktifkan produk',
             self::MintaPerbaikanHarga => 'Minta penjual memperbaiki harga',
             self::SarankanPotongan => 'Sarankan potongan harga ke penjual',
-            self::IngatkanKirim => 'Ingatkan penjual mengirim dan mengisi resi',
+            self::IngatkanKirim => 'Ingatkan penjual mengantar',
             self::KembalikanDana => 'Kembalikan dana ke pembeli',
             self::TeruskanDana => 'Teruskan dana ke penjual',
         };

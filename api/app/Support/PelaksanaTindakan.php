@@ -82,7 +82,7 @@ class PelaksanaTindakan
     {
         $pesanan = self::pesanan($kasus, [StatusPesanan::Dibayar, StatusPesanan::Diproses]);
         foreach ($pesanan->pengiriman->where('status', StatusPengiriman::Menunggu) as $k) {
-            self::kabari($kasus, $k->penjual, "Pesanan {$pesanan->kode} belum dikirim", 'Pembeli sudah membayar. Kirim barangnya dan isi nomor resi di tab Pesanan.');
+            self::kabari($kasus, $k->penjual, "Pesanan {$pesanan->kode} belum diantar", 'Pembeli sudah membayar. Antar barangnya, lalu tandai berangkat di tab Pesanan.');
         }
     }
 

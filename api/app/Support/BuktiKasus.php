@@ -80,8 +80,12 @@ class BuktiKasus
             $belum = (clone $semua)->where('status', StatusPengiriman::Menunggu)->count();
 
             return [
-                ["Resi {$k->penjual->nama}", $k->resi ?? 'Belum diisi'],
-                ["Riwayat {$k->penjual->nama}", self::akun($k->penjual).", {$belum} dari {$semua->count()} pesanan belum dikirim"],
+                ["Antar {$k->penjual->nama}", match (true) {
+                    $k->tiba_pada !== null => 'Sampai '.$k->tiba_pada->format('d/m H:i'),
+                    $k->dikirim_pada !== null => 'Berangkat '.$k->dikirim_pada->format('d/m H:i'),
+                    default => 'Belum berangkat',
+                }],
+                ["Riwayat {$k->penjual->nama}", self::akun($k->penjual).", {$belum} dari {$semua->count()} pesanan belum diantar"],
             ];
         })->all();
     }
