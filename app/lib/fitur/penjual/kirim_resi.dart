@@ -11,6 +11,7 @@ import '../../komponen/tahap.dart';
 import '../../komponen/tombol.dart';
 import '../akun/formulir.dart';
 import '../belanja/produk_ui.dart';
+import '../chat/chat.dart';
 import 'data.dart';
 import 'model.dart';
 import 'penjual_ui.dart';
@@ -100,6 +101,8 @@ class _LayarKirimResiState extends KeadaanFormulir<LayarKirimResi> {
                 ),
               ],
             ),
+          if (k.pesananId case final pesanan?)
+            Grup(anak: [Baris(ikon: 'chat', judul: 'Chat pembeli', onTap: () => bukaChat(context, ref, {'pesanan_id': pesanan}))]),
           GarisTahap([
             ('Dibayar pembeli', 'Dana simulasi ditahan di escrow, ${k.dibayarPada}'),
             (

@@ -12,7 +12,7 @@ const _kode = {
 };
 
 typedef ItemPesanan = ({String nama, String satuan, double jumlah, int subtotal, String kategori, String? foto});
-typedef Pengiriman = ({String penjual, String? dikirim, String? tiba});
+typedef Pengiriman = ({String penjual, int? penjualId, String? dikirim, String? tiba});
 typedef MetodeBayar = ({String kode, String nama, String keterangan});
 typedef PilihanWaktu = ({String tanggal, String slot, String label});
 
@@ -55,7 +55,7 @@ class Pesanan {
       dilaporkan = j['dilaporkan'] as bool,
       pengiriman = _daftar(
         j['pengiriman'],
-        (p) => (penjual: p['penjual'] as String, dikirim: p['dikirim_pada'] as String?, tiba: p['tiba_pada'] as String?),
+        (p) => (penjual: p['penjual'] as String, penjualId: p['penjual_id'] as int?, dikirim: p['dikirim_pada'] as String?, tiba: p['tiba_pada'] as String?),
       ),
       pilihanBayar = _daftar(j['pilihan_bayar'], (m) => (kode: m['kode'] as String, nama: m['nama'] as String, keterangan: m['keterangan'] as String));
 

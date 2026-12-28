@@ -37,6 +37,7 @@ typedef BarangKiriman = ({String nama, double jumlah, String satuan, int subtota
 class Kiriman {
   Kiriman.dariJson(Map<String, dynamic> j)
     : id = j['id'] as int,
+      pesananId = j['pesanan_id'] as int?,
       kode = j['kode'] as String,
       status = j['status'] as String,
       selesai = j['selesai'] as bool,
@@ -59,6 +60,7 @@ class Kiriman {
       ],
       total = j['total'] as int;
 
+  final int? pesananId;
   final int id, total;
   final String kode, status, pembeli, kirim;
   final bool selesai;

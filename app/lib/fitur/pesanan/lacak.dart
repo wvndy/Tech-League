@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../inti/format.dart';
+import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/tahap.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
+import '../chat/chat.dart';
 import 'data.dart';
 import 'model.dart';
 import 'pesanan_ui.dart';
@@ -84,6 +86,9 @@ class LayarLacak extends ConsumerWidget {
                       : k.dikirim != null
                       ? 'Berangkat ${k.dikirim}'
                       : 'Belum berangkat',
+                  panah: false,
+                  kanan: k.penjualId == null ? null : Text('Chat', style: Teks.sub.copyWith(color: context.w.utamaTinta, fontWeight: FontWeight.w600)),
+                  onTap: k.penjualId == null ? null : () => bukaChat(context, ref, {'penjual_id': k.penjualId}),
                 ),
               if (p.metode != null) Baris(ikon: 'wallet', judul: p.metode!, keterangan: 'Pembayaran simulasi, ${p.dibayarPada}'),
             ],

@@ -25,6 +25,7 @@ class PengirimanResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'pesanan_id' => $this->pesanan_id,
             'kode' => $this->pesanan->kode,
             'status' => $this->status->value,
             'selesai' => $this->pesanan->selesai_pada !== null,

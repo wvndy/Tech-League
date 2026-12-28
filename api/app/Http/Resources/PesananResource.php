@@ -46,6 +46,7 @@ class PesananResource extends JsonResource
             'selesai_pada' => $waktu($this->selesai_pada),
             'pengiriman' => $this->pengiriman->map(fn ($p) => [
                 'penjual' => $p->penjual->nama,
+                'penjual_id' => $p->penjual_id,
                 'resi' => $p->resi,
                 'dikirim_pada' => $waktu($p->dikirim_pada),
                 'tiba_pada' => $waktu($p->tiba_pada),

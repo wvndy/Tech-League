@@ -5,10 +5,12 @@ import '../../inti/format.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
+import '../../komponen/tombol.dart';
+import '../chat/chat.dart';
 import 'data.dart';
 import 'produk_ui.dart';
 
-/// Layar 16. Tombol chat menyusul bila layar chat dibuat.
+/// Layar 16.
 class LayarPenjual extends ConsumerWidget {
   const LayarPenjual({super.key, required this.id});
 
@@ -33,6 +35,10 @@ class LayarPenjual extends ConsumerWidget {
             p.rating == null ? ('Baru', 'Belum ada ulasan') : ('${angka(p.rating!)} dari 5', '${ribuan(p.jumlahUlasan)} ulasan'),
             (ribuan(p.jumlahTerjual), 'Pesanan selesai'),
           ]),
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Tombol('Chat penjual', ikon: 'chat', gaya: GayaTombol.kedua, onTap: () => bukaChat(context, ref, {'penjual_id': id})),
+          ),
           if (p.produk.isEmpty)
             const Keadaan(ikon: 'box', judul: 'Belum ada barang', keterangan: 'Penjual ini belum mengisi stok hari ini.')
           else ...[

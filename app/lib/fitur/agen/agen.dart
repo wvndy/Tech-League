@@ -8,6 +8,7 @@ import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
 import '../../komponen/ikon.dart';
 import '../../komponen/kaca.dart';
+import '../../komponen/percakapan.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
 import 'daftar_barang.dart';
@@ -88,7 +89,7 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
           const TombolKeranjang(),
         ],
       ),
-      melayang: _Penulis(
+      melayang: KotakTulis(
         teks: _teks,
         fokus: widget.tulis,
         saran: sibuk ? const [] : saran,
@@ -101,7 +102,7 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
         onKirim: sibuk ? null : _kirim,
       ),
       isi: [
-        if (run == null) const _PesanAgen('Mau belanja apa?'),
+        if (run == null) const GelembungLawan('Mau belanja apa?'),
         if (run != null) ..._percakapan(context, run),
         if (galat != null) KotakGalat(galat),
       ],
@@ -110,19 +111,19 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
 
   List<Widget> _percakapan(BuildContext context, RunAgen run) {
     final agen = ref.read(agenProvider.notifier);
-    final isi = <Widget>[_Pesanku(run.masukan)];
+    final isi = <Widget>[GelembungSaya(run.masukan)];
     var sampai = 0;
     for (final r in run.riwayat) {
       final bagian = run.langkah.where((l) => l.id > sampai && l.id <= r.setelah).toList();
       if (bagian.isNotEmpty) isi.add(DaftarLangkah(bagian));
-      isi.addAll([_PesanAgen(r.teks), _Pesanku(r.jawaban)]);
+      isi.addAll([GelembungLawan(r.teks), GelembungSaya(r.jawaban)]);
       sampai = r.setelah;
     }
     final sisa = run.langkah.where((l) => l.id > sampai).toList();
     final bekerja = run.status == StatusRun.berjalan;
     if (sisa.isNotEmpty || bekerja) isi.add(DaftarLangkah(sisa, bekerja: bekerja));
     for (final t in run.pertanyaan) {
-      isi.add(_PesanAgen(t.teks));
+      isi.add(GelembungLawan(t.teks));
     }
     if (run.temuan.isNotEmpty) isi.add(DaftarBarang(run.temuan));
 
@@ -144,7 +145,7 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
           aksi: _Aksi('Bayar sekarang', onTap: () => context.push('/pesanan/${draf.pesanan!.id}/bayar')),
         ),
       ],
-      StatusRun.ditolak => [const _PesanAgen('Draf ditolak. Tidak ada pesanan yang dibuat.')],
+      StatusRun.ditolak => [const GelembungLawan('Draf ditolak. Tidak ada pesanan yang dibuat.')],
       StatusRun.gagal => [
         KotakGalat(run.alasanGagal ?? 'Agen mengalami gangguan. Coba lagi.'),
         _Aksi('Coba lagi', onTap: ref.watch(agenProvider).mengirim ? null : () => agen.mulai(run.masukan, lanjutkan: run.id)),
@@ -153,50 +154,6 @@ class _LayarAgenState extends ConsumerState<LayarAgen> {
     });
     return isi;
   }
-}
-
-class _Pesanku extends StatelessWidget {
-  const _Pesanku(this.teks);
-
-  final String teks;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerRight,
-    child: Container(
-      margin: const EdgeInsets.only(top: 18, left: 52),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: context.w.utama,
-        borderRadius: const BorderRadius.all(Radius.circular(22)).copyWith(bottomRight: const Radius.circular(6)),
-      ),
-      child: Text(teks, style: Teks.isi.copyWith(color: context.w.diUtama)),
-    ),
-  );
-}
-
-/// Gelembung agen, berpasangan dengan gelembung pengguna di sisi kanan.
-class _PesanAgen extends StatelessWidget {
-  const _PesanAgen(this.teks);
-
-  final String teks;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(top: 12, right: 52),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: context.w.permukaan,
-          borderRadius: const BorderRadius.all(Radius.circular(22)).copyWith(bottomLeft: const Radius.circular(6)),
-        ),
-        child: Text(teks, style: Teks.isi),
-      ),
-    ),
-  );
 }
 
 class _Kartu extends StatelessWidget {
@@ -250,98 +207,4 @@ class _Aksi extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Kotak tulis kaca di atas tab bar, dengan pilihan jawaban di atasnya.
-class _Penulis extends StatelessWidget {
-  const _Penulis({required this.teks, required this.fokus, required this.saran, required this.petunjuk, required this.onKirim});
-
-  final TextEditingController teks;
-  final bool fokus;
-  final List<String> saran;
-  final String petunjuk;
-  final ValueChanged<String>? onKirim;
-
-  @override
-  Widget build(BuildContext context) {
-    final w = context.w;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (saran.isNotEmpty)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              spacing: 8,
-              children: [
-                for (final s in saran)
-                  Tekan(
-                    onTap: onKirim == null ? null : () => onKirim!(s),
-                    child: Container(
-                      constraints: BoxConstraints(minHeight: 44, maxWidth: MediaQuery.sizeOf(context).width - 72),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: w.permukaan,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: w.garis),
-                      ),
-                      child: Text(s, style: Teks.sub.copyWith(fontWeight: FontWeight.w600)),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        KacaJala(
-          radius: 26,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 4, 4, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: teks,
-                    autofocus: fokus,
-                    enabled: onKirim != null,
-                    maxLength: 500,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: onKirim,
-                    style: Teks.isi.copyWith(color: w.tinta),
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      counterText: '',
-                      hintText: petunjuk,
-                      hintStyle: Teks.isi.copyWith(color: w.tinta2),
-                    ),
-                  ),
-                ),
-                ValueListenableBuilder(
-                  valueListenable: teks,
-                  builder: (context, isi, _) {
-                    final aktif = onKirim != null && isi.text.trim().isNotEmpty;
-                    return Tekan(
-                      label: 'Kirim',
-                      onTap: aktif ? () => onKirim!(isi.text) : null,
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: aktif ? w.utama : w.isian, shape: BoxShape.circle),
-                        child: Ikon('send', warna: aktif ? w.diUtama : w.tinta2),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

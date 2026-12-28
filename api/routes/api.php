@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\KasusController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\ObrolanController;
 use App\Http\Controllers\Api\PemberitahuanController;
 use App\Http\Controllers\Api\PenawaranController;
 use App\Http\Controllers\Api\PenawaranPenjualController;
@@ -33,6 +34,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/keluar', [AkunController::class, 'keluar']);
     Route::get('/pemberitahuan', [PemberitahuanController::class, 'index']);
     Route::post('/pemberitahuan/dibaca', [PemberitahuanController::class, 'dibaca']);
+
+    Route::get('/obrolan', [ObrolanController::class, 'index']);
+    Route::post('/obrolan', [ObrolanController::class, 'buka']);
+    Route::get('/obrolan/{obrolan}', [ObrolanController::class, 'show']);
+    Route::post('/obrolan/{obrolan}/pesan', [ObrolanController::class, 'kirim'])->middleware('throttle:30,1');
 
     Route::middleware('peran:pembeli')->group(function () {
         Route::get('/produk', [KatalogController::class, 'index']);
