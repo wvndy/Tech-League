@@ -116,7 +116,10 @@ class AkunController extends Controller
 
         $user = User::where(str_contains($login, '@') ? 'email' : 'no_hp', $login)->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+        // Admin hanya masuk lewat email. Lewat nomor HP dijawab sama seperti sandi salah.
+        $adminPakaiHp = $user?->peran === Peran::Admin && ! str_contains($login, '@');
+
+        if (! $user || ! Hash::check($data['password'], $user->password) || $adminPakaiHp) {
             RateLimiter::hit($kunci);
             throw ValidationException::withMessages(['login' => 'Email, nomor HP, atau kata sandi salah.']);
         }
@@ -146,6 +149,8 @@ class AkunController extends Controller
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
 
+        // Akun admin cuma satu dan tidak bisa diatur ulang lewat email. Sandinya hanya diganti dari server.
+        $data['peran'] = fn ($q) => $q->where('peran', '!=', Peran::Admin);
         // Dikirim setelah jawaban keluar, supaya lama jawabannya tidak membocorkan email yang terdaftar.
         defer(fn () => Password::sendResetLink($data));
 

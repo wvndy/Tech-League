@@ -29,6 +29,8 @@ void main() {
       await ketuk(t, peran.label);
       await ketuk(t, 'Lanjut sebagai ${peran.label}');
       expect(find.text('Buat akun baru'), peran == Peran.admin ? findsNothing : findsOneWidget);
+      expect(find.text('Lupa kata sandi?'), peran == Peran.admin ? findsNothing : findsOneWidget);
+      expect(find.text('Nomor HP'), peran == Peran.admin ? findsNothing : findsOneWidget);
       // Tidak ada akun yang terisi sendiri.
       expect(t.widgetList<TextField>(find.byType(TextField)).map((k) => k.controller!.text), everyElement(isEmpty));
       await masuk(t, '${peran.name}@jala.test');

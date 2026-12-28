@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Peran;
 use App\Mail\KodeVerifikasi;
 use App\Models\KodeOtp;
 use App\Models\User;
@@ -85,7 +86,9 @@ class AkunTest extends TestCase
         $this->seed();
 
         $this->postJson('/api/masuk', ['login' => $email, 'password' => 'contoh1234'])->assertOk()->assertJsonPath('user.peran', $peran)->assertJsonPath('user.is_demo', true);
-        $this->postJson('/api/masuk', ['login' => $hp, 'password' => 'contoh1234'])->assertOk()->assertJsonPath('user.peran', $peran);
+        // Admin hanya masuk lewat email.
+        $lewatHp = $this->postJson('/api/masuk', ['login' => $hp, 'password' => 'contoh1234']);
+        $peran === 'admin' ? $lewatHp->assertUnprocessable() : $lewatHp->assertOk()->assertJsonPath('user.peran', $peran);
     }
 
     public static function akunDemo(): array
@@ -170,6 +173,20 @@ class AkunTest extends TestCase
 
         $this->assertSame($ada, $tidakAda);
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
+    }
+
+    public function test_admin_tidak_bisa_atur_ulang_sandi_lewat_email(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->create(['peran' => Peran::Admin]);
+        $biasa = User::factory()->create();
+
+        $jawabAdmin = $this->postJson('/api/lupa-sandi', ['email' => $admin->email])->assertOk()->json();
+        $jawabBiasa = $this->postJson('/api/lupa-sandi', ['email' => $biasa->email])->assertOk()->json();
+
+        $this->assertSame($jawabBiasa, $jawabAdmin, 'jawaban tidak membocorkan peran');
+        Notification::assertNothingSentTo($admin);
+        Notification::assertSentTo($biasa, ResetPassword::class);
     }
 
     public function test_sandi_baru_dari_tautan_mematikan_sesi_lama(): void

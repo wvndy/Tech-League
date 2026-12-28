@@ -57,7 +57,8 @@ class _LayarMasukState extends KeadaanFormulir<LayarMasuk> {
     judul: 'Masuk',
     keterangan: 'Sebagai ${_peran.label}.',
     isi: [
-      Segmen(pilihan: const {false: 'Email', true: 'Nomor HP'}, terpilih: _pakaiHp, onPilih: (v) => setState(() => _pakaiHp = v)),
+      // Admin hanya masuk lewat email.
+      if (_peran != Peran.admin) Segmen(pilihan: const {false: 'Email', true: 'Nomor HP'}, terpilih: _pakaiHp, onPilih: (v) => setState(() => _pakaiHp = v)),
       Grup(
         anak: [
           if (_pakaiHp)
@@ -82,17 +83,18 @@ class _LayarMasukState extends KeadaanFormulir<LayarMasuk> {
         ],
       ),
       if (galatUmum != null) KotakGalat(galatUmum!),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Tautan('Lupa kata sandi?', onTap: () => context.push('/lupa-sandi')),
+      // Akun admin cuma satu: tidak bisa daftar dan tidak ada lupa sandi.
+      if (_peran != Peran.admin)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Tautan('Lupa kata sandi?', onTap: () => context.push('/lupa-sandi')),
+          ),
         ),
-      ),
     ],
     dok: [
       Tombol(memuat ? 'Memeriksa' : 'Masuk', kaca: true, memuat: memuat, onTap: _masuk),
-      // Akun admin tidak bisa dibuat sendiri, jadi tombolnya tidak ditampilkan.
       if (_peran != Peran.admin) Tombol('Buat akun baru', kaca: true, gaya: GayaTombol.kedua, onTap: () => context.push('/daftar')),
     ],
   );
