@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Satu-satunya tempat warna ditulis. Nilainya dari :root dan
-/// [data-theme=dark] di docs/jala-ui/sumber/style.css.
+/// [data-theme=dark] di docs/jala-ui/sumber/style.css. Kaca dan lembar dibuat
+/// lebih pekat dari acuan supaya teks di belakangnya tidak tembus.
 @immutable
 class WarnaJala extends ThemeExtension<WarnaJala> {
   const WarnaJala({
@@ -25,6 +26,7 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
     required this.kaca,
     required this.kacaTepi,
     required this.kacaUtama,
+    required this.kacaRendah,
     required this.lembar,
     required this.pil,
     required this.bayangan,
@@ -39,7 +41,7 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
   final Color latar, permukaan, isian, isian2, tinta, tinta2, garis;
   final Color utama, diUtama, utamaTinta, utamaLembut, navy, diNavy;
   final Color kuningLembut, kuningTinta, merah, merahLembut;
-  final Color kaca, kacaTepi, kacaUtama, lembar, pil, bayangan, tirai, kenop, logo;
+  final Color kaca, kacaTepi, kacaUtama, kacaRendah, lembar, pil, bayangan, tirai, kenop, logo;
   final Color hijau, kuning, diKuning;
 
   static const terang = WarnaJala(
@@ -60,11 +62,12 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
     kuningTinta: Color(0xFF7E4500),
     merah: Color(0xFFB3261E),
     merahLembut: Color(0xFFFBE7E5),
-    kaca: Color(0x99FFFFFF),
+    kaca: Color(0xE3FFFFFF),
     kacaTepi: Color(0xF2FFFFFF),
     kacaUtama: Color(0xE6087E8B),
-    lembar: Color(0xC2F5F8FA),
-    pil: Color(0x9EFFFFFF),
+    kacaRendah: Color(0x73FFFFFF),
+    lembar: Color(0xF2F5F8FA),
+    pil: Color(0xFFDCEFF0),
     bayangan: Color(0x290E2A3D),
     tirai: Color(0x5705141E),
     kenop: Color(0xFFFFFFFF),
@@ -92,11 +95,12 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
     kuningTinta: Color(0xFFFFCB85),
     merah: Color(0xFFFF9C93),
     merahLembut: Color(0xFF431E1B),
-    kaca: Color(0x9E0E1E29),
+    kaca: Color(0xE80C1B25),
     kacaTepi: Color(0x57FFFFFF),
     kacaUtama: Color(0xE620B2AA),
-    lembar: Color(0xC2091822),
-    pil: Color(0x3378BECD),
+    kacaRendah: Color(0x1FFFFFFF),
+    lembar: Color(0xF2091822),
+    pil: Color(0xFF10393C),
     bayangan: Color(0x73000000),
     tirai: Color(0x5705141E),
     kenop: Color(0xFFFFFFFF),
@@ -113,20 +117,21 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
   WarnaJala lerp(WarnaJala? other, double t) => t < .5 ? this : other ?? this;
 }
 
-/// Ukuran teks mengikuti kelas .lt .t1 .t2 .t3 .hl .sub .foot di style.css.
+/// Tingkatan teks mengikuti kelas .lt .t1 .t2 .t3 .hl .sub .foot di style.css,
+/// satu tingkat lebih kecil daripada acuan atas permintaan pemilik.
 abstract final class Teks {
   static const _inter = 'Inter';
-  static const besar = TextStyle(fontFamily: _inter, fontSize: 40, height: 44 / 40, fontWeight: FontWeight.w700, letterSpacing: -1.2);
-  static const lt = TextStyle(fontFamily: _inter, fontSize: 34, height: 39 / 34, fontWeight: FontWeight.w700, letterSpacing: -.75);
-  static const t1 = TextStyle(fontFamily: _inter, fontSize: 28, height: 33 / 28, fontWeight: FontWeight.w700, letterSpacing: -.56);
-  static const t2 = TextStyle(fontFamily: _inter, fontSize: 22, height: 27 / 22, fontWeight: FontWeight.w700, letterSpacing: -.33);
-  static const t3 = TextStyle(fontFamily: _inter, fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w600, letterSpacing: -.2);
-  static const isi = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 17, height: 22 / 17, letterSpacing: 0);
-  static const hl = TextStyle(fontFamily: _inter, fontSize: 17, height: 22 / 17, fontWeight: FontWeight.w600, letterSpacing: 0);
-  static const sub = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 15, height: 20 / 15, letterSpacing: 0);
-  static const foot = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 13, height: 18 / 13, letterSpacing: 0);
-  static const kode = TextStyle(fontFamily: 'monospace', fontSize: 12, height: 16 / 12, letterSpacing: 0);
-  static const tab = TextStyle(fontFamily: _inter, fontSize: 11, height: 13 / 11, fontWeight: FontWeight.w600, letterSpacing: 0);
+  static const besar = TextStyle(fontFamily: _inter, fontSize: 34, height: 38 / 34, fontWeight: FontWeight.w700, letterSpacing: -1.2);
+  static const lt = TextStyle(fontFamily: _inter, fontSize: 28, height: 33 / 28, fontWeight: FontWeight.w700, letterSpacing: -.75);
+  static const t1 = TextStyle(fontFamily: _inter, fontSize: 24, height: 29 / 24, fontWeight: FontWeight.w700, letterSpacing: -.56);
+  static const t2 = TextStyle(fontFamily: _inter, fontSize: 19, height: 24 / 19, fontWeight: FontWeight.w700, letterSpacing: -.33);
+  static const t3 = TextStyle(fontFamily: _inter, fontSize: 17.5, height: 22 / 17.5, fontWeight: FontWeight.w600, letterSpacing: -.2);
+  static const isi = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 15, height: 20 / 15, letterSpacing: 0);
+  static const hl = TextStyle(fontFamily: _inter, fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w600, letterSpacing: 0);
+  static const sub = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 13.5, height: 18 / 13.5, letterSpacing: 0);
+  static const foot = TextStyle(fontFamily: _inter, fontWeight: FontWeight.w400, fontSize: 12, height: 16 / 12, letterSpacing: 0);
+  static const kode = TextStyle(fontFamily: 'monospace', fontSize: 11, height: 15 / 11, letterSpacing: 0);
+  static const tab = TextStyle(fontFamily: _inter, fontSize: 10.5, height: 13 / 10.5, fontWeight: FontWeight.w600, letterSpacing: 0);
 }
 
 ThemeData temaJala(Brightness kecerahan) {

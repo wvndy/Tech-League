@@ -82,7 +82,8 @@ void main() {
   testWidgets('beranda hanya menaruh barang di bawah acuan di rak hemat', (t) async {
     await bukaAplikasi(t, toko, simpan);
     expect(find.text('Di bawah acuan hari ini'), findsOneWidget);
-    expect(find.text('Ikan Kembung'), findsOneWidget);
+    // Dengan huruf kecil, rak "Baru mendarat" bisa ikut terlihat di layar pertama.
+    expect(find.text('Ikan Kembung'), findsWidgets);
     expect(find.text('Cabai Rawit'), findsNothing);
     await t.scrollUntilVisible(find.text('Baru mendarat'), 200, scrollable: find.byType(Scrollable).first);
     await t.pumpAndSettle();
