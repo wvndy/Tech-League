@@ -100,6 +100,7 @@ class PelaksanaTindakan
             }
         }
         $pesanan->update(['status' => StatusPesanan::Dikembalikan, 'selesai_pada' => now()]);
+        Pemberitahuan::untuk($pesanan->user_id, 'Dana dikembalikan', BuktiKasus::rupiah($pesanan->total)." untuk {$pesanan->kode} (simulasi).", 'wallet', "/pesanan/{$pesanan->id}", $kasus->id);
         foreach ($pesanan->pengiriman as $k) {
             self::kabari($kasus, $k->penjual, "Dana {$pesanan->kode} dikembalikan", $sengketa ? 'Admin mengabulkan laporan pembeli. Dana pesanan ini kembali ke pembeli.' : 'Pesanan ditutup karena belum dikirim. Jangan kirim barangnya, stokmu sudah dikembalikan.');
         }
@@ -109,6 +110,7 @@ class PelaksanaTindakan
     {
         $pesanan = self::pesanan($kasus, [StatusPesanan::Tiba]);
         $pesanan->update(['status' => StatusPesanan::Selesai, 'selesai_pada' => now()]);
+        Pemberitahuan::untuk($pesanan->user_id, 'Laporanmu selesai ditinjau', "Admin meneruskan dana {$pesanan->kode} ke penjual.", 'shield', "/pesanan/{$pesanan->id}", $kasus->id);
         foreach ($pesanan->pengiriman as $k) {
             self::kabari($kasus, $k->penjual, "Dana {$pesanan->kode} diteruskan", 'Admin sudah meninjau laporan pembeli. Dana pesanan ini masuk ke tokomu (simulasi).');
         }
@@ -116,6 +118,6 @@ class PelaksanaTindakan
 
     private static function kabari(Kasus $kasus, Penjual $penjual, string $judul, string $isi): void
     {
-        Pemberitahuan::create(['user_id' => $penjual->user_id, 'kasus_id' => $kasus->id, 'judul' => $judul, 'isi' => $isi]);
+        Pemberitahuan::untuk($penjual->user_id, $judul, $isi, 'alert', '/toko/produk', $kasus->id);
     }
 }

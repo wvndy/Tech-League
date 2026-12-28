@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\KasusController;
 use App\Http\Controllers\Api\KatalogController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\PemberitahuanController;
 use App\Http\Controllers\Api\PenawaranController;
 use App\Http\Controllers\Api\PenawaranPenjualController;
 use App\Http\Controllers\Api\PengirimanController;
@@ -30,6 +31,8 @@ Route::get('/kasus/{kasus}/foto', [KasusController::class, 'foto'])->middleware(
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/saya', [AkunController::class, 'saya']);
     Route::post('/keluar', [AkunController::class, 'keluar']);
+    Route::get('/pemberitahuan', [PemberitahuanController::class, 'index']);
+    Route::post('/pemberitahuan/dibaca', [PemberitahuanController::class, 'dibaca']);
 
     Route::middleware('peran:pembeli')->group(function () {
         Route::get('/produk', [KatalogController::class, 'index']);

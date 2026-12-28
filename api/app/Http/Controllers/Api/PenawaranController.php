@@ -7,6 +7,7 @@ use App\Enums\StatusPesanan;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProdukResource;
 use App\Models\AuditLog;
+use App\Models\Pemberitahuan;
 use App\Models\Penawaran;
 use App\Models\Produk;
 use App\Models\User;
@@ -74,6 +75,7 @@ class PenawaranController extends Controller
                 'pembeli_jumlah_pesanan' => $user->pesanan()->where('status', StatusPesanan::Selesai)->count(),
             ]);
             AuditLog::catat($user, 'penawaran.dibuat', "Penawaran untuk {$produk->nama}", $p, ['jumlah' => $p->jumlah, 'harga' => $p->harga]);
+            Pemberitahuan::untuk($produk->penjual->user_id, 'Penawaran baru', "{$user->name} menawar {$produk->nama}, ".RencanaPesanan::angka($p->jumlah)." {$produk->satuan}.", 'tag', '/toko/penawaran');
         });
 
         return $this->daftar($request->user())->setStatusCode(201);
@@ -111,6 +113,10 @@ class PenawaranController extends Controller
             $kerja && $kerja($p);
             $p->update(['status' => $ke, 'dijawab_pada' => now()]);
             AuditLog::catat($user, "penawaran.{$ke->value}", "Penawaran untuk {$p->produk->nama}", $p);
+            if ($ke !== StatusPenawaran::Batal) {
+                $hasil = $ke === StatusPenawaran::Sepakat ? 'menerima' : 'menolak';
+                Pemberitahuan::untuk($p->produk->penjual->user_id, 'Tawar balikmu dijawab', "{$user->name} {$hasil} tawar balik {$p->produk->nama}.", 'tag', '/toko/penawaran');
+            }
         });
 
         return $this->daftar($user);

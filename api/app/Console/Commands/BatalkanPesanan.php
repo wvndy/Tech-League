@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Enums\StatusPesanan;
 use App\Models\AuditLog;
+use App\Models\Pemberitahuan;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use Illuminate\Console\Command;
@@ -31,6 +32,7 @@ class BatalkanPesanan extends Command
                 }
                 $pesanan->update(['status' => StatusPesanan::Dibatalkan]);
                 AuditLog::catat(null, 'pesanan.batal_otomatis', "Pesanan {$pesanan->kode} tidak dibayar tepat waktu", $pesanan);
+                Pemberitahuan::untuk($pesanan->user_id, 'Pesanan batal', "{$pesanan->kode} tidak dibayar tepat waktu.", 'clock', "/pesanan/{$pesanan->id}");
             });
         }
 

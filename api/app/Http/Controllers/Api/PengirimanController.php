@@ -7,6 +7,7 @@ use App\Enums\StatusPesanan;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PengirimanResource;
 use App\Models\AuditLog;
+use App\Models\Pemberitahuan;
 use App\Models\Pengiriman;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ class PengirimanController extends Controller
             );
             $kiriman->update(['status' => StatusPengiriman::Dikirim, 'dikirim_pada' => now()]);
             AuditLog::catat($request->user(), 'pengiriman.dikirim', "Penjual berangkat mengantar {$pesanan->kode}", $kiriman);
+            Pemberitahuan::untuk($pesanan->user_id, 'Pesananmu di jalan', "{$kiriman->penjual->nama} sedang mengantar {$pesanan->kode}.", 'truck', "/pesanan/{$pesanan->id}");
         });
     }
 
@@ -60,6 +62,7 @@ class PengirimanController extends Controller
             );
             $kiriman->update(['status' => StatusPengiriman::Tiba, 'tiba_pada' => now()]);
             AuditLog::catat($request->user(), 'pengiriman.tiba', "Penjual sampai mengantar {$pesanan->kode}", $kiriman);
+            Pemberitahuan::untuk($pesanan->user_id, 'Barangmu sudah sampai', "Dari {$kiriman->penjual->nama}, pesanan {$pesanan->kode}. Periksa sebelum konfirmasi.", 'check', "/pesanan/{$pesanan->id}");
         });
     }
 

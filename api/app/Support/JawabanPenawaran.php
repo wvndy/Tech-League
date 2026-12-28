@@ -6,6 +6,7 @@ use App\Enums\StatusPenawaran;
 use App\Exceptions\RencanaDitolak;
 use App\Models\AuditLog;
 use App\Models\KeranjangItem;
+use App\Models\Pemberitahuan;
 use App\Models\Penawaran;
 use App\Models\Produk;
 use App\Models\User;
@@ -90,6 +91,12 @@ class JawabanPenawaran
                 self::masukKeranjang($p);
             }
             AuditLog::catat($penjual, 'penawaran.dijawab', "Penawaran dijawab: {$i['keputusan']}", $p, ['harga_balik' => $i['harga_balik']]);
+            [$judul, $isi] = match ($i['keputusan']) {
+                'terima' => ['Tawaranmu diterima', "{$p->produk->nama} sudah masuk keranjang dengan harga sepakat."],
+                'balik' => ['Penjual menawar balik', "{$p->produk->nama}, ".BuktiKasus::rupiah((int) $i['harga_balik'])." per {$p->produk->satuan}."],
+                'tolak' => ['Tawaranmu belum diterima', "Penawaran {$p->produk->nama} tidak disetujui."],
+            };
+            Pemberitahuan::untuk($p->pembeli_id, $judul, $isi, 'tag', $i['keputusan'] === 'terima' ? '/keranjang' : '/pesanan');
         }
     }
 

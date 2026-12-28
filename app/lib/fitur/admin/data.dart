@@ -7,7 +7,7 @@ import '../../inti/sesi.dart';
 import 'model.dart';
 
 final ringkasanAdminProvider = FutureProvider.autoDispose<RingkasanAdmin>((ref) async {
-  ref.watch(sesiProvider);
+  if (ref.watch(sesiProvider) == null) return Completer<RingkasanAdmin>().future;
   return RingkasanAdmin.dariJson(await ref.read(apiProvider).ambil('/admin/kasus'));
 });
 

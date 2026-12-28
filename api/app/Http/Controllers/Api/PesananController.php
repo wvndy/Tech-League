@@ -12,6 +12,7 @@ use App\Http\Resources\PesananResource;
 use App\Models\AuditLog;
 use App\Models\Kasus;
 use App\Models\KeranjangItem;
+use App\Models\Pemberitahuan;
 use App\Models\Pesanan;
 use App\Models\User;
 use App\Support\Foto;
@@ -117,6 +118,9 @@ class PesananController extends Controller
 
             $pesanan->update(['status' => StatusPesanan::Dibayar, 'metode_bayar' => $metode, 'dibayar_pada' => now(), 'alamat_kirim' => $alamat]);
             AuditLog::catat($request->user(), 'pesanan.dibayar', "Pembayaran simulasi {$pesanan->kode} lewat {$metode->label()}", $pesanan, ['total' => $pesanan->total]);
+            foreach ($pesanan->pengiriman()->with('penjual')->get() as $k) {
+                Pemberitahuan::untuk($k->penjual->user_id, 'Pesanan baru sudah dibayar', "{$pesanan->kode} dari {$request->user()->name}. Siapkan lalu antar.", 'box', "/toko/pengiriman/{$k->id}");
+            }
         });
     }
 
@@ -142,6 +146,9 @@ class PesananController extends Controller
             $foto = Storage::disk('local')->putFile("bukti/{$pesanan->id}", $request->file('foto'));
             $pesanan->update(['status' => StatusPesanan::Selesai, 'selesai_pada' => now(), 'foto_terima' => $foto]);
             AuditLog::catat($request->user(), 'pesanan.selesai', "Barang {$pesanan->kode} diterima, dana simulasi cair ke penjual", $pesanan, ['total' => $pesanan->total]);
+            foreach ($pesanan->pengiriman()->with('penjual')->get() as $k) {
+                Pemberitahuan::untuk($k->penjual->user_id, 'Barang diterima pembeli', "Dana {$pesanan->kode} masuk ke tokomu (simulasi).", 'wallet', '/toko/pesanan');
+            }
         });
     }
 
@@ -179,6 +186,10 @@ class PesananController extends Controller
                 'foto' => $letak,
             ]);
             AuditLog::catat($request->user(), 'kasus.dilaporkan', "Masalah dilaporkan untuk {$pesanan->kode}", $kasus);
+            Pemberitahuan::untukAdmin('Laporan pembeli baru', "{$pesanan->kode}: {$data['alasan']}.", 'alert', "/admin/kasus/{$kasus->id}");
+            foreach ($pesanan->pengiriman()->with('penjual')->get() as $k) {
+                Pemberitahuan::untuk($k->penjual->user_id, 'Pembeli melaporkan masalah', "Dana {$pesanan->kode} ditahan sampai admin memutuskan.", 'alert', '/toko/pesanan');
+            }
         });
     }
 

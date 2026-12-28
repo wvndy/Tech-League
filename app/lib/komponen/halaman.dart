@@ -191,8 +191,9 @@ class _HalamanState extends State<Halaman> {
             // Judul kecil di tengah setelah judul besar lewat.
             Positioned(
               top: aman.top + 8,
-              left: 76,
-              right: 76,
+              // Disisakan ruang untuk pil di kanan atas.
+              left: aksi == null ? 76 : 108,
+              right: aksi == null ? 76 : 108,
               child: IgnorePointer(
                 child: ExcludeSemantics(
                   child: Center(

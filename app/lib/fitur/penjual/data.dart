@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../inti/api.dart';
@@ -6,7 +8,8 @@ import '../belanja/model.dart';
 import 'model.dart';
 
 final tokoProvider = FutureProvider.autoDispose<Toko>((ref) async {
-  ref.watch(sesiProvider);
+  // Setelah keluar tidak ada yang perlu diambil. Router segera menutup layar ini.
+  if (ref.watch(sesiProvider) == null) return Completer<Toko>().future;
   return Toko.dariJson(await ref.read(apiProvider).ambil('/penjual/beranda'));
 });
 

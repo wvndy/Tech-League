@@ -5,6 +5,7 @@ import '../../inti/format.dart';
 import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../belanja/produk_ui.dart';
+import '../notifikasi/kepala.dart';
 import 'model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../komponen/tombol.dart';
@@ -95,6 +96,6 @@ class TombolPenawaran extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final banyak = ref.watch(tokoProvider).value?.penawaran?.banyak ?? 0;
-    return TombolLencana('tag', label: banyak == 0 ? 'Penawaran' : 'Penawaran, $banyak menunggu', angka: banyak, onTap: () => context.go('/toko/penawaran'));
+    return Kepala(TombolPil('tag', label: banyak == 0 ? 'Penawaran' : 'Penawaran, $banyak menunggu', angka: banyak, onTap: () => context.go('/toko/penawaran')));
   }
 }

@@ -17,7 +17,9 @@ import '../../komponen/lembar.dart';
 import '../../komponen/tombol.dart';
 import '../akun/formulir.dart';
 import '../belanja/data.dart';
+import '../admin/kasus.dart';
 import '../belanja/produk_ui.dart';
+import '../penjual/penjual_ui.dart';
 import '../penjual/data.dart';
 
 /// Diambil ulang setiap kali sesi berganti.
@@ -38,7 +40,12 @@ class LayarProfil extends ConsumerWidget {
     final utama = pembeli ? ref.watch(alamatProvider).value?.where((a) => a.utama).firstOrNull : null;
     return Halaman(
       judul: 'Profil',
-      aksi: pembeli ? const TombolKeranjang() : null,
+      aksi: switch (ref.watch(sesiProvider)?.peran) {
+        Peran.pembeli => const TombolKeranjang(),
+        Peran.admin => const TombolTindakan(),
+        null => null,
+        _ => const TombolPenawaran(),
+      },
       akar: true,
       tab: '/profil',
       onSegarkan: () => ref.refresh(profilProvider.future).then((_) {}, onError: (_) {}),

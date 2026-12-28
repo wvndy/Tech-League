@@ -12,6 +12,7 @@ import '../../komponen/keadaan.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/pengatur_jumlah.dart';
 import '../../komponen/tombol.dart';
+import '../notifikasi/kepala.dart';
 import 'data.dart';
 import 'model.dart';
 
@@ -42,36 +43,18 @@ Future<void> ubahKeranjang(BuildContext context, WidgetRef ref, Produk produk, d
   }
 }
 
-/// Tombol keranjang di kanan atas, dengan jumlah jenis barang.
+/// Tombol keranjang di kanan atas, dengan jumlah jenis barang, dan lonceng notifikasi.
 class TombolKeranjang extends ConsumerWidget {
-  const TombolKeranjang({super.key});
+  const TombolKeranjang({super.key, this.lonceng = true});
+
+  final bool lonceng;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isi = ref.watch(keranjangProvider.select((k) => k.value?.item.length ?? 0));
-    return Stack(
-      children: [
-        TombolBulat('cart', label: isi == 0 ? 'Keranjang' : 'Keranjang, $isi barang', onTap: () => context.push('/keranjang')),
-        if (isi > 0)
-          Positioned(
-            top: 4,
-            right: 3,
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 17),
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  decoration: BoxDecoration(color: context.w.kuning, borderRadius: BorderRadius.circular(9)),
-                  child: Text(
-                    '$isi',
-                    textAlign: TextAlign.center,
-                    style: Teks.tab.copyWith(color: context.w.diKuning, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
+    return Kepala(
+      TombolPil('cart', label: isi == 0 ? 'Keranjang' : 'Keranjang, $isi barang', angka: isi, onTap: () => context.push('/keranjang')),
+      lonceng: lonceng,
     );
   }
 }

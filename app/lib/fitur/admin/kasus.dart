@@ -10,6 +10,7 @@ import '../../komponen/halaman.dart';
 import '../../komponen/keadaan.dart';
 import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
+import '../notifikasi/kepala.dart';
 import 'data.dart';
 import 'model.dart';
 
@@ -124,6 +125,6 @@ class TombolTindakan extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final banyak = ref.watch(ringkasanAdminProvider).value?.tindakan ?? 0;
-    return TombolLencana('spark', label: banyak == 0 ? 'Tindakan' : 'Tindakan, $banyak menunggu', angka: banyak, onTap: () => context.push('/admin/tindakan'));
+    return Kepala(TombolPil('spark', label: banyak == 0 ? 'Tindakan' : 'Tindakan, $banyak menunggu', angka: banyak, onTap: () => context.push('/admin/tindakan')));
   }
 }
