@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../inti/format.dart';
 import '../../inti/tema.dart';
 import '../../komponen/daftar.dart';
 import '../../komponen/halaman.dart';
-import '../../komponen/kolom.dart';
 import '../../komponen/lembar.dart';
 import '../../komponen/tahap.dart';
 import '../../komponen/tombol.dart';
@@ -15,7 +15,7 @@ import 'data.dart';
 import 'model.dart';
 import 'penjual_ui.dart';
 
-/// Layar 41.
+/// Layar 41. Penjual mengantar sendiri, jadi tidak ada nomor resi.
 class LayarKirimResi extends ConsumerStatefulWidget {
   const LayarKirimResi({super.key, required this.id});
 
@@ -26,21 +26,29 @@ class LayarKirimResi extends ConsumerStatefulWidget {
 }
 
 class _LayarKirimResiState extends KeadaanFormulir<LayarKirimResi> {
-  final _resi = TextEditingController();
+  Future<void> _berangkat(Kiriman k) => kirim(() async {
+    await ref.read(aksiTokoProvider).berangkat(k);
+    if (mounted) tampilkanPesan(context, 'Pembeli bisa melihat kamu sedang mengantar');
+  });
 
-  @override
-  void dispose() {
-    _resi.dispose();
-    super.dispose();
+  /// Ditanya dulu: tombolnya menempati tempat yang sama dengan "Berangkat antar", dan tidak bisa dibatalkan.
+  Future<void> _sampai(Kiriman k) async {
+    final yakin = await bukaLembar<bool>(
+      context,
+      judul: 'Sudah diserahkan?',
+      isi: (context) => [
+        Text('Barang untuk ${k.pembeli} sudah diterima di alamatnya.', style: Teks.sub.copyWith(color: context.w.tinta2)),
+        const SizedBox(height: 14),
+        Tombol('Ya, sudah sampai', onTap: () => Navigator.pop(context, true)),
+      ],
+    );
+    if (yakin != true) return;
+    await kirim(() => ref.read(aksiTokoProvider).sampai(k));
   }
 
-  Future<void> _simpan(Kiriman k) async {
-    final resi = _resi.text.trim();
-    if (!periksa({'resi': RegExp(r'^[A-Za-z0-9-]{8,40}$').hasMatch(resi) ? null : 'Nomor resi minimal 8 karakter, huruf dan angka saja'})) return;
-    await kirim(() async {
-      await ref.read(aksiTokoProvider).kirim(k, resi);
-      if (mounted) tampilkanPesan(context, 'Pembeli bisa melihat resinya sekarang');
-    });
+  Future<void> _salin(String alamat) async {
+    await Clipboard.setData(ClipboardData(text: alamat));
+    if (mounted) tampilkanPesan(context, 'Alamat disalin');
   }
 
   @override
@@ -48,17 +56,19 @@ class _LayarKirimResiState extends KeadaanFormulir<LayarKirimResi> {
     final sumber = kirimanProvider(widget.id);
     final data = ref.watch(sumber);
     final k = data.value;
-    final perlu = k?.perluDikirim ?? false;
     return Halaman(
       aksi: const TombolPenawaran(),
-      judul: k == null ? 'Kirim pesanan' : 'Kirim ke ${k.pembeli}',
+      judul: k == null ? 'Antar pesanan' : 'Antar ke ${k.pembeli}',
       keterangan: k?.kode,
       onSegarkan: () => ref.refresh(sumber.future).then((_) {}, onError: (_) {}),
-      dok: [if (perlu) Tombol('Tandai sudah dikirim', kaca: true, memuat: memuat, onTap: () => _simpan(k!))],
+      dok: [
+        if (k?.perluBerangkat ?? false) Tombol('Berangkat antar', kaca: true, memuat: memuat, onTap: () => _berangkat(k!)),
+        if (k?.diJalan ?? false) Tombol('Sudah sampai', kaca: true, memuat: memuat, onTap: () => _sampai(k!)),
+      ],
       isi: tampilkan(
         data,
         onCobaLagi: () => ref.invalidate(sumber),
-        tinggi: const [76, 200, 70],
+        tinggi: const [76, 76, 200],
         isi: (k) => [
           Grup(
             anak: [
@@ -74,15 +84,34 @@ class _LayarKirimResiState extends KeadaanFormulir<LayarKirimResi> {
                 ),
             ],
           ),
+          if (k.alamat case final alamat?)
+            Grup(
+              anak: [
+                Baris(
+                  ikon: 'pin',
+                  judul: 'Alamat antar',
+                  keterangan: alamat,
+                  panah: false,
+                  kanan: Text(
+                    'Salin',
+                    style: Teks.sub.copyWith(color: context.w.utamaTinta, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () => _salin(alamat),
+                ),
+              ],
+            ),
           GarisTahap([
             ('Dibayar pembeli', 'Dana simulasi ditahan di escrow, ${k.dibayarPada}'),
-            ('Kemas dan isi resi', k.resi == null ? '${k.kurir}, ${k.kirim}' : 'Resi ${k.resi}, ${k.dikirimPada}'),
-            ('Diterima pembeli', k.selesai ? 'Dana simulasi sudah cair' : 'Dana simulasi cair setelah pembeli konfirmasi'),
-          ], kini: k.selesai ? 3 : (k.perluDikirim ? 1 : 2)),
-          if (k.perluDikirim)
-            Grup(
-              anak: [Kolom(label: 'Nomor resi', isi: _resi, contoh: 'Contoh JNK-88120994', galat: galat['resi'], onSelesai: () => _simpan(k))],
+            (
+              'Antar sendiri',
+              k.tibaPada != null
+                  ? 'Sampai ${k.tibaPada}'
+                  : k.dikirimPada != null
+                  ? 'Berangkat ${k.dikirimPada}'
+                  : k.kirim,
             ),
+            ('Diterima pembeli', k.selesai ? 'Dana simulasi sudah cair' : 'Dana simulasi cair setelah pembeli konfirmasi'),
+          ], kini: k.selesai ? 3 : (k.tibaPada != null ? 2 : 1)),
           if (galatUmum != null) KotakGalat(galatUmum!),
         ],
       ),

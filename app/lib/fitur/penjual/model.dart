@@ -42,10 +42,10 @@ class Kiriman {
       selesai = j['selesai'] as bool,
       pembeli = j['pembeli'] as String,
       kirim = j['kirim'] as String,
-      kurir = j['kurir'] as String,
-      resi = j['resi'] as String?,
+      alamat = j['alamat'] as String?,
       dibayarPada = j['dibayar_pada'] as String?,
       dikirimPada = j['dikirim_pada'] as String?,
+      tibaPada = j['tiba_pada'] as String?,
       item = [
         for (final i in (j['item'] as List).cast<Map<String, dynamic>>())
           (
@@ -60,12 +60,13 @@ class Kiriman {
       total = j['total'] as int;
 
   final int id, total;
-  final String kode, status, pembeli, kirim, kurir;
+  final String kode, status, pembeli, kirim;
   final bool selesai;
-  final String? resi, dibayarPada, dikirimPada;
+  final String? alamat, dibayarPada, dikirimPada, tibaPada;
   final List<BarangKiriman> item;
 
-  bool get perluDikirim => status == 'menunggu';
+  bool get perluBerangkat => status == 'menunggu';
+  bool get diJalan => status == 'dikirim';
 }
 
 List<Kiriman> daftarKiriman(Object? json) => [for (final k in json! as List) Kiriman.dariJson(k as Map<String, dynamic>)];

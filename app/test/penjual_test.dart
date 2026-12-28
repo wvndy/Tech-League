@@ -65,17 +65,17 @@ Map<String, dynamic> rekomendasi({String ketiga = 'balik', int hasil = 2130000})
   ],
 };
 
-Map<String, dynamic> kiriman({String status = 'menunggu', String? resi}) => {
+Map<String, dynamic> kiriman({String status = 'menunggu'}) => {
   'id': 5,
   'kode': 'JLA-2812-0001',
   'status': status,
   'selesai': false,
   'pembeli': 'Warung Bu Sari',
   'kirim': 'Jumat 1 Jan, 07.00 sampai 09.00',
-  'kurir': 'Kurir pendingin JALA',
-  'resi': resi,
+  'alamat': 'Jl. Contoh 1, Batam',
   'dibayar_pada': '28 Des, 10.00',
-  'dikirim_pada': resi == null ? null : '28 Des, 11.00',
+  'dikirim_pada': status == 'menunggu' ? null : '28 Des, 11.00',
+  'tiba_pada': status == 'tiba' ? '28 Des, 11.40' : null,
   'item': [
     {'nama': 'Cabai Rawit', 'jumlah': 5, 'satuan': 'kg', 'subtotal': 280000, 'kategori': 'sayur', 'foto': null},
   ],
@@ -174,7 +174,7 @@ void main() {
     server.rute['/penjual/beranda'] = (_) => (200, beranda(kosong: true));
     await ketuk(t, 'Coba lagi');
     expect(find.text('Semua penawaran sudah dijawab.'), findsOneWidget);
-    expect(find.text('Tidak ada yang perlu dikemas.'), findsOneWidget);
+    expect(find.text('Tidak ada yang perlu diantar.'), findsOneWidget);
   });
 
   testWidgets('agen bertanya prioritas, lalu jawaban terkirim hanya setelah disetujui', (t) async {
@@ -277,24 +277,33 @@ void main() {
     await t.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('mengisi resi lalu pesanan tercatat dikirim', (t) async {
+  testWidgets('penjual berangkat mengantar lalu menandai sampai', (t) async {
     await buka(t);
     await ketuk(t, 'Pesanan');
     await ketuk(t, 'Warung Bu Sari');
-    await t.enterText(find.byType(TextField), 'pendek');
-    await ketuk(t, 'Tandai sudah dikirim');
-    expect(find.textContaining('minimal 8 karakter'), findsOneWidget);
-    server.rute['/penjual/pengiriman/5/kirim'] = (_) {
-      final baru = {'data': kiriman(status: 'dikirim', resi: 'JNK-88120994')};
-      server.rute['/penjual/pengiriman/5'] = (_) => (200, baru);
-      return (200, baru);
-    };
-    await t.enterText(find.byType(TextField), 'JNK-88120994');
-    await ketuk(t, 'Tandai sudah dikirim');
-    expect(ke('/penjual/pengiriman/5/kirim').single, {'resi': 'JNK-88120994'});
-    expect(find.textContaining('Resi JNK-88120994'), findsOneWidget);
-    expect(find.text('Tandai sudah dikirim'), findsNothing);
+    expect(find.text('Jl. Contoh 1, Batam'), findsOneWidget);
+    String status = 'menunggu';
+    (int, Map<String, dynamic>) ubah(String baru) {
+      status = baru;
+      server.rute['/penjual/pengiriman/5'] = (_) => (200, {'data': kiriman(status: status)});
+      return (200, {'data': kiriman(status: status)});
+    }
+
+    server.rute['/penjual/pengiriman/5/kirim'] = (_) => ubah('dikirim');
+    server.rute['/penjual/pengiriman/5/tiba'] = (_) => ubah('tiba');
+
+    await ketuk(t, 'Berangkat antar');
+    expect(ke('/penjual/pengiriman/5/kirim'), hasLength(1));
+    expect(find.text('Berangkat 28 Des, 11.00'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
+
+    await ketuk(t, 'Sudah sampai');
+    expect(ke('/penjual/pengiriman/5/tiba'), isEmpty, reason: 'ditanya dulu');
+    await ketuk(t, 'Ya, sudah sampai');
+    expect(ke('/penjual/pengiriman/5/tiba'), hasLength(1));
+    expect(find.text('Sampai 28 Des, 11.40'), findsOneWidget);
+    expect(find.text('Sudah sampai'), findsNothing);
+    expect(find.text('Berangkat antar'), findsNothing);
   });
 
   testWidgets('daftar kosong punya keterangan', (t) async {
@@ -302,10 +311,10 @@ void main() {
     server.rute['/penjual/penawaran'] = (_) => (200, {'data': []});
     await buka(t);
     await ketuk(t, 'Pesanan');
-    expect(find.text('Semua sudah dikirim'), findsOneWidget);
-    await ketuk(t, 'Sudah dikirim');
+    expect(find.text('Tidak ada yang perlu diantar'), findsOneWidget);
+    await ketuk(t, 'Sudah sampai');
     await t.pumpAndSettle(const Duration(milliseconds: 50));
-    expect(find.text('Belum ada pengiriman'), findsOneWidget);
+    expect(find.text('Belum ada yang sampai'), findsOneWidget);
     await ketuk(t, 'Penawaran');
     expect(find.text('Belum ada penawaran'), findsOneWidget);
     expect(find.text('Minta agen menilai'), findsNothing);

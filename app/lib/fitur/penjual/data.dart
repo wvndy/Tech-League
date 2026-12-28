@@ -42,7 +42,12 @@ class AksiToko {
   /// Stok yang sedang dilihat ikut dikirim, supaya pesanan yang baru masuk tidak tertimpa.
   Future<void> ubahStok(Produk p, double stok) => _kerjakan(() => ref.read(apiProvider).taruh('/penjual/produk/${p.id}/stok', {'stok': stok, 'dari': p.stok}));
 
-  Future<void> kirim(Kiriman k, String resi) => _kerjakan(() => ref.read(apiProvider).kirim('/penjual/pengiriman/${k.id}/kirim', {'resi': resi}));
+  /// Penjual mengantar sendiri: berangkat dulu, lalu tandai sampai.
+  Future<void> berangkat(Kiriman k) => _kerjakan(() => ref.read(apiProvider).kirim('/penjual/pengiriman/${k.id}/kirim'));
+
+  Future<void> sampai(Kiriman k) => _kerjakan(() => ref.read(apiProvider).kirim('/penjual/pengiriman/${k.id}/tiba'));
+
+  Future<void> ubahOngkir(int ongkir) => _kerjakan(() => ref.read(apiProvider).taruh('/penjual/ongkir', {'ongkir': ongkir}));
 
   /// Menjawab satu penawaran tanpa agen.
   Future<void> jawab(int id, String keputusan, int? hargaBalik) =>

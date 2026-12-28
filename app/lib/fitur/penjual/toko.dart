@@ -43,9 +43,9 @@ class LayarToko extends ConsumerWidget {
               anak: [for (final (judul, isi) in t.pesan) Baris(ikon: 'bell', judul: judul, keterangan: 'Dari admin. $isi')],
             ),
           if (t.penawaran case final p?) _KartuTawaran(p) else const Petunjuk('check', 'Semua penawaran sudah dijawab.'),
-          JudulBagian('Perlu dikirim', tautan: 'Semua', onTap: () => context.go('/toko/pesanan')),
+          JudulBagian('Perlu diantar', tautan: 'Semua', onTap: () => context.go('/toko/pesanan')),
           if (t.kirim.isEmpty)
-            Text('Tidak ada yang perlu dikemas.', style: Teks.sub.copyWith(color: context.w.tinta2))
+            Text('Tidak ada yang perlu diantar.', style: Teks.sub.copyWith(color: context.w.tinta2))
           else
             Grup(anak: [for (final k in t.kirim) BarisKiriman(k, ringkas: true)]),
           JudulBagian('Stok', tautan: 'Kelola', onTap: () => context.go('/toko/produk')),

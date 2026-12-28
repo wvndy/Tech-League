@@ -30,7 +30,7 @@ class _LayarPesananMasukState extends ConsumerState<LayarPesananMasuk> {
       onSegarkan: () => ref.refresh(sumber.future).then((_) {}, onError: (_) {}),
       isi: [
         const SegmenPesanan('/toko/pesanan'),
-        Keping(pilihan: const {'perlu': 'Perlu dikirim', 'terkirim': 'Sudah dikirim'}, terpilih: _status, onPilih: (v) => setState(() => _status = v)),
+        Keping(pilihan: const {'perlu': 'Perlu diantar', 'terkirim': 'Sudah sampai'}, terpilih: _status, onPilih: (v) => setState(() => _status = v)),
         ...tampilkan(
           ref.watch(sumber),
           onCobaLagi: () => ref.invalidate(sumber),
@@ -39,7 +39,7 @@ class _LayarPesananMasukState extends ConsumerState<LayarPesananMasuk> {
               ? [
                   Keadaan(
                     ikon: 'box',
-                    judul: _status == 'perlu' ? 'Semua sudah dikirim' : 'Belum ada pengiriman',
+                    judul: _status == 'perlu' ? 'Tidak ada yang perlu diantar' : 'Belum ada yang sampai',
                     keterangan: 'Pesanan baru muncul di sini setelah pembeli membayar.',
                   ),
                 ]

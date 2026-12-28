@@ -69,7 +69,11 @@ class BarisKiriman extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = kiriman;
     final barang = [for (final i in k.item) '${i.nama}, ${angka(i.jumlah)} ${i.satuan}'];
-    final jadwal = k.resi == null ? k.kirim : 'Resi ${k.resi}';
+    final jadwal = switch (k.status) {
+      'dikirim' => 'Sedang diantar',
+      'tiba' => 'Sampai ${k.tibaPada}',
+      _ => k.kirim,
+    };
     return Baris(
       depan: ClipRRect(
         borderRadius: BorderRadius.circular(15),
