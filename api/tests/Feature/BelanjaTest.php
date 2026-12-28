@@ -63,7 +63,7 @@ class BelanjaTest extends TestCase
 
     public function test_acuan_yang_dipakai_adalah_yang_terbaru(): void
     {
-        HargaAcuan::create(['komoditas' => 'Cabai Rawit', 'satuan' => 'kg', 'harga' => 1, 'sumber' => 'lama', 'tanggal' => today()->subDay()]);
+        HargaAcuan::create(['komoditas' => 'Cabai Rawit', 'satuan' => 'kg', 'harga' => 1, 'sumber' => 'lama', 'is_contoh' => true, 'tanggal' => today()->subDay()]);
 
         $this->getJson('/api/produk/'.$this->produk('Cabai Rawit')->id)->assertJsonPath('data.acuan.harga', 62000);
     }

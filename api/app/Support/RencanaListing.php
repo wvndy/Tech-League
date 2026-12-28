@@ -46,7 +46,7 @@ class RencanaListing
     /** Yang bisa dijual per kg dan punya harga acuan. @return Collection<int, HargaAcuan> */
     public static function komoditas(): Collection
     {
-        return HargaAcuan::whereIn('komoditas', array_keys(self::KATEGORI))->where('satuan', 'kg')->orderByDesc('tanggal')->get()->unique('komoditas')->values();
+        return HargaAcuan::whereIn('komoditas', array_keys(self::KATEGORI))->where('satuan', 'kg')->orderBy('is_contoh')->orderByDesc('tanggal')->get()->unique('komoditas')->values();
     }
 
     public static function kategori(string $komoditas): string

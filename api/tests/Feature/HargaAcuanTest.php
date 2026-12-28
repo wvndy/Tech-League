@@ -52,6 +52,14 @@ class HargaAcuanTest extends TestCase
         $this->assertSame(38833, Produk::where('nama', 'Ikan Kembung')->firstOrFail()->hargaAcuan());
     }
 
+    public function test_harga_asli_kemarin_tetap_menang_atas_contoh_hari_ini(): void
+    {
+        $this->seed();
+        HargaAcuan::create(['komoditas' => 'Ikan Kembung', 'satuan' => 'kg', 'harga' => 39000, 'sumber' => 'asli', 'tanggal' => today()->subDay()]);
+
+        $this->assertSame(39000, Produk::where('nama', 'Ikan Kembung')->firstOrFail()->hargaAcuan());
+    }
+
     public function test_panel_tidak_terjangkau_membiarkan_harga_lama(): void
     {
         HargaAcuan::create(['komoditas' => 'Ikan Kembung', 'satuan' => 'kg', 'harga' => 40000, 'sumber' => 'lama', 'tanggal' => today()->subDay()]);

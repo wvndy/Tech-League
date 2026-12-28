@@ -47,7 +47,8 @@ class Produk extends Model
     /** Harga acuan terbaru untuk komoditas ini. */
     public function acuan(): HasOne
     {
-        return $this->hasOne(HargaAcuan::class, 'komoditas', 'komoditas')->ofMany('tanggal', 'max');
+        // Harga asli selalu didahulukan. Baris contoh hanya dipakai jika komoditas itu belum punya harga asli.
+        return $this->hasOne(HargaAcuan::class, 'komoditas', 'komoditas')->ofMany(['is_contoh' => 'min', 'tanggal' => 'max']);
     }
 
     /** Harga acuan terbaru, dihitung per satuan jual produk ini. */

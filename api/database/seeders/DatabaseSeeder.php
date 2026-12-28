@@ -7,6 +7,7 @@ use App\Enums\MetodeBayar;
 use App\Enums\Peran;
 use App\Enums\StatusPenawaran;
 use App\Enums\StatusPengiriman;
+use App\Models\HargaAcuan;
 use App\Models\Penawaran;
 use App\Models\Penjual;
 use App\Models\Pesanan;
@@ -68,7 +69,14 @@ class DatabaseSeeder extends Seeder
             $this->buatPesananTertahan();
         });
 
-        // Mengisi harga acuan hari ini.
+        // Acuan contoh hanya untuk pengembangan dan tes. Di server, jala:ambil-harga-acuan yang mengisinya.
+        foreach (DataContoh::ACUAN as [$komoditas, $harga, $satuan]) {
+            HargaAcuan::firstOrCreate(
+                ['komoditas' => $komoditas, 'tanggal' => today()->startOfDay()],
+                ['harga' => $harga, 'satuan' => $satuan, 'sumber' => 'Data contoh, bukan harga resmi Bapanas', 'is_contoh' => true],
+            );
+        }
+
         Artisan::call('jala:segarkan-contoh');
         Artisan::call('jala:periksa-kasus');
     }

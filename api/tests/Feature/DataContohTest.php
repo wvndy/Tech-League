@@ -72,6 +72,7 @@ class DataContohTest extends TestCase
         $this->assertSame(12.0, $contoh->fresh()->stok);
         $this->assertSame(1.0, $milikPengguna->fresh()->stok);
         $this->assertSame(1, Produk::tersedia()->where('nama', 'Ikan Kembung')->count());
-        $this->assertSame(22, HargaAcuan::count());
+        // Penyegaran tidak lagi mengarang harga acuan harian.
+        $this->assertSame(11, HargaAcuan::count());
     }
 }
