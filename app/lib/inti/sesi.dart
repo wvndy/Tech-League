@@ -49,6 +49,8 @@ class PengaturSesi extends Notifier<Sesi?> {
     final simpan = ref.read(penyimpananProvider);
     await simpan.tulis('token', token);
     await simpan.tulis('peran', peran.name);
+    // Dipakai untuk memisahkan draf offline tiap akun.
+    await simpan.tulis('uid', '${(jawab['user'] as Map)['id']}');
     _api.token = token;
     state = (token: token, peran: peran);
   }
@@ -68,5 +70,6 @@ class PengaturSesi extends Notifier<Sesi?> {
     final simpan = ref.read(penyimpananProvider);
     await simpan.hapus('token');
     await simpan.hapus('peran');
+    await simpan.hapus('uid');
   }
 }

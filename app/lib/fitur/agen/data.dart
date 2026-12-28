@@ -19,6 +19,9 @@ final listingProvider = NotifierProvider<PengaturAgen, KeadaanAgen>(PengaturAgen
 
 class PengaturAgen extends Notifier<KeadaanAgen> {
   static const _kosong = (run: null, mengirim: false, galat: null);
+
+  /// Benar kalau kiriman terakhir gagal karena server tidak terjangkau.
+  bool tanpaSinyal = false;
   Timer? _jeda;
 
   @override
@@ -92,6 +95,7 @@ class PengaturAgen extends Notifier<KeadaanAgen> {
     _jeda?.cancel();
     final sesi = ref.read(sesiProvider);
     state = (run: state.run, mengirim: true, galat: null);
+    tanpaSinyal = false;
     try {
       final jawab = await minta(ref.read(apiProvider));
       if (!ref.mounted || ref.read(sesiProvider) != sesi) return false;
@@ -99,6 +103,7 @@ class PengaturAgen extends Notifier<KeadaanAgen> {
       return true;
     } on GalatApi catch (e) {
       if (!ref.mounted || ref.read(sesiProvider) != sesi) return false;
+      tanpaSinyal = e.kode == null;
       // Draf yang berubah dikirim bersama penolakannya.
       final baru = e.data['data'];
       state = (run: baru is Map<String, dynamic> ? RunAgen.dariJson(baru) : state.run, mengirim: false, galat: e.pesan);

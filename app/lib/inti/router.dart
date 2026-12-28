@@ -8,6 +8,7 @@ import '../fitur/admin/kasus.dart';
 import '../fitur/admin/moderasi.dart';
 import '../fitur/admin/ringkasan.dart';
 import '../fitur/penjual/statistik.dart';
+import '../fitur/penjual/listing/draf_offline.dart';
 import '../fitur/admin/tindakan.dart';
 import '../fitur/agen/agen.dart';
 import '../fitur/agen/draf.dart';
@@ -171,6 +172,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/admin/harga', builder: (_, _) => const LayarHargaAcuan()),
       GoRoute(path: '/admin/laporan', builder: (_, _) => const LayarLaporanAdmin()),
       GoRoute(path: '/statistik', builder: (_, _) => const LayarStatistik()),
+      GoRoute(path: '/draf', builder: (_, _) => const LayarDrafOffline()),
       GoRoute(path: '/harga', builder: (_, state) => LayarRiwayatHarga(komoditas: state.uri.queryParameters['komoditas'] ?? '')),
       GoRoute(
         path: r'/chat/:id(\d+)',

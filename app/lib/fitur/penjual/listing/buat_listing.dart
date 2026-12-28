@@ -20,6 +20,7 @@ import '../../agen/langkah.dart';
 import '../../agen/model.dart';
 import '../../pesanan/data.dart';
 import 'bahan.dart';
+import 'draf_offline.dart';
 
 /// Layar 34. Foto dan cerita penjual dibaca agen di server.
 class LayarBuatListing extends ConsumerStatefulWidget {
@@ -121,6 +122,14 @@ class _LayarBuatListingState extends ConsumerState<LayarBuatListing> {
     tampilkanPesan(context, pesan);
   }
 
+  /// Tanpa sinyal, bahannya bisa disimpan dulu lalu dikirim dari Draf offline.
+  Future<void> _simpanDraf(Bahan bahan) async {
+    await simpanDraf(ref, foto: bahan.foto!, suara: _ketik ? null : bahan.suara, teks: _ketik ? bahan.teks.trim() : '');
+    if (!mounted) return;
+    _ulang();
+    tampilkanPesan(context, 'Disimpan di Draf offline');
+  }
+
   void _ulang() {
     ref.read(listingProvider.notifier).baru();
     ref.read(bahanProvider.notifier).kosongkan();
@@ -208,6 +217,7 @@ class _LayarBuatListingState extends ConsumerState<LayarBuatListing> {
         if (status == StatusRun.gagal) KotakGalat(run!.alasanGagal ?? 'Agen mengalami gangguan. Coba lagi.'),
         if (status == StatusRun.ditolak) const Petunjuk('check', 'Draf ditolak. Tidak ada produk yang terbit.'),
         if (galat != null) KotakGalat(galat),
+        if (galat != null && siap && ref.read(listingProvider.notifier).tanpaSinyal) Tautan('Simpan sebagai draf offline', onTap: () => _simpanDraf(bahan)),
       ],
     );
   }

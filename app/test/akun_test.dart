@@ -39,7 +39,7 @@ void main() {
       expect(find.text('${peran.label}. Akun demo'), findsOneWidget);
       expect(server.masuk.first.$2, {'login': '${peran.name}@jala.test', 'password': 'contoh1234'});
       expect(server.masuk.last.$3, 'Bearer token-${peran.name}');
-      expect(simpan.isi, {'token': 'token-${peran.name}', 'peran': peran.name});
+      expect(simpan.isi, {'token': 'token-${peran.name}', 'peran': peran.name, 'uid': '1'});
     });
   }
 
