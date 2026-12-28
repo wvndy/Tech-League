@@ -169,6 +169,7 @@ class _Pesanku extends StatelessWidget {
   );
 }
 
+/// Gelembung agen, berpasangan dengan gelembung pengguna di sisi kanan.
 class _PesanAgen extends StatelessWidget {
   const _PesanAgen(this.teks);
 
@@ -177,9 +178,17 @@ class _PesanAgen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Text(teks, style: Teks.isi),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(top: 12, right: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: context.w.permukaan,
+          borderRadius: const BorderRadius.all(Radius.circular(22)).copyWith(bottomLeft: const Radius.circular(6)),
+        ),
+        child: Text(teks, style: Teks.isi),
+      ),
     ),
   );
 }
