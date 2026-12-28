@@ -14,6 +14,7 @@ import '../../komponen/tombol.dart';
 import '../belanja/produk_ui.dart';
 import 'data.dart';
 import 'model.dart';
+import '../../komponen/gerbang.dart';
 
 /// Layar 23. Pesanan baru selesai setelah pembeli mengonfirmasi dengan foto.
 class LayarTerima extends ConsumerStatefulWidget {
@@ -68,7 +69,7 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
     return Halaman(
       aksi: const TombolKeranjang(),
       judul: 'Periksa barangmu',
-      keterangan: 'Foto menjadi bukti penerimaan.',
+      keterangan: 'Foto menjadi bukti jika ada klaim.',
       dok: [
         if (_galat != null) KotakGalat(_galat!),
         if (bisa || _mengirim)
@@ -96,9 +97,9 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
             Grup(
               anak: [
                 BarisSakelar(
-                  ikon: 'leaf',
-                  judul: 'Kondisi baik',
-                  keterangan: 'Segar dan kemasannya utuh',
+                  ikon: 'snow',
+                  judul: 'Masih dingin',
+                  keterangan: 'Kotak pendingin utuh',
                   nyala: _dingin,
                   onUbah: (v) => setState(() => _dingin = v),
                 ),
@@ -111,17 +112,11 @@ class _LayarTerimaState extends ConsumerState<LayarTerima> {
                 ),
               ],
             ),
-            Grup(
-              anak: [
-                Baris(ikon: 'wallet', judul: 'Setelah kamu konfirmasi', keterangan: 'Dana simulasi ${rupiah(p.total)} cair ke penjual dan pesanan ditutup.'),
-                Baris(
-                  ikon: 'shield',
-                  judul: 'Ada masalah dengan barang',
-                  keterangan: 'Laporkan ke admin. Dana tetap ditahan.',
-                  onTap: _mengirim ? null : () => context.push('/pesanan/${p.id}/lapor'),
-                ),
-              ],
+            Gerbang(
+              setelahSetuju: ['Dana simulasi ${rupiah(p.total)} cair ke penjual', 'Pesanan ditutup'],
+              tidakAkan: const ['Mencairkan dana sebelum kamu konfirmasi'],
             ),
+            Tautan('Ada masalah dengan barang', onTap: _mengirim ? null : () => context.push('/pesanan/${p.id}/lapor')),
           ],
         ],
       ),

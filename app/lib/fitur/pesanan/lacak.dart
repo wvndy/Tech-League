@@ -85,17 +85,6 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
           else if (p.status != StatusPesanan.menungguPembayaran)
             _Tahap(p),
           if (p.ditinjau) const Petunjuk('shield', 'Laporanmu sedang ditinjau admin. Dana tetap ditahan sampai ada keputusan.'),
-          if (p.diantar)
-            Grup(
-              anak: [
-                Baris(
-                  ikon: 'truck',
-                  judul: _maju ? 'Memajukan kurir' : 'Majukan kurir simulasi',
-                  keterangan: 'Tidak ada kurir sungguhan. Ketuk untuk ke tahap berikutnya.',
-                  onTap: _maju ? null : () => _majukan(p),
-                ),
-              ],
-            ),
           RincianBiaya(
             item: p.item,
             ongkir: p.ongkir,
@@ -105,6 +94,13 @@ class _LayarLacakState extends ConsumerState<LayarLacak> {
           ),
           Grup(
             anak: [
+              if (p.diantar)
+                Baris(
+                  ikon: 'truck',
+                  judul: _maju ? 'Memajukan kurir' : 'Majukan kurir simulasi',
+                  keterangan: 'Tidak ada kurir sungguhan. Ketuk untuk ke tahap berikutnya.',
+                  onTap: _maju ? null : () => _majukan(p),
+                ),
               if (p.alamat != null) Baris(ikon: 'pin', judul: 'Dikirim ke', keterangan: p.alamat),
               Baris(ikon: 'truck', judul: p.kurir, keterangan: '$hari, ${jam.toLowerCase()}'),
               for (final k in p.pengiriman)
@@ -135,7 +131,7 @@ class _Tahap extends StatelessWidget {
       ('Dikemas penjual', kini >= 1 ? 'Penjual menyiapkan barang' : 'Menunggu penjual'),
       ('Di jalan', kiriman?.dikirim == null ? 'Menunggu kurir' : 'Berangkat ${kiriman!.dikirim}'),
       ('Tiba di alamatmu', kini == 3 ? (p.dilaporkan ? 'Masalah sudah dilaporkan' : 'Periksa barang sebelum konfirmasi') : (kiriman?.tiba ?? 'Menunggu kurir')),
-      ('Diterima', selesai ? 'Dana simulasi cair ke penjual, ${p.selesaiPada}' : 'Dana cair ke penjual setelah kamu konfirmasi'),
+      ('Diterima', selesai ? 'Dana simulasi cair ke penjual, ${p.selesaiPada}' : 'Dana cair ke penjual'),
     ];
     return GarisTahap(tahap, kini: selesai ? tahap.length : kini);
   }

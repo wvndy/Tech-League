@@ -58,7 +58,7 @@ class _LayarBayarState extends ConsumerState<LayarBayar> {
     return Halaman(
       aksi: const TombolKeranjang(),
       judul: 'Pembayaran',
-      keterangan: 'Simulasi. Tidak ada uang sungguhan yang berpindah.',
+      keterangan: p?.bayarSebelum == null ? 'Simulasi.' : 'Simulasi. Bayar sebelum ${p!.bayarSebelum}.',
       dok: [if (bisa || _mengirim) Tombol('Bayar ${rupiah(p!.total)}', kaca: true, memuat: _mengirim, onTap: bisa ? () => _bayar(p, metode!) : null)],
       isi: tampilkan(
         data,
@@ -75,7 +75,6 @@ class _LayarBayarState extends ConsumerState<LayarBayar> {
           else ...[
             const SizedBox(height: 14),
             Text(rupiah(p.total), style: Teks.besar),
-            if (p.bayarSebelum != null) Text('${p.kode}, bayar sebelum ${p.bayarSebelum}', style: Teks.sub.copyWith(color: context.w.tinta2)),
             if (_galat != null) KotakGalat(_galat!),
             Grup(
               anak: [
@@ -97,7 +96,7 @@ class _LayarBayarState extends ConsumerState<LayarBayar> {
                   ),
               ],
             ),
-            const Petunjuk('lock', 'JALA tidak meminta PIN atau data kartumu.'),
+            const Petunjuk('lock', 'Tidak ada uang sungguhan yang berpindah. JALA tidak meminta PIN atau data kartumu.'),
           ],
         ],
       ),

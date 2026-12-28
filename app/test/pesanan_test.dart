@@ -161,7 +161,7 @@ void main() {
 
     await ketuk(t, 'Pilih pembayaran');
     expect(ke('/pesanan').last, {'tanggal': '2026-12-29', 'slot': 'sore', 'kurir': 'dingin', 'total': 151500});
-    expect(find.text('Simulasi. Tidak ada uang sungguhan yang berpindah.'), findsOneWidget);
+    expect(find.text('Simulasi. Bayar sebelum 10.30.'), findsOneWidget);
 
     await ketuk(t, 'OVO');
     await ketuk(t, 'Bayar Rp147.500');
@@ -218,7 +218,7 @@ void main() {
     await ketuk(t, 'Periksa dan konfirmasi');
     await ketuk(t, 'Ambil foto dulu');
     await ketuk(t, 'Foto barang yang diterima');
-    await ketuk(t, 'Kondisi baik');
+    await ketuk(t, 'Masih dingin');
     await ketuk(t, 'Periksa kondisi barang dulu');
     expect(ke('/pesanan/7/terima'), isEmpty, reason: 'berat belum diperiksa');
     await ketuk(t, 'Berat sesuai');
