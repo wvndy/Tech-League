@@ -37,6 +37,27 @@ void main() {
     expect(find.text('Warung Apip'), findsOneWidget);
   });
 
+  testWidgets('penjual mengubah ongkos antar', (t) async {
+    var ongkir = 12000;
+    server.rute['/saya'] = (_) => (200, {'user': {...akun()['user'] as Map<String, dynamic>, 'ongkir': ongkir}});
+    server.rute['/penjual/ongkir'] = (isi) {
+      ongkir = isi['ongkir'] as int;
+      return (200, {'ongkir': ongkir});
+    };
+    await bukaProfil(t);
+    expect(find.text('Rp12.000'), findsOneWidget);
+
+    await ketuk(t, 'Ongkos antar');
+    await t.enterText(find.byType(TextField), '900000');
+    await ketuk(t, 'Simpan');
+    expect(find.text('Isi angka 0 sampai 200.000'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '15.000');
+    await ketuk(t, 'Simpan');
+    expect(ongkir, 15000);
+    expect(find.text('Rp15.000'), findsOneWidget);
+    await t.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('token kedaluwarsa mengembalikan ke splash', (t) async {
     server.rute['/saya'] = (_) => (401, {'message': 'Unauthenticated.'});
     await bukaProfil(t);
