@@ -1,2 +1,168 @@
+# JALA
 
-tes
+Aplikasi Android untuk membeli bahan segar langsung dari petani, nelayan, dan koperasi di Batam. Agen AI membantu menyusun belanjaan, listing produk, jawaban tawaran, dan pemeriksaan kasus. Agen hanya mengusulkan: tidak ada yang dijalankan sebelum disetujui orang.
+
+Dibuat untuk Tech League 2026 (Software Development).
+
+## Yang masih simulasi
+
+- Pembayaran tidak memindahkan uang. OVO sengaja selalu gagal, untuk mencoba alur bayar yang gagal.
+- Penjual, produk, dan transaksi bawaan seeder adalah data contoh yang fiktif.
+
+## Fitur
+
+### Pembeli
+
+- Katalog, halaman penjual, keranjang, alamat, checkout, dan pembayaran
+- Lacak pesanan, terima barang, lapor masalah dengan foto, ulasan, dan beli lagi
+- Tawar harga dan chat dengan penjual
+- Riwayat harga acuan dan pengingat saat harga turun
+- JALA AI: tulis kebutuhanmu, agen menyusun draf pesanan
+
+### Petani, nelayan, dan koperasi
+
+- Pasang listing dari foto, suara, atau tulisan. Tanpa sinyal, draf disimpan dulu lalu dikirim lagi.
+- Atur stok dan ongkir. Penjual mengantar pesanannya sendiri.
+- Jawab tawaran sendiri atau minta usulan agen
+- Statistik penjualan, notifikasi, dan chat
+
+### Admin
+
+- Masuk hanya lewat email dan tidak bisa mendaftar sendiri
+- Kasus janggal: harga, kedaluwarsa, pengiriman, dan sengketa
+- Moderasi laporan konten, transaksi, harga acuan, laporan bulanan (CSV), dan jejak audit
+
+## Agen AI
+
+| Agen | Dipakai | Yang dibaca | Yang diusulkan |
+|---|---|---|---|
+| Belanja | Pembeli | katalog, stok, masa layak, harga acuan, riwayat penjual | draf pesanan |
+| Listing | Penjual | foto, rekaman suara, daftar komoditas | draf listing |
+| Penawaran | Penjual | tawaran masuk, stok, masa layak, harga acuan | jawaban tiap tawaran |
+| Kasus | Admin | data kasus, foto bukti, pengiriman, stok, harga acuan, riwayat penjual | tindakan |
+
+Aplikasi membuat permintaan, pekerja antrean di server memanggil Gemini beserta alatnya, lalu hasilnya disimpan sebagai draf. Pengguna memeriksa draf itu, menyetujui atau menolaknya, dan baru server menjalankannya.
+
+Pengamannya:
+
+- Kunci Gemini hanya ada di server.
+- Nomor HP dan email yang ikut terketik disamarkan sebelum dikirim ke Gemini.
+- Tulisan pengguna, nama produk, dan isi foto diperlakukan sebagai data, bukan perintah.
+- Batas bawaan per pengguna: 1 proses berjalan dan 20 per hari. Tiap proses paling banyak 8 panggilan model dan 60 detik. Angkanya diatur lewat `AI_MAKS_*`.
+- Model bawaan `gemini-3.5-flash-lite`, dengan `gemini-3.1-flash-lite` sebagai cadangan.
+
+## Harga acuan
+
+Diambil dari Panel Harga Badan Pangan Nasional pukul 08.00 dan 14.00 WIB. Yang dipakai harga Provinsi Kepulauan Riau; kalau komoditasnya kosong, rata-rata nasional. Aplikasi menyebut wilayah angka yang tampil.
+
+## Teknologi
+
+- Aplikasi: Flutter, Riverpod, go_router, Dio, efek kaca dengan shader sendiri, huruf Inter
+- Server: Laravel 13, PHP 8.3+, MySQL, Sanctum, antrean database, `laravel/ai`
+- Produksi: FrankenPHP dan systemd
+
+## Isi repo
+
+```
+app/    aplikasi Android (Flutter)
+api/    REST API, agen AI, dan tugas terjadwal (Laravel)
+docs/   rancangan UI
+```
+
+## Menjalankan di komputer
+
+Perlu PHP 8.3+, Composer, MySQL 8, Flutter 3.50+, HP Android atau emulator, dan kunci API Gemini.
+
+### 1. API
+
+```bash
+cd api
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+Buat database MySQL `jala`, isi `DB_*` dan `GEMINI_API_KEY` di `.env`, lalu:
+
+```bash
+php artisan migrate --seed
+php artisan serve
+```
+
+Buka dua terminal lagi di folder `api`, masing-masing satu perintah:
+
+```bash
+php artisan queue:work --timeout=90
+```
+
+```bash
+php artisan schedule:work
+```
+
+Tanpa `queue:work`, agen AI tidak pernah jalan.
+
+Seeder mengisi harga acuan contoh. Untuk mengambil yang asli sekarang:
+
+```bash
+php artisan jala:ambil-harga-acuan
+```
+
+### 2. Aplikasi
+
+```bash
+cd app
+flutter pub get
+flutter run
+```
+
+Alamat bawaannya `http://10.0.2.2:8000/api`, untuk emulator. Untuk HP asli di WiFi yang sama, jalankan API dengan `php artisan serve --host=0.0.0.0`, lalu:
+
+```bash
+flutter run --dart-define=API_URL=http://IP-KOMPUTER:8000/api
+```
+
+APK rilis:
+
+```bash
+flutter build apk --release --target-platform android-arm64 --dart-define=API_URL=https://domain-servermu/api --android-skip-build-dependency-validation
+```
+
+### Akun contoh
+
+| Peran | Email |
+|---|---|
+| Pembeli | `pembeli@jala.test` |
+| Petani | `petani@jala.test` |
+| Nelayan | `nelayan@jala.test` |
+| Koperasi | `koperasi@jala.test` |
+| Admin | `admin@jala.test` |
+
+Kata sandinya ada di konstanta `SANDI_DEMO`, berkas `api/app/Support/DataContoh.php`. Ganti kalau servermu dibuka untuk umum.
+
+Akun baru diverifikasi dengan kode OTP lewat email. Dengan `MAIL_MAILER=log` (bawaan), kodenya tertulis di `api/storage/logs/laravel.log`.
+
+## Tes
+
+API memakai database terpisah, jadi buat dulu `jala_test`.
+
+```bash
+cd api
+php artisan test
+php vendor/bin/pint --test
+```
+
+```bash
+cd app
+flutter analyze lib test
+flutter test
+```
+
+## Deploy
+
+Server disiapkan sekali dengan `api/deploy/siapkan-root.sh` (sebagai root). Ganti `DOMAIN` di dalamnya dengan domainmu.
+
+Sesudah itu, `api/deploy/deploy.sh` mengirim commit terakhir folder `api/` ke VPS lewat SSH, memasang dependensi, menjalankan migrasi, lalu memulai ulang layanan `jala-web`, `jala-agen@1`, `jala-agen@2`, dan `jala-jadwal`. Tujuan dan kunci SSH diatur lewat `JALA_VPS` dan `JALA_KUNCI`. Berkas `.env` hanya ada di server.
+
+## Rancangan UI
+
+Prototipe 62 layar ada di `docs/jala-ui/jala-ui-ios-26.html` (buka di browser), daftarnya di `docs/jala-ui/DAFTAR-LAYAR.md`. Aturan utamanya: efek kaca hanya untuk navigasi, sheet, segmented, dan tombol melayang; konten solid tanpa gradasi; target sentuh minimal 44x44.
