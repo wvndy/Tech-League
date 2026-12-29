@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Satu-satunya tempat warna ditulis. Nilainya dari :root dan
-/// [data-theme=dark] di docs/jala-ui/sumber/style.css. Kaca dan lembar dibuat
+/// Satu-satunya tempat warna ditulis. Nilai terang dari :root di
+/// docs/jala-ui/sumber/style.css. Kaca dan lembar dibuat
 /// lebih pekat dari acuan supaya teks di belakangnya tidak tembus.
 @immutable
 class WarnaJala extends ThemeExtension<WarnaJala> {
@@ -77,36 +77,37 @@ class WarnaJala extends ThemeExtension<WarnaJala> {
     diKuning: Color(0xFF2B1700),
   );
 
+  // Gelap memakai palet hitam netral dan hijau pilihan pemilik, bukan [data-theme=dark] di acuan.
   static const gelap = WarnaJala(
-    latar: Color(0xFF07131B),
-    permukaan: Color(0xFF10212C),
-    isian: Color(0xFF1A303D),
-    isian2: Color(0xFF264150),
-    tinta: Color(0xFFEDF5F8),
-    tinta2: Color(0xFFA8BEC9),
-    garis: Color(0x1FFFFFFF),
-    utama: Color(0xFF20B2AA),
-    diUtama: Color(0xFF032322),
-    utamaTinta: Color(0xFF6BD8D1),
-    utamaLembut: Color(0xFF10393C),
-    navy: Color(0xFFD7E8F2),
-    diNavy: Color(0xFF0E2A3D),
-    kuningLembut: Color(0xFF3A2A12),
-    kuningTinta: Color(0xFFFFCB85),
-    merah: Color(0xFFFF9C93),
-    merahLembut: Color(0xFF431E1B),
-    kaca: Color(0xE80C1B25),
-    kacaTepi: Color(0x57FFFFFF),
-    kacaUtama: Color(0xE620B2AA),
-    kacaRendah: Color(0x1FFFFFFF),
-    lembar: Color(0xF2091822),
-    pil: Color(0xFF10393C),
+    latar: Color(0xFF121212),
+    permukaan: Color(0xFF1C1C1C),
+    isian: Color(0xFF272727),
+    isian2: Color(0xFF3A3A3A),
+    tinta: Color(0xFFEDEDED),
+    tinta2: Color(0xFF9E9E9E),
+    garis: Color(0x17FFFFFF),
+    utama: Color(0xFF00AB6B),
+    diUtama: Color(0xFF03150E),
+    utamaTinta: Color(0xFF1FC585),
+    utamaLembut: Color(0xFF0F2A20),
+    navy: Color(0xFFEDEDED),
+    diNavy: Color(0xFF121212),
+    kuningLembut: Color(0xFF33270F),
+    kuningTinta: Color(0xFFF3BF5F),
+    merah: Color(0xFFF15B60),
+    merahLembut: Color(0xFF35191B),
+    kaca: Color(0xE8242424),
+    kacaTepi: Color(0x29FFFFFF),
+    kacaUtama: Color(0xE600AB6B),
+    kacaRendah: Color(0x0DFFFFFF),
+    lembar: Color(0xF21C1C1C),
+    pil: Color(0x1CFFFFFF),
     bayangan: Color(0x73000000),
     tirai: Color(0x5705141E),
     kenop: Color(0xFFFFFFFF),
-    logo: Color(0xFF20B2AA),
-    hijau: Color(0xFF6FD6AC),
-    kuning: Color(0xFFF4A340),
+    logo: Color(0xFF00AB6B),
+    hijau: Color(0xFF1FC585),
+    kuning: Color(0xFFF0A63C),
     diKuning: Color(0xFF2B1700),
   );
 
