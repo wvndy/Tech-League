@@ -30,7 +30,7 @@ class RiwayatHargaTest extends TestCase
         $this->getJson('/api/harga/riwayat')->assertOk()->assertJsonPath('pilihan', [])->assertJsonPath('acuan', null);
 
         Http::fake(['*' => Http::response([
-            'request_data' => [['nasional' => 'Kepulauan Riau', 'today' => today()->format('j').' Desember 2026', 'yesterday' => '27 Desember 2026']],
+            'request_data' => [['nasional' => 'Kepulauan Riau', 'today' => '28 Desember 2026', 'yesterday' => '27 Desember 2026']],
             'data' => [['name' => 'Cabai Rawit Merah', 'today' => 88000, 'yesterday' => 86000]],
         ])]);
         $this->travelTo('2026-12-28 09:00');
