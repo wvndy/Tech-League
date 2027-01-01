@@ -111,7 +111,6 @@ class PesananController extends Controller
                 409, 'Batas waktu bayar sudah lewat, jadi pesanan ini batal.',
             );
             abort_if($data['total'] !== $pesanan->total, 409, 'Total pembayaran tidak cocok. Muat ulang pesanan ini.');
-            abort_unless($metode->terhubung(), 422, "{$metode->label()} belum terhubung, jadi pembayaran tidak diproses. Pilih metode lain.");
 
             $alamat = $pesanan->alamat_kirim ?? $request->user()->alamat()->where('utama', true)->value('alamat');
             abort_if($alamat === null, 422, 'Tambah alamat pengiriman dulu.');

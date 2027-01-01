@@ -111,7 +111,7 @@ class PesananTest extends TestCase
         $telur = $this->isi('Telur Ayam Negeri', 5);
         $isi = collect($this->getJson('/api/checkout')->json())->only(['tanggal', 'slot', 'kurir', 'total'])->all();
 
-        $this->postJson('/api/pesanan', $isi)->assertCreated()->assertJsonPath('data.status', 'menunggu_pembayaran')->assertJsonCount(5, 'data.pilihan_bayar');
+        $this->postJson('/api/pesanan', $isi)->assertCreated()->assertJsonPath('data.status', 'menunggu_pembayaran')->assertJsonCount(4, 'data.pilihan_bayar');
         // Ketukan kedua: keranjangnya sudah kosong.
         $this->postJson('/api/pesanan', $isi)->assertUnprocessable();
 
@@ -139,11 +139,10 @@ class PesananTest extends TestCase
         $this->assertSame(1, AuditLog::where('aksi', 'pesanan.dibayar')->count());
     }
 
-    public function test_ovo_total_salah_dan_metode_asing_tidak_membayar(): void
+    public function test_total_salah_dan_metode_asing_tidak_membayar(): void
     {
         $p = $this->pesananBaru();
 
-        $this->assertStringContainsString('OVO belum terhubung', $this->bayar($p, 'ovo')->assertUnprocessable()->json('message'));
         $this->bayar($p, 'tunai')->assertUnprocessable();
         $this->postJson("/api/pesanan/{$p->id}/bayar", ['metode' => 'dana', 'total' => 1])->assertConflict();
         $this->assertSame(StatusPesanan::MenungguPembayaran, $p->fresh()->status);

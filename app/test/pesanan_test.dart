@@ -48,7 +48,7 @@ Map<String, dynamic> pesanan(String status, {int id = 7, bool dilaporkan = false
     'pilihan_bayar': [
       if (status == 'menunggu_pembayaran') ...[
         {'kode': 'dana', 'nama': 'DANA', 'keterangan': 'Dompet digital'},
-        {'kode': 'ovo', 'nama': 'OVO', 'keterangan': 'Belum terhubung'},
+        {'kode': 'qris', 'nama': 'QRIS', 'keterangan': 'Semua e-wallet dan m-banking'},
       ],
     ],
   };
@@ -138,7 +138,7 @@ void main() {
   testWidgets('checkout sampai dibayar, dengan waktu antar pilihan', (t) async {
     server.rute['/pesanan'] = (isi) => isi['total'] == null ? (200, {'data': []}) : (201, {'data': pesanan(status)});
     server.rute['/pesanan/7/bayar'] = (isi) {
-      if (isi['metode'] == 'ovo') return (422, {'message': 'OVO belum terhubung, jadi pembayaran tidak diproses.'});
+      if (isi['metode'] == 'qris') return (409, {'message': 'Total pembayaran tidak cocok. Muat ulang pesanan ini.'});
       status = 'dibayar';
       return (200, {'data': pesanan(status)});
     };
@@ -159,12 +159,12 @@ void main() {
     expect(ke('/pesanan').lastWhere((m) => (m as Map).isNotEmpty), {'tanggal': '2026-12-29', 'slot': 'sore', 'total': 151500});
     expect(find.text('Simulasi. Bayar sebelum 10.30.'), findsOneWidget);
 
-    await ketuk(t, 'OVO');
+    await ketuk(t, 'QRIS');
     await ketuk(t, 'Bayar Rp151.500');
-    expect(find.textContaining('OVO belum terhubung'), findsOneWidget);
+    expect(find.textContaining('Total pembayaran tidak cocok'), findsOneWidget);
 
     await ketuk(t, 'DANA');
-    expect(find.textContaining('OVO belum terhubung'), findsNothing);
+    expect(find.textContaining('Total pembayaran tidak cocok'), findsNothing);
     await ketuk(t, 'Bayar Rp151.500');
     expect(ke('/pesanan/7/bayar').last, {'metode': 'dana', 'total': 151500});
     expect(find.text('Tiba Selasa 29 Des'), findsOneWidget);
