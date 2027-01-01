@@ -166,6 +166,25 @@ Seeder membuat akun contoh yang sama seperti di atas. Kata sandinya ada di konst
 
 Akun baru diverifikasi dengan kode OTP lewat email. Dengan `MAIL_MAILER=log` (bawaan), kodenya tertulis di `api/storage/logs/laravel.log`.
 
+## Variabel lingkungan
+
+Semua ada di `api/.env`, contohnya di `api/.env.example`. Yang perlu diperhatikan:
+
+| Variabel | Isi |
+|---|---|
+| `APP_KEY` | Dibuat oleh `php artisan key:generate` |
+| `APP_URL` | Alamat API di server |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi MySQL |
+| `GEMINI_API_KEY` | Kunci dari Google AI Studio. Hanya di server. |
+| `AI_MODEL_AGEN`, `AI_MODEL_GAMBAR`, `AI_MODEL_SUARA` | Model untuk agen, foto, dan suara |
+| `AI_MODEL_CADANGAN` | Model pengganti saat model utama sibuk atau kuotanya habis |
+| `AI_MAKS_PANGGILAN`, `AI_MAKS_DETIK` | Batas satu proses agen |
+| `AI_MAKS_RUN_AKTIF`, `AI_MAKS_RUN_HARIAN` | Batas proses per pengguna |
+| `AI_MODEL_PER_MENIT`, `AI_MODEL_PER_HARI` | Kuota Gemini untuk semua pengguna |
+| `MAIL_*` | Pengirim kode OTP. Bawaannya `log`, jadi tidak ada email yang terkirim. |
+
+Aplikasi Flutter hanya punya satu: `API_URL`, diisi lewat `--dart-define`. Jangan pernah menaruh kunci di aplikasi atau di Git.
+
 ## Tes
 
 API memakai database terpisah, jadi buat dulu `jala_test`.
