@@ -4,9 +4,28 @@ Aplikasi Android untuk membeli bahan segar langsung dari petani, nelayan, dan ko
 
 Dibuat untuk Tech League 2026 (Software Development).
 
+**[Unduh APK](https://github.com/wvndy/Tech-League/releases/latest)**
+
+## Coba di HP
+
+1. Buka [halaman rilis](https://github.com/wvndy/Tech-League/releases/latest) dari HP Android dan unduh berkas `.apk`. Perlu Android 7.0 ke atas dengan prosesor 64-bit (arm64).
+2. Buka berkasnya. Kalau HP meminta izin memasang dari sumber ini, izinkan untuk browser yang kamu pakai.
+3. Buka JALA, lalu masuk dengan salah satu akun contoh di bawah. Aplikasinya langsung terhubung ke server JALA, jadi tidak perlu menjalankan apa pun di komputer.
+
+### Akun contoh
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Pembeli | `pembeli@jala.test` | `contoh1234` |
+| Petani | `petani@jala.test` | `contoh1234` |
+| Nelayan | `nelayan@jala.test` | `contoh1234` |
+| Koperasi | `koperasi@jala.test` | `contoh1234` |
+
+Akun ini dipakai bersama dan isinya data contoh. Akun admin sengaja tidak dicantumkan.
+
 ## Yang masih simulasi
 
-- Pembayaran tidak memindahkan uang. OVO sengaja selalu gagal, untuk mencoba alur bayar yang gagal.
+- Pembayaran tidak memindahkan uang. Setelah draf disetujui, sistem membuat pesanan, menahan stok 30 menit, mencocokkan total, lalu mencatat dananya tertahan sampai pembeli menerima barang.
 - Penjual, produk, dan transaksi bawaan seeder adalah data contoh yang fiktif.
 
 ## Fitur
@@ -57,8 +76,8 @@ Diambil dari Panel Harga Badan Pangan Nasional pukul 08.00 dan 14.00 WIB. Yang d
 
 ## Teknologi
 
-- Aplikasi: Flutter, Riverpod, go_router, Dio, efek kaca dengan shader sendiri, huruf Inter
-- Server: Laravel 13, PHP 8.3+, MySQL, Sanctum, antrean database, `laravel/ai`
+- Aplikasi: Flutter, Riverpod, go_router, Dio, efek kaca dengan shader sendiri, huruf Inter. Versi: Flutter 3.50.1, Dart 3.14.0, Riverpod 3.5.0, go_router 18.2.1, Dio 5.11.1
+- Server: Laravel 13, PHP 8.3+, MySQL, Sanctum, antrean database, `laravel/ai`. Versi: Laravel 13.49.0, `laravel/ai` 1.7.0, Sanctum 4.5.0, MySQL 8.0
 - Produksi: FrankenPHP dan systemd
 
 ## Isi repo
@@ -127,17 +146,7 @@ APK rilis:
 flutter build apk --release --target-platform android-arm64 --dart-define=API_URL=https://domain-servermu/api --android-skip-build-dependency-validation
 ```
 
-### Akun contoh
-
-| Peran | Email |
-|---|---|
-| Pembeli | `pembeli@jala.test` |
-| Petani | `petani@jala.test` |
-| Nelayan | `nelayan@jala.test` |
-| Koperasi | `koperasi@jala.test` |
-| Admin | `admin@jala.test` |
-
-Kata sandinya ada di konstanta `SANDI_DEMO`, berkas `api/app/Support/DataContoh.php`. Ganti kalau servermu dibuka untuk umum.
+Seeder membuat akun contoh yang sama seperti di atas. Kata sandinya ada di konstanta `SANDI_DEMO`, berkas `api/app/Support/DataContoh.php`. Ganti kalau servermu dibuka untuk umum.
 
 Akun baru diverifikasi dengan kode OTP lewat email. Dengan `MAIL_MAILER=log` (bawaan), kodenya tertulis di `api/storage/logs/laravel.log`.
 
