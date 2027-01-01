@@ -210,3 +210,16 @@ Sesudah itu, `api/deploy/deploy.sh` mengirim commit terakhir folder `api/` ke VP
 ## Rancangan UI
 
 Prototipe 62 layar ada di `docs/jala-ui/jala-ui-ios-26.html` (buka di browser), daftarnya di `docs/jala-ui/DAFTAR-LAYAR.md`. Aturan utamanya: efek kaca hanya untuk navigasi, sheet, segmented, dan tombol melayang; konten solid tanpa gradasi; target sentuh minimal 44x44.
+
+## Lisensi dan penghargaan
+
+Hak cipta 2026 tim JALA. Kode ini dibuka untuk penilaian Tech League 2026.
+
+| Komponen | Lisensi |
+|---|---|
+| [Flutter](https://flutter.dev) dan Dart, go_router, flutter_secure_storage, image_picker, record | BSD-3-Clause |
+| [Riverpod](https://riverpod.dev), Dio, flutter_svg | MIT |
+| [Laravel](https://laravel.com), [laravel/ai](https://github.com/laravel/ai), Sanctum, FrankenPHP | MIT |
+| Huruf [Inter](https://github.com/rsms/inter) | SIL Open Font License 1.1 |
+
+Harga acuan berasal dari [Panel Harga Badan Pangan Nasional](https://panelharga.badanpangan.go.id). Agen memakai [Gemini API](https://ai.google.dev) dari Google.
