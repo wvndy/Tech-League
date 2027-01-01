@@ -13,6 +13,7 @@ use App\Models\Penawaran;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\User;
+use App\Support\JawabanPenawaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -182,6 +183,30 @@ class PenjualTest extends TestCase
         $this->assertStringContainsString('di atas tawaran', $ringkasan[3]);
         $this->assertSame('3 jawaban, menunggu persetujuanmu', $ringkasan[4]);
         $this->assertSame(1, Approval::count());
+    }
+
+    public function test_usulan_harus_mengikuti_prioritas_yang_dipilih_penjual(): void
+    {
+        [$apip, $kantin, $resto] = $this->tawar;
+        $this->assertSame(
+            ['Harga tertinggi' => [$apip, $resto], 'Pembeli rutin' => [$kantin, $apip], 'Permintaan terbesar' => [$resto, $apip]],
+            JawabanPenawaran::kebagianStok($this->rawit),
+        );
+        // Sisa 30 kg: yang menawar paling mahal hanya butuh 10 kg, dua lainnya tidak muat lagi.
+        $this->rawit->update(['stok' => 30]);
+        $this->assertSame([$apip], JawabanPenawaran::kebagianStok($this->rawit)['Harga tertinggi']);
+
+        $this->gemini(
+            $this->panggil(['baca_penawaran', ['produk_id' => $this->rawit->id]]),
+            $this->panggil($this->tanya()),
+            $this->panggil($this->usul(['tolak'], ['tolak'], ['terima'])),
+            $this->panggil($this->usul(['terima'], ['tolak'], ['tolak'])),
+        );
+        $run = $this->nilai()->json('data');
+        $run = $this->postJson("/api/agent/runs/{$run['id']}/jawab", ['jawaban' => 'harga tertinggi'])->assertOk()->json('data');
+
+        $this->assertSame('Susunannya belum sesuai prioritas harga tertinggi.', $run['langkah'][1]['ringkasan']);
+        $this->assertSame([540000, 20], [$run['jawaban']['hasil'], $run['jawaban']['sisa']]);
     }
 
     public function test_agen_hanya_membaca_produk_yang_dinilai(): void

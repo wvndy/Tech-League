@@ -43,10 +43,13 @@ class BacaPenawaran extends ToolJala
             'stok_bebas' => $bebas,
             'total_diminta' => $minta,
             'stok_cukup_untuk_semua' => $minta <= $bebas,
+            // Dihitung server, supaya agen tidak menebak kombinasi yang muat.
+            ...$minta > $bebas ? ['kebagian_stok_menurut_prioritas' => JawabanPenawaran::kebagianStok($produk)] : [],
             'penawaran' => $daftar->map(fn (Penawaran $p) => [
                 'penawaran_id' => $p->id,
                 'jumlah' => $p->jumlah,
                 'harga' => $p->harga,
+                'selisih_harga_jual_persen' => (int) round(($p->harga / $produk->harga - 1) * 100),
                 'selisih_acuan_persen' => $acuan ? (int) round(($p->harga / $acuan - 1) * 100) : null,
                 'kali_belanja' => $p->pembeli_jumlah_pesanan,
                 'rating_pembeli' => $p->pembeli_rating,

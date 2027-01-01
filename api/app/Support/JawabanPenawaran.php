@@ -23,6 +23,9 @@ class JawabanPenawaran
     /** Penawaran yang dinilai agen dalam satu run. */
     public const MAKS = 20;
 
+    /** Pilihan yang ditawarkan ke penjual saat stok kurang, dan kolom yang dipakai mengurutkannya. */
+    public const PRIORITAS = ['Harga tertinggi' => 'harga', 'Pembeli rutin' => 'pembeli_jumlah_pesanan', 'Permintaan terbesar' => 'jumlah'];
+
     /** @return Collection<int, Penawaran> */
     public static function menunggu(Produk $produk): Collection
     {
@@ -33,6 +36,28 @@ class JawabanPenawaran
     public static function stokBebas(Produk $produk): float
     {
         return $produk->bisaDibeli() ? round(max(0, $produk->stok - $produk->penawaran()->mengikat()->sum('jumlah')), 2) : 0.0;
+    }
+
+    /**
+     * Penawaran yang kebagian stok untuk tiap prioritas. Jumlahnya tidak dipecah, yang tidak muat dilewati.
+     *
+     * @return array<string, list<int>>
+     */
+    public static function kebagianStok(Produk $produk): array
+    {
+        $daftar = self::menunggu($produk);
+        $bebas = self::stokBebas($produk);
+
+        return array_map(function (string $kolom) use ($daftar, $bebas) {
+            $sisa = $bebas;
+
+            return $daftar->sortBy([[$kolom, 'desc'], ['harga', 'desc'], ['id', 'asc']])->filter(function (Penawaran $p) use (&$sisa) {
+                $muat = $p->jumlah <= $sisa;
+                $sisa = $muat ? round($sisa - $p->jumlah, 2) : $sisa;
+
+                return $muat;
+            })->pluck('id')->values()->all();
+        }, self::PRIORITAS);
     }
 
     /** @param  list<array{penawaran_id: int, keputusan: string, harga_balik?: ?int, alasan?: ?string}>  $jawaban */
