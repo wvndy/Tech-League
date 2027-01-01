@@ -23,6 +23,22 @@ Dibuat untuk Tech League 2026 (Software Development).
 
 Akun ini dipakai bersama dan isinya data contoh. Akun admin sengaja tidak dicantumkan.
 
+## Contoh penggunaan
+
+Belanja lewat agen, masuk sebagai pembeli:
+
+1. Buka tab **AI** dan tulis: `20 kg kakap dan 10 kg cabai rawit untuk hari Jumat, bandingkan dengan harga acuan`.
+2. Agen memanggil alat satu per satu dan langkahnya tampil di layar: mencari di katalog, memeriksa stok, memeriksa masa layak, lalu membandingkan harga.
+3. Kalau stok satu penjual tidak cukup, agen bertanya dulu apakah boleh dari dua penjual.
+4. Agen menyusun draf pesanan. Periksa penjual, harga, ongkir, dan totalnya, lalu tekan **Setujui draf**. Sebelum tombol itu ditekan, tidak ada pesanan yang dibuat.
+5. Pilih cara bayar dan selesaikan pembayaran simulasinya, lalu lacak pesanannya.
+
+Berjualan lewat agen, masuk sebagai petani:
+
+1. Buka tab **AI**, ambil foto hasil panen, lalu ceritakan jumlah dan waktu panennya.
+2. Kalau foto dan cerita tidak cocok, agen bertanya mana yang benar.
+3. Periksa draf dan saran harganya, ubah kalau perlu, lalu tekan **Terbitkan**.
+
 ## Yang masih simulasi
 
 - Pembayaran tidak memindahkan uang. Setelah draf disetujui, sistem membuat pesanan, menahan stok 30 menit, mencocokkan total, lalu mencatat dananya tertahan sampai pembeli menerima barang.
